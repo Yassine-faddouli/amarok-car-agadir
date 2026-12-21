@@ -1,7 +1,7 @@
-import { timingSafeEqual, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
+import { checkKey, configured } from './_auth.js';
 import { blobReady, getSettings, setSettings, getFleet, setFleet, cleanCar, allBookings, saveBooking, loadBooking, STATUSES, getBlocks, setBlocks, clean, isoOk, hmOk, putFile, delFile, usage, freeUnits, rentalDays, price, refreshPaid, manzaOn, manzaKey, manzaFromEnv, setManzaKey, testManzaKey, casaNow } from './_store.js';
 
-const ok = k => { const a = Buffer.from(String(k || '')), b = Buffer.from(process.env.ADMIN_KEY || '#none#'); return a.length === b.length && timingSafeEqual(a, b); };
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newRef = () => 'AMK-' + [...randomBytes(6)].map(b => ALPH[b % ALPH.length]).join('');
 async function state() {
@@ -15,8 +15,8 @@ async function state() {
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (!process.env.ADMIN_KEY) return res.status(503).json({ error: 'Admin pas encore configuré (ADMIN_KEY manquante sur Vercel).' });
-  if (!ok(req.headers['x-admin-key'])) return res.status(401).json({ error: 'auth' });
+  if (!(await configured())) return res.status(503).json({ error: 'Admin pas encore configuré (ADMIN_KEY manquante sur Vercel).' });
+  if (!(await checkKey(req.headers['x-admin-key']))) return res.status(401).json({ error: 'auth' });
   if (!blobReady()) return res.status(503).json({ error: 'Stockage pas encore connecté (Vercel Blob).' });
   try {
     if (req.method === 'GET') return res.status(200).json(await state());

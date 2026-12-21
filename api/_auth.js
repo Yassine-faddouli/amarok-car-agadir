@@ -1,0 +1,72 @@
+// Admin login: the owner's own password (hashed, private blob) once he sets one, else the ADMIN_KEY env var.
+// Forgotten password: a one-time link (30 min) sent to the owner's email.
+import { put, get } from '@vercel/blob';
+import { timingSafeEqual, scryptSync, randomBytes, createHash } from 'node:crypto';
+
+const P = 'secret/admin.json', R = 'secret/reset.json';
+async function readJSON(p) {
+  try { const r = await get(p, { access: 'private', useCache: false }); return r && r.statusCode === 200 ? JSON.parse(await new Response(r.stream).text()) : null; } catch { return null; }
+}
+const write = (p, o) => put(p, JSON.stringify(o), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true });
+const eq = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && timingSafeEqual(a, b); };
+const hashPw = (pw, salt) => scryptSync(String(pw), salt, 32).toString('hex');
+const sha = t => createHash('sha256').update(String(t)).digest('hex');
+
+let CACHE = null, AT = 0;
+export async function account(fresh) {
+  if (!fresh && AT && Date.now() - AT < 15000) return CACHE;
+  CACHE = (await readJSON(P)) || {}; AT = Date.now(); return CACHE;
+}
+async function saveAccount(a) { await write(P, a); CACHE = a; AT = Date.now(); }
+
+export const configured = async () => !!((await account()).hash || process.env.ADMIN_KEY);
+export async function checkKey(k) {
+  k = String(k || ''); if (!k) return false;
+  const a = await account();
+  if (a.hash && a.salt) return eq(hashPw(k, a.salt), a.hash);
+  return !!process.env.ADMIN_KEY && eq(k, process.env.ADMIN_KEY);
+}
+export const pwOk = pw => typeof pw === 'string' && pw.length >= 8 && pw.length <= 200;
+export async function setPassword(pw) {
+  const a = { ...(await account(true)) };
+  a.salt = randomBytes(16).toString('hex'); a.hash = hashPw(pw, a.salt); a.pwAt = new Date().toISOString();
+  await saveAccount(a);
+}
+export const emailOk = e => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(String(e || '').trim());
+export async function setEmail(e) { const a = { ...(await account(true)) }; a.email = String(e).trim().toLowerCase(); await saveAccount(a); return a.email; }
+
+/* ---------- email: Resend (RESEND_API_KEY) or any SMTP box (SMTP_HOST / SMTP_USER / SMTP_PASS) ---------- */
+export const mailerReady = () => !!(process.env.RESEND_API_KEY || (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS));
+async function sendMail(to, subject, text, html) {
+  const from = process.env.MAIL_FROM || process.env.SMTP_USER;
+  if (process.env.RESEND_API_KEY) {
+    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to: [to], subject, text, html }) });
+    if (!r.ok) throw new Error('resend ' + r.status + ' ' + (await r.text()).slice(0, 200));
+    return;
+  }
+  const nm = (await import('nodemailer')).default;
+  const port = +(process.env.SMTP_PORT || 465);
+  const t = nm.createTransport({ host: process.env.SMTP_HOST, port, secure: port === 465, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
+  await t.sendMail({ from, to, subject, text, html });
+}
+
+export async function startReset(email, origin, site) {
+  const a = await account(true);
+  if (!a.email || !eq(String(email || '').trim().toLowerCase(), a.email)) return false;
+  const r = await readJSON(R);
+  if (r && r.sentAt && Date.now() - Date.parse(r.sentAt) < 60000) return true; // one email per minute
+  const tok = randomBytes(24).toString('hex');
+  await write(R, { h: sha(tok), exp: Date.now() + 30 * 60000, sentAt: new Date().toISOString() });
+  const link = `${origin}/admin?reset=${tok}`;
+  await sendMail(a.email, `${site} : nouveau mot de passe`,
+    `Bonjour,\n\nPour choisir un nouveau mot de passe pour l’espace admin ${site}, ouvrez ce lien (valable 30 minutes) :\n${link}\n\nSi vous n’avez rien demandé, ignorez cet email : votre mot de passe actuel reste valable.`,
+    `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#222"><p>Bonjour,</p><p>Pour choisir un nouveau mot de passe pour l’espace admin <b>${site}</b>, cliquez sur le bouton ci-dessous. Le lien est valable 30 minutes.</p><p><a href="${link}" style="display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none">Choisir un nouveau mot de passe</a></p><p style="color:#777;font-size:13px">Si vous n’avez rien demandé, ignorez cet email : votre mot de passe actuel reste valable.</p></div>`);
+  return true;
+}
+export async function finishReset(tok, pw) {
+  const r = await readJSON(R);
+  if (!r || !r.h || Date.now() > r.exp || !eq(sha(tok), r.h)) return false;
+  await setPassword(pw);
+  await write(R, { used: new Date().toISOString() }); // link works once
+  return true;
+}

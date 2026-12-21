@@ -27,7 +27,8 @@ header .w{display:flex;align-items:center;gap:14px;height:64px}header .tt{font-s
 #login h1{font-size:19px;margin-top:8px}#login p{color:var(--mu);font-size:13.5px}
 input,select,textarea{width:100%;height:44px;border-radius:12px;border:1px solid var(--ln2);background:#0e0e0e;padding:0 13px;outline:none;transition:border-color .2s}textarea{height:auto;min-height:74px;padding:10px 13px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--red)}label.f{display:grid;gap:6px;font-size:12.5px;color:var(--mu);font-weight:500}
-.err{color:#ff6b6b;font-size:13px;min-height:1em}
+.err{color:#ff6b6b;font-size:13px;min-height:1em}.err.ok{color:var(--ok)}
+.fgl{font-size:13px;color:var(--mu)}.fgl:hover{color:var(--ink)}
 /* activation */
 .act{margin:22px 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .sw{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);padding:18px;display:flex;gap:14px;align-items:flex-start}
@@ -99,6 +100,21 @@ dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(
 <h1>Espace gérant</h1><p>Réservations, flotte, prix et paiement.</p>
 <input id="lk" type="password" autocomplete="current-password" placeholder="Mot de passe" required>
 <button class="btn" type="submit">Entrer</button><p class="err" id="le"></p>
+<a href="#" class="fgl" id="fg">Mot de passe oublié ?</a>
+</form>
+<form id="ff" hidden>
+<a class="logo" href="/"><svg viewBox="0 0 160 22"><path d="M4 19C26 8 52 3 80 3c28 0 50 6 76 15" fill="none" stroke="url(#lgr)" stroke-width="2.2" stroke-linecap="round"/></svg><b>AMAR<i>O</i>K</b><small>Rent a car</small></a>
+<h1>Mot de passe oublié</h1><p>Entrez l’email du gérant. Vous recevrez un lien pour choisir un nouveau mot de passe.</p>
+<input id="fe" type="email" autocomplete="email" placeholder="Email du gérant" required>
+<button class="btn" type="submit">Envoyer le lien</button><p class="err" id="fe-m"></p>
+<a href="#" class="fgl" id="fb">← Retour à la connexion</a>
+</form>
+<form id="rs" hidden>
+<a class="logo" href="/"><svg viewBox="0 0 160 22"><path d="M4 19C26 8 52 3 80 3c28 0 50 6 76 15" fill="none" stroke="url(#lgr)" stroke-width="2.2" stroke-linecap="round"/></svg><b>AMAR<i>O</i>K</b><small>Rent a car</small></a>
+<h1>Nouveau mot de passe</h1><p>8 caractères minimum.</p>
+<input id="rp" type="password" autocomplete="new-password" minlength="8" placeholder="Nouveau mot de passe" required>
+<input id="rp2" type="password" autocomplete="new-password" minlength="8" placeholder="Confirmer" required>
+<button class="btn" type="submit">Enregistrer</button><p class="err" id="rs-m"></p>
 </form>
 </section>
 
@@ -137,8 +153,8 @@ $('#lo').onclick=()=>logout();$('#rf').onclick=()=>load().then(()=>toast('À jou
 const todo=()=>ST.bookings.filter(b=>['en attente','paiement en cours'].includes(b.status)).length;
 
 function render(){act();
-$('#tabs').innerHTML=[['res','Réservations',todo()],['fleet','Flotte & prix'],['cal','Calendrier'],['pay','Paiement']].map(([k,l,n])=>`<button role="tab" data-t="${k}" aria-selected="${TAB==k}">${l}${n?`<span class="n">${n}</span>`:''}</button>`).join('');
-({res,fleet,cal,pay})[TAB]()}
+$('#tabs').innerHTML=[['res','Réservations',todo()],['fleet','Flotte & prix'],['cal','Calendrier'],['pay','Paiement'],['acct','Compte']].map(([k,l,n])=>`<button role="tab" data-t="${k}" aria-selected="${TAB==k}">${l}${n?`<span class="n">${n}</span>`:''}</button>`).join('');
+({res,fleet,cal,pay,acct})[TAB]()}
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){TAB=b.dataset.t;render()}};
 
 /* ---------- activation ---------- */
@@ -256,6 +272,27 @@ ${ST.manza?`<p>Compte Manza connecté${i?` · clé ••••${esc(i.end)} · 
 <p class="note">La clé est vérifiée auprès de Manza puis gardée en privé sur le serveur : elle n’est jamais affichée sur le site.</p>`}</div>`;
 const mc=$('#mc');if(mc)mc.onclick=()=>{const k=$('#mk').value.trim();if(!k)return toast('Collez la clé Manza.',1);mc.disabled=true;post({manzaKey:k},'Manza connecté').finally(()=>mc&&(mc.disabled=false))}}
 
+/* ---------- account ---------- */
+const acc=(body,key)=>fetch('/api/account',{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(key?{'x-admin-key':key}:{})},body:body?JSON.stringify(body):undefined}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur, réessayez.');return j});
+function acct(){$('#view').innerHTML=`<div class="g2" style="max-width:980px;align-items:start"><div class="card"><h3>Email du gérant</h3><p>Il sert à recevoir un lien si vous oubliez votre mot de passe.</p>
+<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><input id="am" type="email" autocomplete="email" placeholder="vous@exemple.com" style="flex:1;min-width:200px"><button class="btn" id="ams">Enregistrer</button></div><p class="note" id="amn" hidden></p></div>
+<div class="card"><h3>Mot de passe</h3><p>Choisissez votre propre mot de passe (8 caractères minimum).</p>
+<div style="display:grid;gap:10px;margin-top:14px"><input id="ap" type="password" autocomplete="new-password" placeholder="Nouveau mot de passe"><input id="ap2" type="password" autocomplete="new-password" placeholder="Confirmer"><button class="btn" id="aps">Changer le mot de passe</button></div></div></div>`;
+const n=m=>{const e=$('#amn');e.hidden=!m;e.textContent=m||''};
+acc(null,KEY).then(j=>{$('#am').value=j.email;n(!j.email?'Ajoutez votre email pour pouvoir récupérer votre mot de passe.':!j.mailer?'Email enregistré. L’envoi des emails n’est pas encore activé.':'')}).catch(()=>{});
+$('#ams').onclick=async()=>{try{const j=await acc({op:'email',email:$('#am').value.trim()},KEY);$('#am').value=j.email;n('');toast('Email enregistré')}catch(e){toast(e.message,1)}};
+$('#aps').onclick=async()=>{const p=$('#ap').value;if(p.length<8)return toast('8 caractères minimum.',1);if(p!==$('#ap2').value)return toast('Les deux mots de passe ne sont pas identiques.',1);
+if(!confirm('Changer le mot de passe ? L’ancien ne fonctionnera plus.'))return;
+try{await acc({op:'password',password:p},KEY);KEY=p;try{localStorage.setItem('amk-admin',KEY)}catch(e){}$('#ap').value=$('#ap2').value='';toast('Mot de passe changé')}catch(e){toast(e.message,1)}}}
+const RT=new URLSearchParams(location.search).get('reset');
+const showF=id=>['lf','ff','rs'].forEach(x=>$('#'+x).hidden=x!==id);
+$('#fg').onclick=e=>{e.preventDefault();showF('ff');$('#fe').focus()};$('#fb').onclick=e=>{e.preventDefault();showF('lf')};
+$('#ff').onsubmit=async e=>{e.preventDefault();const m=$('#fe-m');m.className='err';m.textContent='Envoi…';
+try{await acc({op:'forgot',email:$('#fe').value.trim()});m.className='err ok';m.textContent='Si cet email est celui du gérant, un lien vient d’être envoyé. Regardez aussi dans les spams.'}catch(x){m.textContent=x.message}};
+$('#rs').onsubmit=async e=>{e.preventDefault();const p=$('#rp').value,m=$('#rs-m');m.textContent='';
+if(p.length<8)return m.textContent='8 caractères minimum.';if(p!==$('#rp2').value)return m.textContent='Les deux mots de passe ne sont pas identiques.';
+try{await acc({op:'reset',token:RT,password:p});history.replaceState(null,'','/admin');KEY=p;try{localStorage.setItem('amk-admin',KEY)}catch(x){}showF('lf');load()}catch(x){m.textContent=x.message}};
+
 /* ---------- modal ---------- */
 function modal(html,onOk,init){const d=$('#dl');$('#dlc').innerHTML=html;d.showModal();const m=$('#dlc');
 m.querySelectorAll('[data-x]').forEach(b=>b.onclick=e=>{e.preventDefault();d.close()});
@@ -263,7 +300,7 @@ const ok=m.querySelector('[data-ok]');if(ok&&onOk)ok.onclick=async e=>{e.prevent
 if(init)init(m)}
 $('#dl').onclick=e=>{if(e.target==$('#dl'))$('#dl').close()};
 
-if(KEY)load();else $('#login').hidden=false;
+if(RT){$('#login').hidden=false;showF('rs')}else if(KEY)load();else $('#login').hidden=false;
 })();
 </script>
 </body>
