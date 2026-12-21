@@ -52,6 +52,29 @@ bk:{title:'طلب حجز',st:['السيارة والتواريخ','الخيار�
 /* extra page texts */
 X(AMK.EN,{z9:'Follow and contact us',h5:'No online payment',h6:'Price confirmed before you book',h7:'Reply on WhatsApp',r14:'Free and with no commitment: you get the exact price before you confirm.',f5:'See available cars',x0:'Home',x1:'Catalogue',x2:'Car rental catalogue in Agadir',x3:'Search by dates',x4:'Included and good to know',x5:'Agency open 24/7',x6:'Handover at the agency or the airport, on request',x7:'Child seat on request',x8:'Nothing to pay online',x9:'Price and deposit confirmed before the rental',x10:'Rent',x11:'for rent in Agadir',t9x:'Price on request',x17:'Request this car',x18:'Ask a question',x12:'You may also like',x13:'A question before booking?',x14:'The team answers on WhatsApp and by phone, 24/7.',x15:'Booking request',x16:'Back to catalogue',v2:'See the whole catalogue'});
 X(AMK.AR,{z9:'تابعونا وتواصلوا معنا',h5:'بدون دفع عبر الإنترنت',h6:'السعر يُؤكَّد قبل الحجز',h7:'الرد عبر واتساب',r14:'مجاني وبدون التزام: تتوصل بالسعر الدقيق قبل التأكيد.',f5:'شاهد السيارات المتوفرة',x0:'الرئيسية',x1:'الكتالوج',x2:'كتالوج كراء السيارات في أكادير',x3:'البحث حسب التواريخ',x4:'ما يشمله الكراء وما يجب معرفته',x5:'الوكالة مفتوحة 24/24، 7/7',x6:'التسليم في الوكالة أو المطار، حسب الطلب',x7:'كرسي الطفل عند الطلب',x8:'لا دفع عبر الإنترنت',x9:'السعر والضمانة يُؤكَّدان قبل الكراء',x10:'كراء',x11:'للكراء في أكادير',t9x:'السعر عند الطلب',x17:'اطلب هذه السيارة',x18:'اطرح سؤالاً',x12:'قد يعجبك أيضاً',x13:'سؤال قبل الحجز؟',x14:'يجيب الفريق عبر واتساب والهاتف، 24/24، 7/7.',x15:'طلب حجز',x16:'العودة إلى الكتالوج',v2:'عرض الكتالوج كاملاً'});
+/* strings used only once the owner switches the fleet / payment on in /admin */
+AMK.LV={
+fr:{fromp:p=>`Dès ${p} DH/jour`,perday:'par jour',total:'Total',totalfor:n=>`Total pour ${n}`,dep:d=>`Caution ${d} DH`,unav:'Indisponible à ces dates',unavL:'Indisponible',left:n=>n==1?'Dernière disponible':`${n} disponibles`,checking:'Vérification de la disponibilité…',
+full:'Cette voiture n’est plus disponible à ces dates. Choisissez d’autres dates ou une autre voiture.',man:'Manuelle',
+payT:'Comment voulez-vous payer ?',payCard:'Payer maintenant par carte',payCardS:'Paiement sécurisé · Visa, Mastercard, CMI',payLater:'Payer à la prise en charge',payLaterS:'Réservation confirmée par l’agence sur WhatsApp',
+go:'Continuer',goCard:t=>`Payer ${t} DH par carte`,goLater:'Réserver et confirmer sur WhatsApp',sending:'Envoi…',redirect:'Redirection vers le paiement sécurisé…',err:'Une erreur est survenue. Réessayez ou contactez-nous sur WhatsApp.',payErr:'Le paiement en ligne n’est pas disponible pour le moment : votre réservation est enregistrée, confirmez-la sur WhatsApp.',
+free2:'Prix affiché, disponibilité vérifiée en temps réel. Options confirmées par l’agence.',doneP2:'Votre voiture est réservée pour vous. Envoyez le message WhatsApp pour que l’agence confirme la prise en charge.',
+h5:'Paiement par carte ou sur place',h6:'Prix affichés, sans surprise',x8:'Paiement par carte en ligne ou à la prise en charge',x9:'Caution confirmée avant la location',r14:'Disponibilité en temps réel : vous voyez le prix total avant de réserver.',t9:'Tarif sur demande',
+mT:'Merci, votre paiement est confirmé',mP:'Votre voiture est réservée. L’agence vous contacte sur WhatsApp pour la prise en charge.',mWait:'Paiement en cours de vérification…',mWaitP:'Cela prend quelques secondes. Si la page ne change pas, contactez-nous sur WhatsApp avec votre référence.',mX:'Paiement annulé',mXP:'Aucun montant n’a été débité. Vous pouvez réessayer ou réserver et payer à la prise en charge.',mNo:'Réservation introuvable',mBack:'Retour au site',mRetry:'Réserver à nouveau',mRef:'Référence',mCar:'Voiture',mDates:'Dates',mTot:'Montant payé',mCard:'Carte'},
+en:{fromp:p=>`From ${p} MAD/day`,perday:'per day',total:'Total',totalfor:n=>`Total for ${n}`,dep:d=>`Deposit ${d} MAD`,unav:'Unavailable for these dates',unavL:'Unavailable',left:n=>n==1?'Last one available':`${n} available`,checking:'Checking availability…',
+full:'This car is no longer available for these dates. Pick other dates or another car.',man:'Manual',
+payT:'How would you like to pay?',payCard:'Pay now by card',payCardS:'Secure payment · Visa, Mastercard, CMI',payLater:'Pay at pick-up',payLaterS:'Booking confirmed by the agency on WhatsApp',
+go:'Continue',goCard:t=>`Pay ${t} MAD by card`,goLater:'Book and confirm on WhatsApp',sending:'Sending…',redirect:'Taking you to secure payment…',err:'Something went wrong. Try again or contact us on WhatsApp.',payErr:'Online payment is not available right now: your booking is saved, confirm it on WhatsApp.',
+free2:'Price shown, availability checked in real time. Extras confirmed by the agency.',doneP2:'Your car is reserved for you. Send the WhatsApp message so the agency confirms the pick-up.',
+h5:'Pay by card or on site',h6:'Prices shown, no surprises',x8:'Pay online by card or at pick-up',x9:'Deposit confirmed before the rental',r14:'Real-time availability: you see the full price before you book.',t9:'Price on request',
+mT:'Thank you, your payment is confirmed',mP:'Your car is reserved. The agency will contact you on WhatsApp about the pick-up.',mWait:'Checking your payment…',mWaitP:'This takes a few seconds. If the page doesn’t change, contact us on WhatsApp with your reference.',mX:'Payment cancelled',mXP:'Nothing was charged. You can try again, or book and pay at pick-up.',mNo:'Booking not found',mBack:'Back to the site',mRetry:'Book again',mRef:'Reference',mCar:'Car',mDates:'Dates',mTot:'Amount paid',mCard:'Card'},
+ar:{fromp:p=>`ابتداءً من ${p} درهم/اليوم`,perday:'لليوم',total:'المجموع',totalfor:n=>`المجموع لمدة ${n}`,dep:d=>`الضمان ${d} درهم`,unav:'غير متوفرة في هذه التواريخ',unavL:'غير متوفرة',left:n=>n==1?'آخر سيارة متوفرة':`${n} متوفرة`,checking:'جارٍ التحقق من التوفر…',
+full:'هذه السيارة لم تعد متوفرة في هذه التواريخ. اختر تواريخ أخرى أو سيارة أخرى.',man:'يدوية',
+payT:'كيف تريد الدفع؟',payCard:'الدفع الآن بالبطاقة',payCardS:'دفع آمن · Visa و Mastercard و CMI',payLater:'الدفع عند الاستلام',payLaterS:'تأكيد الحجز من الوكالة عبر واتساب',
+go:'متابعة',goCard:t=>`ادفع ${t} درهم بالبطاقة`,goLater:'احجز وأكّد عبر واتساب',sending:'جارٍ الإرسال…',redirect:'جارٍ تحويلك إلى الدفع الآمن…',err:'حدث خطأ. أعد المحاولة أو تواصل معنا عبر واتساب.',payErr:'الدفع عبر الإنترنت غير متاح حالياً: تم تسجيل حجزك، أكّده عبر واتساب.',
+free2:'السعر معروض والتوفر يُتحقق منه مباشرة. الخيارات تؤكدها الوكالة.',doneP2:'سيارتك محجوزة لك. أرسل رسالة واتساب لتؤكد الوكالة موعد الاستلام.',
+h5:'الدفع بالبطاقة أو عند الاستلام',h6:'أسعار واضحة بدون مفاجآت',x8:'الدفع بالبطاقة عبر الإنترنت أو عند الاستلام',x9:'الضمان يُؤكَّد قبل الكراء',r14:'التوفر مباشرة: ترى السعر الكامل قبل الحجز.',t9:'السعر عند الطلب',
+mT:'شكراً، تم تأكيد الدفع',mP:'سيارتك محجوزة. ستتواصل معك الوكالة عبر واتساب بخصوص الاستلام.',mWait:'جارٍ التحقق من الدفع…',mWaitP:'يستغرق ذلك بضع ثوانٍ. إذا لم تتغير الصفحة، تواصل معنا عبر واتساب مع رقم المرجع.',mX:'تم إلغاء الدفع',mXP:'لم يُقتطع أي مبلغ. يمكنك إعادة المحاولة أو الحجز والدفع عند الاستلام.',mNo:'الحجز غير موجود',mBack:'العودة إلى الموقع',mRetry:'احجز من جديد',mRef:'المرجع',mCar:'السيارة',mDates:'التواريخ',mTot:'المبلغ المدفوع',mCard:'البطاقة'}};
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],R=document.documentElement,B=document.body,P=B.dataset.p||'',PG=B.dataset.page||'home',WA='https://wa.me/212661119654?text=',TEL='tel:+212661119654';
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -60,9 +83,13 @@ const {EN,AR,CN,T,POSTS,CARS,FEAT}=AMK;
 const FR={};$$('[data-i]').forEach(e=>FR[e.dataset.i]??=e.textContent);
 const DICT={fr:FR,en:EN,ar:AR};
 const car=id=>CARS.find(c=>c.id==id);
+let LV=null,LVdone=false,AV=null,AVk='',MS={k:'wait',d:null};const lv=()=>AMK.LV[S.lang];
+const img=c=>c.img||`${P}img/${c.id}.webp`,href=c=>c.builtin===false?`${P}catalogue/${c.id}`:`${P}catalogue/${c.id}.html`;
+const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',newRef=()=>'AMK-'+[...crypto.getRandomValues(new Uint8Array(6))].map(b=>ALPH[b%32]).join('');
+const API=(u,o)=>fetch('/api/'+u,o);
 const CITY={Rabat:[-6.80,33.97,'r'],Casablanca:[-7.55,33.53,'r'],'El Jadida':[-8.45,33.19,'l'],Marrakech:[-7.99,31.63,'r'],Essaouira:[-9.70,31.49,'r'],Taghazout:[-9.655,30.585,'l'],Agadir:[-9.53,30.40,'r'],Tiznit:[-9.71,29.72,'r'],Mirleft:[-9.98,29.57,'l']};
 
-const S={lang:'fr',city:'Agadir',ret:'',from:'',to:'',h1:'10:00',h2:'10:00',cat:'',car:'',seat:'',drv:false,fl:'',fn:'',ln:'',cc:'+212',tel:'',same:true,cc2:'+212',wa:'',mail:'',note:'',step:0,sent:'',brand:'',q:'',sort:'l'};
+const S={lang:'fr',city:'Agadir',ret:'',from:'',to:'',h1:'10:00',h2:'10:00',cat:'',car:'',seat:'',drv:false,fl:'',fn:'',ln:'',cc:'+212',tel:'',same:true,cc2:'+212',wa:'',mail:'',note:'',step:0,sent:'',pm:'',payErr:false,brand:'',q:'',sort:'l'};
 const KEEP=['city','ret','from','to','h1','h2','cat','car','seat','drv','fl','fn','ln','cc','tel','same','cc2','wa','mail','note'];
 try{Object.assign(S,JSON.parse(sessionStorage.getItem('amk-s')||'{}'))}catch(e){}
 const save=()=>{try{const o={};KEEP.forEach(k=>o[k]=S[k]);sessionStorage.setItem('amk-s',JSON.stringify(o))}catch(e){}};
@@ -70,7 +97,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const D=s=>{const[a,b,c]=s.split('-');return new Date(+a,b-1,+c)};
 
-const t=()=>T[S.lang],b=()=>t().bk;
+const t=()=>T[S.lang],b=()=>t().bk;const nf=n=>Number(n).toLocaleString(t().loc);
 const fmt=(s,o={day:'numeric',month:'long'})=>s?D(s).toLocaleDateString(t().loc,o):'';
 const cityName=c=>c=='air'?t().air:(S.lang=='ar'&&CN[c])||c;
 const carName=id=>car(id)?.name||(id=='other'?t().other:t().any);
@@ -81,9 +108,13 @@ const waMsg=k=>k=='hello'?t().hello:k=='air'?quick(S.car||'any',t().airn):t().du
 const links=()=>$$('[data-wa]').forEach(a=>{a.href=url(waMsg(a.dataset.wa));a.target='_blank';a.rel='noopener'});
 const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
 const PH='<svg><use href="#ph"/></svg>',WAI='<svg><use href="#wa"/></svg>';
-const spec=c=>`${c.seats} ${t().seats} · ${c.gear?t().auto:c.doors+' '+t().doors}`;
+const gearL=c=>c.gear=='man'?lv().man:c.gear?t().auto:'';const spec=c=>`${c.seats} ${t().seats} · ${gearL(c)||c.doors+' '+t().doors}`;
 const cityOpts=(sel,withSame)=>{const ci=Object.keys(CITY).sort((a,b)=>(b=='Agadir')-(a=='Agadir'));let h=withSame?opt('',b().same,!sel):'';h+=ci.slice(0,1).map(c=>opt(c,cityName(c),sel==c)).join('')+opt('air',t().air,sel=='air')+ci.slice(1).map(c=>opt(c,cityName(c),sel==c)).join('');return h};
-const card=(c,k)=>`<article class="card" style="--k:${k}"><a class="cl" href="${P}catalogue/${c.id}.html"><div class="ci"><img src="${P}img/${c.id}.webp" alt="${esc(c.name)}" style="object-position:${c.pos}" loading="lazy"><span class="tag">${t().cats[c.cat]}</span></div><div class="cb"><h3>${c.name}</h3><p>${spec(c)}</p></div></a><div class="cr"><span class="pq">${t().priceq}</span><div class="row"><button class="b" data-book="${c.id}">${t().reserve}</button><a class="ic wa" data-wa="${c.id}" aria-label="WhatsApp">${WAI}</a><a class="ic" href="${TEL}" aria-label="${t().call}">${PH}</a></div></div></article>`;
+const avOf=id=>LV&&AV&&AV.avail?AV.avail[id]:undefined;
+const pq=c=>{if(!LV)return`<span class="pq">${t().priceq}</span>`;const a=avOf(c.id),tot=AV&&AV.total?AV.total[c.id]:null;
+if(a===0)return`<span class="pq no">${lv().unav}</span>`;if(tot&&AV.days)return`<span class="pq lv"><b>${nf(tot)} DH</b><small>${lv().totalfor(t().day(AV.days))}</small></span>`;
+return`<span class="pq${c.day?' lv':''}">${c.day?`<b>${nf(c.day)} DH</b><small>${lv().perday}</small>`:t().priceq}</span>`};
+const card=(c,k)=>`<article class="card${avOf(c.id)===0?' na':''}" style="--k:${k}"><a class="cl" href="${href(c)}"><div class="ci"><img src="${img(c)}" alt="${esc(c.name)}" style="object-position:${c.pos}" loading="lazy"><span class="tag">${t().cats[c.cat]}</span></div><div class="cb"><h3>${c.name}</h3><p>${spec(c)}</p></div></a><div class="cr">${pq(c)}<div class="row"><button class="b" data-book="${c.id}"${avOf(c.id)===0?' disabled':''}>${t().reserve}</button><a class="ic wa" data-wa="${c.id}" aria-label="WhatsApp">${WAI}</a><a class="ic" href="${TEL}" aria-label="${t().call}">${PH}</a></div></div></article>`;
 const xcard=k=>`<article class="card x" style="--k:${k}"><div><h3>${t().xt}</h3><p>${t().xp}</p></div><div class="row"><a class="b wa" data-wa="other">${WAI}${t().xb}</a><a class="ic" href="${TEL}" aria-label="${t().call}">${PH}</a></div></article>`;
 
 /* ---------- selects / hero bar ---------- */
@@ -91,7 +122,7 @@ function selects(){$$('[data-s=city]').forEach(e=>e.innerHTML=cityOpts(S.city));
 $$('input[type=date]').forEach(e=>e.min=iso(new Date()))}
 /* ---------- home: slider ---------- */
 let cur=0;
-function feat(){const sl=$('#sl');if(!sl)return;sl.innerHTML=FEAT.map((id,i)=>{const c=car(id);return`<article class="sd${i==cur?' on':''}"><img src="${P}img/${id}.webp" alt="${c.name}" style="object-position:${c.pos}"${i?' loading="lazy"':''}><div class="tx"><div class="n">0${i+1} / 0${FEAT.length}</div><h3>${c.name}</h3><p>${t().cats[c.cat]} · ${spec(c)}</p><div class="row"><button class="b" data-book="${id}">${t().reserve}</button><a class="b o" href="${P}catalogue/${id}.html">${t().view}</a><a class="ic" href="${TEL}" aria-label="${t().call}">${PH}</a></div></div></article>`}).join('');
+function feat(){const sl=$('#sl');if(!sl)return;sl.innerHTML=FEAT.map((id,i)=>{const c=car(id);return`<article class="sd${i==cur?' on':''}"><img src="${img(c)}" alt="${c.name}" style="object-position:${c.pos}"${i?' loading="lazy"':''}><div class="tx"><div class="n">0${i+1} / 0${FEAT.length}</div><h3>${c.name}</h3><p>${t().cats[c.cat]} · ${spec(c)}</p><div class="row"><button class="b" data-book="${id}">${t().reserve}</button><a class="b o" href="${href(c)}">${t().view}</a><a class="ic" href="${TEL}" aria-label="${t().call}">${PH}</a></div></div></article>`}).join('');
 $('#dots').innerHTML=FEAT.map((id,i)=>`<button data-d="${i}" aria-label="${car(id).name}" aria-current="${i==cur}"><i></i></button>`).join('')}
 /* ---------- home grid ---------- */
 function fleet(){const g=$('#grid');if(!g)return;$('#tabs').innerHTML=['',0,1,2,3].map(i=>`<button data-c="${i}" aria-pressed="${String(S.cat)===String(i)}">${i===''?t().all:t().cats[i]}</button>`).join('');
@@ -106,8 +137,12 @@ g.innerHTML=v.length?v.map(([c],k)=>card(c,k)).join('')+(S.cat===''||S.cat=='3'?
 $('#cat-n').textContent=t().models(CARS.length);links();info()}
 function info(){const n=days(),el=$('#cat-info');if(!el)return;el.textContent=S.from&&S.to&&n?t().datesok(fmt(S.from),fmt(S.to),t().day(n),cityName(S.city)):t().datesq}
 /* ---------- car page ---------- */
-function carPage(){const c=car(B.dataset.car);if(!c)return;S.car=c.id;const x=c[S.lang];$$('[data-ct]').forEach(e=>e.textContent=x.tag);$$('[data-cp]').forEach(e=>e.textContent=x.p[+e.dataset.cp]);
-$$('[data-cc]').forEach(e=>e.textContent=t().cats[c.cat]);$$('[data-cs]').forEach(e=>e.textContent=c.seats+' '+t().seats);$('#chips').innerHTML=[t().cats[c.cat],c.seats+' '+t().seats,c.doors+' '+t().doors,c.gear?t().auto:t().gearq].map(v=>`<span>${v}</span>`).join('');
+const pageId=()=>B.dataset.car||new URLSearchParams(location.search).get('id')||decodeURIComponent(location.pathname.split('/').pop()).replace(/\.html$/,'');
+function carPage(){if(PG!='car')return;const c=car(pageId());if(!c){if(LVdone&&(LV||!B.dataset.car))location.replace(P+'catalogue.html');return}S.car=c.id;const x=c[S.lang]||{tag:'',p:[c.desc||'','']};
+$$('[data-cn]').forEach(e=>e.textContent=c.name);if(c.img||!B.dataset.car){const im=$('.shot img');if(im&&im.getAttribute('src')!=img(c)){im.src=img(c);im.alt=c.name;im.style.objectPosition=c.pos||'center'}}
+$$('[data-cp]').forEach(e=>e.hidden=!x.p[+e.dataset.cp]);$$('[data-ct]').forEach(e=>e.hidden=!x.tag);$$('[data-book="@"]').forEach(e=>e.dataset.book=c.id);$$('[data-wa="@"]').forEach(e=>e.dataset.wa=c.id);
+if(LV){const m=$('[data-i=t9x]');if(m){const tot=AV&&AV.total?AV.total[c.id]:null,a=avOf(c.id);m.textContent=a===0?lv().unav:tot&&AV.days?`${nf(tot)} DH · ${t().day(AV.days)}`:c.day?lv().fromp(nf(c.day)):lv().t9}}$$('[data-ct]').forEach(e=>e.textContent=x.tag);$$('[data-cp]').forEach(e=>e.textContent=x.p[+e.dataset.cp]);
+$$('[data-cc]').forEach(e=>e.textContent=t().cats[c.cat]);$$('[data-cs]').forEach(e=>e.textContent=c.seats+' '+t().seats);$('#chips').innerHTML=[t().cats[c.cat],c.seats+' '+t().seats,c.doors+' '+t().doors,gearL(c)||t().gearq].map(v=>`<span>${v}</span>`).join('');
 const sim=CARS.filter(o=>o.id!=c.id).sort((a,b)=>(b.cat==c.cat)-(a.cat==c.cat)).slice(0,3);$('#sim').innerHTML=sim.map(card).join('');
 document.title=(S.lang=='fr'?`Location ${c.name} à Agadir`:S.lang=='en'?`${c.name} rental in Agadir`:`كراء ${c.name} في أكادير`)+' | Amarok Car'}
 /* ---------- blog ---------- */
@@ -129,14 +164,14 @@ const inp=(k,ty='text',ph='',ex='')=>`<input name="${k}" type="${ty}" value="${e
 const phone=(k,ck)=>`<div class="tel">${sel(ck,CC.map(c=>opt(c,c,S[ck]==c)).join(''))}<input name="${k}" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(S[k])}" placeholder="6 12 34 56 78"></div>`;
 const where=(c,d,h)=>`${cityName(c)}${d?' · '+fmt(d,{weekday:'short',day:'numeric',month:'short'})+' '+b().at+' '+h:''}`;
 const cap=v=>v.charAt(0).toUpperCase()+v.slice(1);const seatL=()=>S.seat?cap(t()[S.seat]):b().none;
-function rows(ref){const k=b().k,n=days(),r=[];if(ref)r.push([k.ref,ref]);r.push([k.car,carName(S.car||'any')],[k.pick,where(S.city,S.from,S.h1)],[k.ret,where(S.ret||S.city,S.to,S.h2)]);if(n)r.push([k.dur,t().day(n)]);r.push([k.seat,seatL()]);if(S.drv)r.push([k.drv,b().yes]);if(S.fl.trim())r.push([k.fl,S.fl.trim()]);
+function rows(ref){const k=b().k,n=days(),r=[];if(ref)r.push([k.ref,ref]);r.push([k.car,carName(S.car||'any')],[k.pick,where(S.city,S.from,S.h1)],[k.ret,where(S.ret||S.city,S.to,S.h2)]);if(n)r.push([k.dur,t().day(n)]);if(LV&&n){const tt=totNow();if(tt)r.push([lv().total,nf(tt)+' DH'])}r.push([k.seat,seatL()]);if(S.drv)r.push([k.drv,b().yes]);if(S.fl.trim())r.push([k.fl,S.fl.trim()]);
 if(S.fn||S.ln)r.push([k.name,(S.fn+' '+S.ln).trim()]);if(digits(S.tel))r.push([k.tel,S.cc+' '+S.tel.trim()]);if(!S.same&&digits(S.wa))r.push([k.wa,S.cc2+' '+S.wa.trim()]);if(S.mail.trim())r.push([k.mail,S.mail.trim()]);if(S.note.trim())r.push([k.note,S.note.trim()]);return r}
 const bkMsg=ref=>[b().msg,'',...rows(ref).map(([a,v])=>a+' : '+v)].join('\n');
 function stepHTML(root){const fixed=root.dataset.fixed,st=S.step,L=b();
 const head=`<ol class="bks">${L.st.map((l,i)=>`<li class="${i<st?'ok':i==st?'on':''}"><button type="button" data-goto="${i}" ${i>st?'disabled':''}><i>${i<st?'✓':i+1}</i><span>${l}</span></button></li>`).join('')}</ol>`;
-if(S.sent)return `<div class="bkdone"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>${L.done}</h3><p>${L.doneP}</p><p class="rf">${L.ref} : <b>${S.sent}</b></p><div class="row"><a class="b wa" href="${url(bkMsg(S.sent))}" target="_blank" rel="noopener">${WAI}${L.open}</a><a class="b o" href="${TEL}">${PH}${L.call}</a></div><button type="button" class="lnk" data-again>${L.again}</button></div>`;
+if(S.sent)return `<div class="bkdone"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>${L.done}</h3><p>${LV?lv().doneP2:L.doneP}</p>${S.payErr&&LV?`<p class="er">${lv().payErr}</p>`:''}<p class="rf">${L.ref} : <b>${S.sent}</b></p><div class="row"><a class="b wa" href="${url(bkMsg(S.sent))}" target="_blank" rel="noopener">${WAI}${L.open}</a><a class="b o" href="${TEL}">${PH}${L.call}</a></div><button type="button" class="lnk" data-again>${L.again}</button></div>`;
 const c=car(S.car);let body='';
-if(st==0){body=(fixed&&c?`<div class="bkcar"><img src="${P}img/${c.id}.webp" alt="" style="object-position:${c.pos}"><div><b>${c.name}</b><small>${t().cats[c.cat]} · ${spec(c)}</small></div></div>`:lab('car',L.car,sel('car',CARS.map(x=>opt(x.id,x.name,S.car==x.id)).join('')+opt('other',t().other,S.car=='other')+opt('any',t().any,!S.car||S.car=='any'))))+
+if(st==0){body=(fixed&&c?`<div class="bkcar"><img src="${img(c)}" alt="" style="object-position:${c.pos}"><div><b>${c.name}</b><small>${t().cats[c.cat]} · ${spec(c)}</small></div></div>`:lab('car',L.car,sel('car',CARS.map(x=>opt(x.id,x.name+(avOf(x.id)===0?' — '+lv().unavL:''),S.car==x.id)).join('')+opt('other',t().other,S.car=='other')+opt('any',t().any,!S.car||S.car=='any'))))+
 `<div class="g2">${lab('city',L.pick,sel('city',cityOpts(S.city)))}${lab('ret',L.ret,sel('ret',cityOpts(S.ret,1)))}</div>
 <div class="g2">${lab('from',L.d1,inp('from','date','',`min="${iso(new Date())}"`))}${lab('h1',L.h1,sel('h1',HOURS.map(h=>opt(h,h,S.h1==h)).join('')))}</div>
 <div class="g2">${lab('to',L.d2,inp('to','date','',`min="${S.from||iso(new Date())}"`))}${lab('h2',L.h2,sel('h2',HOURS.map(h=>opt(h,h,S.h2==h)).join('')))}</div>
@@ -146,26 +181,49 @@ fe('drv',`<label class="chk2"><input type="checkbox" name="drv"${S.drv?' checked
 ((S.city=='air'||S.ret=='air')?lab('fl',L.fl,inp('fl','text',L.flp)):'')+lab('note',L.note,`<textarea name="note" placeholder="${esc(L.notep)}">${esc(S.note)}</textarea>`)}
 if(st==2){body=`<div class="g2">${lab('fn',L.fn+' *',inp('fn','text','','autocomplete="given-name"'))}${lab('ln',L.ln+' *',inp('ln','text','','autocomplete="family-name"'))}</div>`+lab('tel',L.tel+' *',phone('tel','cc'))+
 fe('same',`<label class="chk2"><input type="checkbox" name="same"${S.same?' checked':''}><span><b>${L.samewa}</b></span></label>`)+(S.same?'':lab('wa',L.wa+' *',phone('wa','cc2')))+lab('mail',L.mail,inp('mail','email','','autocomplete="email"'))}
-if(st==3){body=`<div class="sum"><h4>${L.sum}</h4><dl>${rows().map(([a,v],i)=>`<div><dt>${esc(a)}</dt><dd${/^\+\d/.test(v)?' dir="ltr"':''}>${esc(v)}</dd></div>`).join('')}</dl><button type="button" class="lnk" data-goto="0">${L.edit}</button></div><p class="free">${L.free}</p><div class="row col"><button type="button" class="b wa big" data-send>${WAI}${L.send}</button><a class="b o" href="${TEL}">${PH}${L.call}</a></div>`}
+if(st==3&&LV){const tt=totNow(),canPay=LV.pay&&tt&&car(S.car);if(!canPay)S.pm='later';else if(!S.pm)S.pm='card';
+body=`<div class="sum"><h4>${L.sum}</h4><dl>${rows().map(([a,v])=>`<div><dt>${esc(a)}</dt><dd${/^\+\d/.test(v)?' dir="ltr"':''}>${esc(v)}</dd></div>`).join('')}</dl><button type="button" class="lnk" data-goto="0">${L.edit}</button></div>`+
+(canPay?`<fieldset class="pm"><legend>${lv().payT}</legend>${[['card',lv().payCard,lv().payCardS],['later',lv().payLater,lv().payLaterS]].map(([v,l,sub])=>`<label><input type="radio" name="pm" value="${v}"${S.pm==v?' checked':''}><span><b>${l}</b><small>${sub}</small></span></label>`).join('')}</fieldset>`:'')+
+`<p class="free">${lv().free2}</p><div class="row col"><button type="button" class="b ${S.pm=='card'?'':'wa '}big" data-send>${S.pm=='card'?lv().goCard(nf(tt)):WAI+lv().goLater}</button><a class="b o" href="${TEL}">${PH}${L.call}</a></div><p class="er serr" data-serr hidden></p>`}
+else if(st==3){body=`<div class="sum"><h4>${L.sum}</h4><dl>${rows().map(([a,v],i)=>`<div><dt>${esc(a)}</dt><dd${/^\+\d/.test(v)?' dir="ltr"':''}>${esc(v)}</dd></div>`).join('')}</dl><button type="button" class="lnk" data-goto="0">${L.edit}</button></div><p class="free">${L.free}</p><div class="row col"><button type="button" class="b wa big" data-send>${WAI}${L.send}</button><a class="b o" href="${TEL}">${PH}${L.call}</a></div>`}
 const nav=`<div class="bknav">${st>0?`<button type="button" class="b o" data-back><span class="flip">←</span> ${L.back}</button>`:'<span></span>'}${st<3?`<button type="button" class="b" data-next>${L.next} <span class="flip">→</span></button>`:''}</div>`;
-return head+`<div class="bkb" key="${st}">${body}</div>`+(st<3?`<p class="free sm">${L.free}</p>`:'')+nav}
-function validate(){err={};const L=b();if(S.step==0){if(!S.from)err.from=L.req;if(!S.to)err.to=L.req;if(S.from&&S.to&&!days())err.to=L.dates}
+return head+`<div class="bkb" key="${st}">${body}</div>`+(st<3?`<p class="free sm">${LV?lv().free2:L.free}</p>`:'')+nav}
+function validate(){err={};const L=b();if(S.step==0){if(!S.from)err.from=L.req;if(!S.to)err.to=L.req;if(S.from&&S.to&&!days())err.to=L.dates;if(!err.to&&LV&&S.car&&AV&&AV.key==avKey()&&avOf(S.car)===0)err.to=lv().full}
 if(S.step==2){if(!S.fn.trim())err.fn=L.req;if(!S.ln.trim())err.ln=L.req;if(digits(S.tel).length<8)err.tel=digits(S.tel)?L.bad:L.req;if(!S.same&&digits(S.wa).length<8)err.wa=digits(S.wa)?L.bad:L.req}
 return !Object.keys(err).length}
 const roots=()=>$$('.bk').filter(r=>r.closest('dialog')?r.closest('dialog').open:true);
 function bkRender(only){(only?[only]:roots()).forEach(r=>{r.innerHTML=stepHTML(r);bkLive(r)});preview()}
-function bkLive(r){const d=r.querySelector('[data-dur]');if(d){const n=days();d.innerHTML=n?`${b().dur} : <b>${t().day(n)}</b>`:''}}
+function bkLive(r){const d=r.querySelector('[data-dur]');if(!d)return;const n=days();let h=n?`${b().dur} : <b>${t().day(n)}</b>`:'';
+if(LV&&n&&car(S.car)){const c=car(S.car),a=avOf(c.id),tt=totNow();if(!AV||AV.key!=avKey())h+=` · <span class="mu">${lv().checking}</span>`;else if(a===0)h+=` · <b class="no">${lv().unav}</b>`;
+else{if(tt)h+=` · ${lv().total} : <b>${nf(tt)} DH</b>`;if(c.deposit)h+=` · ${lv().dep(nf(c.deposit))}`;if(a&&a<=2)h+=` · <span class="lft">${lv().left(a)}</span>`}}
+d.innerHTML=h;const s=r.querySelector('select[name=car]');if(s&&LV)[...s.options].forEach(o=>{const c=car(o.value);if(c){const lab=c.name+(avOf(c.id)===0?' — '+lv().unavL:'');if(o.text!=lab)o.text=lab}})}
 function preview(){const m=$('#msg');if(m){const v=bkMsg();if(m.textContent!=v){m.textContent=v;m.style.animation='none';m.offsetHeight;m.style.animation=''}}}
+const avKey=()=>[S.from,S.to,S.h1,S.h2].join('|');
+const totNow=()=>AV&&AV.key==avKey()&&AV.total?AV.total[S.car]||null:null;
+const payload=(ref,ch)=>JSON.stringify({action:'create',ref,channel:ch,car:S.car,carName:carName(S.car||'any'),from:S.from,to:S.to,h1:S.h1,h2:S.h2,city:S.city,ret:S.ret,seat:S.seat,drv:S.drv,fl:S.fl,fn:S.fn,ln:S.ln,cc:S.cc,tel:S.tel,same:S.same,cc2:S.cc2,wa:S.wa,mail:S.mail,note:S.note,lang:S.lang});
+const remote=(ref,ch)=>API('booking',{method:'POST',headers:{'Content-Type':'application/json'},body:payload(ref,ch),keepalive:true});
+async function liveSend(r,x){if(x.disabled)return;const card=S.pm=='card'&&LV.pay,old=x.innerHTML,er=r.querySelector('[data-serr]');x.disabled=true;x.textContent=lv().sending;if(er)er.hidden=true;
+try{const res=await remote(newRef(),card?'carte':'whatsapp');const d=await res.json().catch(()=>({}));
+if(res.status==409){S.step=0;err={to:lv().full};AVk='';avail();bkRender(r);return}
+if(card&&res.ok&&d.url){x.textContent=lv().redirect;try{localStorage.setItem('amk-last',d.ref)}catch(e){}location.href=d.url;return}
+if(!d.ref)throw 0;S.sent=d.ref;S.payErr=card;
+const a=document.createElement('a');a.href=url(bkMsg(d.ref));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+try{localStorage.setItem('amk-last',d.ref)}catch(e){}save();bkRender(r);AVk='';avail()}
+catch(e){x.disabled=false;x.innerHTML=old;if(er){er.textContent=lv().err;er.hidden=false}}}
+function avail(){if(!LV)return;const k=avKey();if(!S.from||!S.to||S.to<S.from){if(AV){AV=null;AVk='';refreshLive()}return}if(k==AVk)return;AVk=k;
+API(`public?from=${S.from}&to=${S.to}&h1=${encodeURIComponent(S.h1)}&h2=${encodeURIComponent(S.h2)}`).then(x=>x.json()).then(d=>{if(AVk!=k)return;AV=d.on?{...d,key:k}:null;refreshLive()}).catch(()=>{AVk=''})}
+function refreshLive(){fleet();catalogue();carPage();$$('.bk').forEach(bkLive)}
+function ovr(){if(!LV)return;const L=lv();['h6','r14','x9'].concat(LV.pay?['h5','x8']:[]).forEach(i=>$$(`[data-i=${i}]`).forEach(e=>e.textContent=L[i]))}
 function bkBind(r){r.addEventListener('input',e=>{const el=e.target;if(!el.name)return;S[el.name]=el.type=='checkbox'?el.checked:el.value;if(el.name=='from'&&S.from&&(!S.to||S.to<=S.from)){const m=D(S.from);m.setDate(m.getDate()+1);S.to=iso(m);const tEl=r.querySelector('[name=to]');if(tEl){tEl.value=S.to;tEl.min=S.from}}
 const f=el.closest('.fld');if(f&&f.classList.contains('bad')){f.classList.remove('bad');f.querySelector('.er')?.remove();delete err[el.name]}
 if(['same','city','ret'].includes(el.name)&&e.type=='input'&&el.type!='text'){}save();bkLive(r);preview();sync()});
-r.addEventListener('change',e=>{const n=e.target.name;if(n=='same'||((n=='city'||n=='ret')&&S.step==1))bkRender(r)});
+r.addEventListener('change',e=>{const n=e.target.name;if(n=='pm'||n=='same'||((n=='city'||n=='ret')&&S.step==1))bkRender(r)});
 r.addEventListener('click',e=>{const x=e.target.closest('[data-next],[data-back],[data-goto],[data-send],[data-again]');if(!x)return;
 if(x.hasAttribute('data-next')){if(!validate()){bkRender(r);r.querySelector('.bad input,.bad select')?.focus();return}S.step++;err={}}
 if(x.hasAttribute('data-back')){S.step--;err={}}
 if(x.dataset.goto!=null){const g=+x.dataset.goto;if(g<=S.step){S.step=g;err={}}}
-if(x.hasAttribute('data-send')){const d=new Date(),ref='AMK-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(Math.floor(1000+Math.random()*9000));S.sent=ref;const a=document.createElement('a');a.href=url(bkMsg(ref));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();try{localStorage.setItem('amk-last',ref)}catch(e){}}
-if(x.hasAttribute('data-again')){S.sent='';S.step=0}
+if(x.hasAttribute('data-send')){if(LV){liveSend(r,x);return}const ref=newRef();S.sent=ref;remote(ref,'whatsapp').catch(()=>{});const a=document.createElement('a');a.href=url(bkMsg(ref));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();try{localStorage.setItem('amk-last',ref)}catch(e){}}
+if(x.hasAttribute('data-again')){S.sent='';S.step=0;S.payErr=false;S.pm=''}
 save();bkRender(r);const top=r.getBoundingClientRect().top;if(top<70&&!r.closest('dialog'))scrollTo({top:scrollY+top-96,behavior:rm?'auto':'smooth'})})}
 $$('.bk').forEach(bkBind);
 const bkd=$('#bkd');
@@ -178,7 +236,7 @@ bkd?.addEventListener('close',()=>{R.style.overflow='';$$('.bk').filter(r=>!r.cl
 function sync(){links();const tr=$('#trip');if(tr){const n=days();tr.textContent=S.from&&S.to&&n?`${fmt(S.from)} – ${fmt(S.to)}, ${t().day(n)}, ${t().from} ${cityName(S.city)}`:t().trip0}
 $('#m-city')&&($('#m-city').textContent=cityName(S.city));$$('.stop').forEach(g=>g.setAttribute('aria-pressed',g.dataset.k==S.city));
 $$('[data-s]').forEach(e=>{if(document.activeElement!=e&&e.value!==String(S[e.dataset.s]))e.value=S[e.dataset.s]});
-$$('#seatc button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.seat==S.seat));info();preview()}
+$$('#seatc button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.seat==S.seat));info();preview();avail()}
 const set=(k,v)=>{S[k]=v;if(k=='from'&&v){$$('[data-s=to]').forEach(e=>e.min=v);if(!S.to||S.to<=v){const m=D(v);m.setDate(m.getDate()+1);S.to=iso(m)}}save();if(k=='cat'){fleet();catalogue()}sync()};
 $$('[data-s]').forEach(e=>e.addEventListener(e.tagName=='SELECT'||e.type=='date'?'change':'input',()=>set(e.dataset.s,e.value)));
 $('#tabs')&&($('#tabs').onclick=e=>{const x=e.target.closest('button');if(x){const l=$('#tabs').scrollLeft;set('cat',x.dataset.c);$('#tabs').scrollLeft=l}});
@@ -205,9 +263,9 @@ dlg.onclick=e=>{if(e.target==dlg||e.target.closest('.x,[data-close]'))dlg.close(
 const lg=$('#lg'),lgb=lg.querySelector('button');lgb.onclick=e=>{e.stopPropagation();const o=lg.classList.toggle('o');lgb.setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{if(!lg.contains(e.target)){lg.classList.remove('o');lgb.setAttribute('aria-expanded',false)}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){lg.classList.remove('o');menu(false)}});
-function setLang(l){if(!DICT[l])l='fr';S.lang=l;const d=DICT[l];R.lang=l;R.dir=l=='ar'?'rtl':'ltr';$$('[data-i]').forEach(e=>{const v=d[e.dataset.i]??FR[e.dataset.i];if(v!=null)e.textContent=v});
+function setLang(l){if(!DICT[l])l='fr';S.lang=l;const d=DICT[l];R.lang=l;R.dir=l=='ar'?'rtl':'ltr';$$('[data-i]').forEach(e=>{const v=d[e.dataset.i]??FR[e.dataset.i];if(v!=null)e.textContent=v});ovr();
 $('#lgc').textContent=l=='ar'?'ع':l.toUpperCase();$$('#lg li button').forEach(x=>x.setAttribute('aria-current',x.dataset.l==l));try{localStorage.setItem('amk-lang',l)}catch(e){}
-selects();feat();fleet();catalogue();carPage();posts();err={};$$('.bk').forEach(r=>{if(!r.closest('dialog')||r.closest('dialog').open)bkRender(r)});if(sl){sl.scrollLeft=0;cur=0;mark()}sync()}
+selects();feat();fleet();catalogue();carPage();posts();err={};$$('.bk').forEach(r=>{if(!r.closest('dialog')||r.closest('dialog').open)bkRender(r)});if(sl){sl.scrollLeft=0;cur=0;mark()}if(PG=='merci')mrender();sync()}
 lg.querySelector('ul').onclick=e=>{const x=e.target.closest('[data-l]');if(x){setLang(x.dataset.l);lg.classList.remove('o')}};
 /* ---------- mobile menu ---------- */
 const mn=$('#menu'),bg=$('#burger');const menu=o=>{mn.classList.toggle('o',o);bg.setAttribute('aria-expanded',o);B.style.overflow=o?'hidden':''};bg.onclick=()=>menu(!mn.classList.contains('o'));mn.onclick=e=>{if(e.target.closest('a,button'))menu(false)};
@@ -221,4 +279,19 @@ const ck=$('#clk');if(ck){const f=()=>ck.textContent=new Date().toLocaleTimeStri
 if(typeof map=='function'&&$('#m'))map();
 let boot='fr';try{boot=localStorage.getItem('amk-lang')||'fr'}catch(e){}
 setLang(boot);if(sl)auto();onScroll();reveal();
+function applyLV(d){LV=d;const m=d.cars.map(x=>{const st=car(x.id)||{},tx=l=>st[l]||{tag:'',p:[x.desc||'','']};return{...st,...x,img:x.img||'',pos:st.pos||'center',builtin:!!st.id,fr:tx('fr'),en:tx('en'),ar:tx('ar')}});
+CARS.splice(0,CARS.length,...m);const f=FEAT.filter(id=>car(id));FEAT.splice(0,FEAT.length,...(f.length?f:CARS.slice(0,3).map(c=>c.id)));R.classList.add('live');cur=0;setLang(S.lang)}
+if(location.protocol.startsWith('http')){const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
+API('public',{signal:ctl.signal}).then(x=>x.ok?x.json():{on:false}).then(d=>{if(d&&d.on&&Array.isArray(d.cars)&&d.cars.length)applyLV(d)}).catch(()=>{}).finally(()=>{LVdone=true;carPage()})}else{LVdone=true;carPage()}
+function mrender(){const box=$('#mc');if(!box)return;const L=lv(),d=MS.d||{},k=MS.k;
+const ico=k=='ok'?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':k=='wait'?'<path d="M12 6v6l4 2"/>':'<path d="M7 7l10 10M17 7L7 17"/>';
+const ttl={ok:L.mT,wait:L.mWait,x:L.mX,no:L.mNo}[k],p={ok:L.mP,wait:L.mWaitP,x:L.mXP,no:''}[k];
+const rws=d.ref?[[L.mRef,d.ref],[L.mCar,d.carName],[L.mDates,`${fmt(d.from)} → ${fmt(d.to)} · ${t().day(d.days||1)}`]].concat(k=='ok'&&d.total?[[L.mTot,nf(d.total)+' DH']]:[]).concat(d.card?[[L.mCard,d.card]]:[]):[];
+box.className='mc k-'+k;box.innerHTML=`<div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></div><h1>${ttl}</h1>${p?`<p>${p}</p>`:''}${rws.length?`<dl class="sum">${rws.map(([a,v])=>`<div><dt>${esc(a)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
+<div class="row">${k=='ok'||k=='wait'?`<a class="b wa" href="${url(L.mRef+' : '+(d.ref||''))}" target="_blank" rel="noopener">${WAI}WhatsApp</a>`:`<a class="b" href="${P}catalogue.html">${L.mRetry}</a>`}<a class="b o" href="${P}index.html">${L.mBack}</a></div>`}
+function merci(){const q=new URLSearchParams(location.search),ref=q.get('ref');if(!ref){MS={k:'no'};return mrender()}
+let n=0;const go=()=>API('booking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status',ref,session_id:q.get('session_id')||''})}).then(x=>x.ok?x.json():null).then(d=>{
+if(!d){MS={k:'no'};return mrender()}if(q.get('annule')&&d.status!='payée'){MS={k:'x',d};return mrender()}
+MS={k:d.status=='payée'?'ok':'wait',d};mrender();if(MS.k=='wait'&&++n<8)setTimeout(go,2500)}).catch(()=>{MS={k:'no'};mrender()});mrender();go()}
+if(PG=='merci')merci();
 })();
