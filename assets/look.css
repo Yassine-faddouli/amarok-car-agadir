@@ -139,8 +139,8 @@
 .pt .ic,.know li .ic,.bx h3 .ic{transition:.25s}.pt:hover .ic{background:var(--redg);color:#fff;box-shadow:var(--glow)}
 .road2{position:relative;height:20px;border-radius:10px;margin:100px 0 26px;background:linear-gradient(180deg,#2B2624,#161413);box-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 18px 30px -16px rgba(40,12,8,.55)}
 .road2::before{content:"";position:absolute;left:14px;right:14px;top:9px;height:2px;background:repeating-linear-gradient(90deg,#fff 0 22px,transparent 22px 42px);opacity:.55}
-.road2 i{position:absolute;bottom:0;left:0;width:176px;aspect-ratio:84/52;background:url(../img/cars/tucson.webp) center/contain no-repeat;margin-left:-88px;animation:drive 9s cubic-bezier(.6,0,.3,1) infinite}
-[dir=rtl] .road2 i{background-image:url(../img/cars/t-roc.webp);animation-direction:normal;animation-name:driver}
+.road2 i{position:absolute;bottom:0;left:0;width:176px;aspect-ratio:84/52;background:url(../img/cars/tucson.webp?v=8b9682) center/contain no-repeat;margin-left:-88px;animation:drive 9s cubic-bezier(.6,0,.3,1) infinite}
+[dir=rtl] .road2 i{background-image:url(../img/cars/t-roc.webp?v=8b9682);animation-direction:normal;animation-name:driver}
 @keyframes drive{0%{left:0;opacity:0}5%{opacity:1}12%,28%{left:16.6%}42%,58%{left:50%}72%,90%{left:83.4%;opacity:1}97%,100%{left:100%;opacity:0}}
 @keyframes driver{0%{left:100%;opacity:0}5%{opacity:1}12%,28%{left:83.4%}42%,58%{left:50%}72%,90%{left:16.6%;opacity:1}97%,100%{left:0;opacity:0}}
 .how li>.i{background:var(--redg);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 22px -8px rgba(218,37,28,.75)}

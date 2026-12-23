@@ -145,7 +145,7 @@ const dh=n=>n==null?'—':Number(n).toLocaleString('fr-FR')+' DH';
 const D=s=>new Date(s+'T12:00:00');const iso=d=>d.toISOString().slice(0,10);const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
 const fd=(s,o={day:'numeric',month:'short'})=>s?D(s).toLocaleDateString('fr-FR',o):'';
 const ago=s=>{const m=(Date.now()-Date.parse(s))/6e4;return m<60?Math.max(1,m|0)+' min':m<1440?(m/60|0)+' h':(m/1440|0)+' j'};
-const carImg=c=>c.img?'/api/img?k='+encodeURIComponent(c.img):(c.builtin?'/img/cars/'+c.id+'.webp':'');
+const carImg=c=>c.img?'/api/img?k='+encodeURIComponent(c.img):(c.builtin?'/img/cars/'+c.id+'.webp?v=8b9682':'');
 async function api(method,body){let r;try{r=await fetch('/api/admin',{method,headers:{'Content-Type':'application/json','x-admin-key':encodeURIComponent(KEY)},body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Pas de connexion internet. Réessayez.')}let j={};try{j=await r.json()}catch(e){}
 if(r.status==401){logout('Mot de passe incorrect.');throw new Error('auth')}if(!r.ok){const e=new Error(j.error||'Erreur');e.j=j;e.status=r.status;throw e}return j}
 async function load(){document.body.classList.add('load');try{ST=await api('GET');AT=Date.now();$('#login').hidden=true;$('#app').hidden=false;render()}catch(e){if(e.message!='auth'){$('#login').hidden=false;$('#app').hidden=true;$('#le').textContent=e.message}}finally{document.body.classList.remove('load')}}

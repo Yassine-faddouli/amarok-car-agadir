@@ -21,7 +21,7 @@ const moneyParts = dh => CUR === 'EUR' ? [nf(dh / A.EUR), '€'] : [nf(dh), 'DH'
 const other = dh => iso2(CUR === 'EUR' ? `${nf(dh)} DH` : `${nf(dh / A.EUR)} €`);
 const car = id => A.CARS.find(c => c.id === id);
 const P = B.dataset.root || '';
-const img = c => c.photo || (c.own ? `${P}img/cars/none.svg` : `${P}img/cars/${c.id}.webp`);
+const img = c => c.photo || (c.own ? `${P}img/cars/none.svg` : `${P}img/cars/${c.id}.webp?v=8b9682`);
 const raw = c => c.photo && /\.jpg/.test(c.photo) ? ' class="raw"' : ''; // plain photo added by the owner (no cut-out)
 
 /* ---------- live prices, stock and card payment: silent until the owner switches them on in /admin ---------- */
