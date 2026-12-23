@@ -1,110 +1,167 @@
-import { put, get, list, del } from '@vercel/blob';
-import { SEED_CARS, DEPOSIT, TIERS, OPTS } from './_fleet.js'; // generated from assets/data.js: one source for cars, prices and options
+import { put, get, list, del, BlobPreconditionFailedError } from '@vercel/blob';
+import { randomBytes, createHash } from 'node:crypto';
+import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
+import { SEED_CARS, DEPOSIT, TIERS, OPTS, FAR } from './_fleet.js'; // generated from assets/data.js: one source for cars, prices and options
 
 /* ---------- blob helpers (private store) ---------- */
-async function readJSON(p) {
-  try { const r = await get(p, { access: 'private', useCache: false }); return r && r.statusCode === 200 ? JSON.parse(await new Response(r.stream).text()) : null; } catch { return null; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const opt = { access: 'private', contentType: 'application/json', addRandomSuffix: false };
+// null only when the file does not exist. Any other trouble is retried, then thrown: a failed read must never look like "empty".
+export async function readBlob(p) {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await get(p, { access: 'private', useCache: false });
+      if (!r) return null;
+      if (r.statusCode !== 200) throw new Error('blob ' + r.statusCode);
+      return { json: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag || '' };
+    } catch (e) { if (i >= 3) throw e; await sleep(120 * (i + 1) ** 2); }
+  }
 }
-const write = (p, o) => put(p, JSON.stringify(o), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true });
+export const readJSON = async p => (await readBlob(p))?.json ?? null;
+export const write = (p, o) => put(p, JSON.stringify(o), { ...opt, allowOverwrite: true });
 export const putFile = (p, buf, type) => put(p, buf, { access: 'private', contentType: type, addRandomSuffix: false, allowOverwrite: true });
 export async function getFile(p) { try { const r = await get(p, { access: 'private' }); return r && r.statusCode === 200 ? r : null; } catch { return null; } }
 export async function delFile(p) { try { await del(p); } catch {} }
-export const clean = (v, n = 200) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
-export const isoOk = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '';
-export const hmOk = v => /^\d{2}:\d{2}$/.test(String(v || '')) ? String(v) : '';
+export const clean = (v, n = 200) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
+export const isoOk = v => { const s = String(v || ''); if (!/^20\d{2}-\d{2}-\d{2}$/.test(s)) return ''; const d = new Date(s + 'T12:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s ? s : ''; };
+export const hmOk = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || '')) ? String(v) : '';
+export class Stop extends Error { constructor(code, body) { super(body.error || 'stop'); this.code = code; this.body = body; } }
 
-/* ---------- settings: everything OFF by default ---------- */
+/* ---------- one file for everything: settings, fleet, blocked dates, bookings ----------
+   One read per request (the free plan counts reads), and every change is "write only if nobody changed it since I read it",
+   so two clients can never take the same last car and no change is lost. */
+const DB = 'db/state.json';
 export const DEFAULT_SETTINGS = { showFleet: false, payOnline: false, holdPendingH: 48, holdCardMin: 30 };
-export async function getSettings() { return { ...DEFAULT_SETTINGS, ...(await readJSON('config/settings.json') || {}) }; }
-export async function setSettings(s) { await write('config/settings.json', s); return s; }
+let MEM = null, MEM_AT = 0;
+const shape = d => ({ rev: 0, ...d, settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) }, fleet: Array.isArray(d.fleet) ? d.fleet : SEED.map(c => ({ ...c })), blocks: d.blocks || [], bookings: d.bookings || [] });
+// first run after the update: bring in what the previous version had saved
+async function legacy() {
+  const [settings, fleet, blocks] = await Promise.all(['config/settings.json', 'fleet/cars-v2.json', 'fleet/blocks.json'].map(readJSON));
+  const files = []; let cursor, more = true;
+  while (more) { const p = await list({ prefix: 'bookings/', cursor, limit: 1000 }); files.push(...p.blobs); cursor = p.cursor; more = p.hasMore; }
+  const bookings = (await Promise.all(files.map(x => readJSON(x.pathname)))).filter(b => b && b.ref);
+  return shape({ settings, fleet, blocks, bookings: bookings.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '')) });
+}
+async function load() {
+  const r = await readBlob(DB);
+  if (r) return { d: shape(r.json), etag: r.etag };
+  const d = await legacy();
+  try { const w = await put(DB, JSON.stringify(d), { ...opt, allowOverwrite: false }); return { d, etag: w.etag }; }
+  catch (e) { const again = await readBlob(DB); if (again) return { d: shape(again.json), etag: again.etag }; throw e; }
+}
+const keep = (d, now = Date.now()) => { MEM = d; MEM_AT = now; return d; };
+export async function db(maxAge = 0) { if (MEM && Date.now() - MEM_AT < maxAge) return MEM; return keep((await load()).d); }
+const raced = e => e instanceof BlobPreconditionFailedError || /precondition|etag/i.test(e.message || '');
+export async function mutate(fn) {
+  for (let i = 0; i < 8; i++) {
+    const { d, etag } = await load(); const out = await fn(d);
+    d.rev++; d.at = new Date().toISOString();
+    if (d.bookings.length > 2000) { // keep the file light: the oldest finished ones go to an archive file
+      const old = d.bookings.filter(b => ['terminée', 'annulée'].includes(b.status)).slice(0, 800), ids = new Set(old.map(b => b.ref));
+      await write(`archive/${Date.now()}.json`, old); d.bookings = d.bookings.filter(b => !ids.has(b.ref));
+    }
+    try { await put(DB, JSON.stringify(d), { ...opt, allowOverwrite: true, ifMatch: etag }); keep(d); return { d, out }; }
+    catch (e) { if (!raced(e)) throw e; await sleep(40 + Math.random() * 160 * (i + 1)); }
+  }
+  throw new Stop(503, { error: 'Beaucoup de demandes en même temps. Réessayez.' });
+}
+export const forget = () => { MEM = null; };
 
 /* ---------- fleet ---------- */
 // The 24 models of the site, 1 unit each. Prices are the example prices (ex:true) until the owner saves his own.
 const FUEL = { petrol: 'essence', diesel: 'diesel', phev: 'hybride' };
 export const CATS = ['eco', 'city', 'suv', 'family', 'van', 'premium'];
 export const SEED = SEED_CARS.map((c, i) => ({ id: c.id, name: c.name, brand: '', cat: c.cat, seats: c.seats, doors: c.doors, bags: c.bags, gear: c.gear, fuel: FUEL[c.fuel] || '', units: 1, day: c.day, week: null, month: null, deposit: DEPOSIT[c.cat] || null, img: '', visible: true, order: i, builtin: true, ex: true }));
-export async function getFleet() { const f = await readJSON('fleet/cars-v2.json'); return Array.isArray(f) ? f : SEED.map(c => ({ ...c })); }
-export async function setFleet(f) { await write('fleet/cars-v2.json', f); return f; }
-const num = (v, max = 1e6) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : null; };
+const PRICE = { day: 'prix par jour', week: 'prix par semaine', month: 'prix par mois', deposit: 'caution' };
+function money(c, cur, k) {
+  if (c[k] === undefined) return cur[k] ?? null;
+  if (c[k] === null || c[k] === '') return null;
+  const n = Math.round(Number(c[k]));
+  if (!Number.isFinite(n) || n < 1 || n > 1e6) throw new Stop(400, { error: `Le ${PRICE[k]} n’est pas correct.`.replace('Le caution', 'La caution').replace('caution n’est pas correct', 'caution n’est pas correcte') });
+  return n;
+}
 export function cleanCar(c, cur = {}) {
   const id = cur.id || clean(c.id || c.name, 60).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'voiture';
-  return {
+  const n = {
     ...cur, id,
     name: clean(c.name ?? cur.name, 60) || 'Voiture', brand: clean(c.brand ?? cur.brand, 40),
     cat: CATS.includes(c.cat) ? c.cat : (cur.cat || 'eco'),
-    bags: Math.min(Math.max(parseInt(c.bags ?? cur.bags) || 2, 0), 20),
+    bags: Math.min(Math.max(parseInt(c.bags ?? cur.bags ?? 2) || 0, 0), 20),
     seats: Math.min(Math.max(parseInt(c.seats ?? cur.seats) || 5, 1), 9), doors: Math.min(Math.max(parseInt(c.doors ?? cur.doors) || 5, 2), 5),
     gear: (c.gear ?? cur.gear) === 'auto' ? 'auto' : (c.gear ?? cur.gear) === 'man' ? 'man' : '',
     fuel: ['diesel', 'essence', 'hybride', 'electrique'].includes(c.fuel ?? cur.fuel) ? (c.fuel ?? cur.fuel) : '',
-    units: Math.min(Math.max(parseInt(c.units ?? cur.units) || 0, 0), 99),
-    day: c.day !== undefined ? num(c.day) : cur.day ?? null, week: c.week !== undefined ? num(c.week) : cur.week ?? null,
-    month: c.month !== undefined ? num(c.month) : cur.month ?? null, deposit: c.deposit !== undefined ? num(c.deposit) : cur.deposit ?? null,
-    ex: c.day !== undefined ? false : !!cur.ex, visible: c.visible !== undefined ? !!c.visible : (cur.visible ?? true),
+    units: Math.min(Math.max((parseInt(c.units ?? cur.units) || 0) + (parseInt(c.du) || 0), 0), 99),
+    day: money(c, cur, 'day'), week: money(c, cur, 'week'), month: money(c, cur, 'month'), deposit: money(c, cur, 'deposit'),
+    visible: c.visible !== undefined ? !!c.visible : (cur.visible ?? true),
     order: Number.isFinite(+c.order) ? +c.order : (cur.order ?? 999), img: cur.img || '', builtin: !!cur.builtin
   };
+  n.ex = !!cur.ex && n.day === cur.day && c.exOk !== true; // "example price" stays until the price changes or the owner says it is his
+  return n;
 }
 
 /* ---------- bookings ---------- */
 export const STATUSES = ['paiement en cours', 'en attente', 'confirmée', 'payée', 'en location', 'terminée', 'annulée'];
-const bpath = ref => `bookings/${ref}.json`;
-export async function saveBooking(b) { await write(bpath(b.ref), b); return b; }
-export const loadBooking = ref => /^AMK-[A-Z0-9]{5,8}$/.test(String(ref || '')) ? readJSON(bpath(ref)) : Promise.resolve(null);
-export async function allBookings() {
-  const out = []; let cursor; let more = true;
-  while (more) { const p = await list({ prefix: 'bookings/', cursor, limit: 1000 }); out.push(...p.blobs); cursor = p.cursor; more = p.hasMore; }
-  const items = await Promise.all(out.map(x => readJSON(x.pathname)));
-  return items.filter(Boolean).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-}
-export async function getBlocks() { const b = await readJSON('fleet/blocks.json'); return Array.isArray(b) ? b : []; }
-export async function setBlocks(b) { await write('fleet/blocks.json', b); return b; }
+export const HARD = ['confirmée', 'payée', 'en location'];
+export const REF = /^AMK-[A-Z0-9]{5,8}$/;
+const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const newRef = d => { let r; do r = 'AMK-' + [...randomBytes(6)].map(b => ALPH[b % ALPH.length]).join(''); while (d && d.bookings.some(b => b.ref === r)); return r; };
+export const log = (b, status, by) => { b.history = [...(b.history || []), { at: new Date().toISOString(), status, by }].slice(-40); };
+export const phone = (cc, v) => { const p = parsePhoneNumberFromString((clean(cc, 6) + clean(v, 30)).replace(/[^\d+]/g, '').replace(/^00/, '+'), 'MA'); return p && p.isValid() ? p.number : null; };
 
 /* ---------- time & availability ---------- */
 export function casaNow() {
   const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   const g = t => p.find(x => x.type === t).value; return `${g('year')}-${g('month')}-${g('day')}`;
 }
-export function addDays(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
-export const dayList = (from, to) => { const o = []; for (let d = from; d < to && o.length < 400; d = addDays(d, 1)) o.push(d); return o; };
-// rental days, same rule as the site: started 24 h counts as a day
-export function rentalDays(from, to, h1 = '10:00', h2 = '10:00') {
+const at = (d, h) => Date.parse(`${d}T${hmOk(h) || '10:00'}:00Z`);
+// rental days, same rule as the site: each started 24 h counts as a day. 0 = the return is not after the pickup.
+export function rentalDays(from, to, h1, h2) {
   if (!isoOk(from) || !isoOk(to)) return 0;
-  const a = Date.parse(`${from}T${hmOk(h1) || '10:00'}:00Z`), z = Date.parse(`${to}T${hmOk(h2) || '10:00'}:00Z`);
-  return z > a ? Math.max(1, Math.ceil((z - a) / 864e5)) : 0;
+  const a = at(from, h1), z = at(to, h2); return z > a ? Math.ceil((z - a) / 864e5) : 0;
 }
-// days the car is out: from pickup day up to (not incl.) return day, at least one day
-export const occDays = (from, to) => { const d = dayList(from, to); return d.length ? d : (isoOk(from) ? [from] : []); };
+// does this booking keep a car busy?
 export function holds(b, s, now = Date.now()) {
-  if (!b.carId || !b.from || !b.to) return false;
-  if (['confirmée', 'payée', 'en location'].includes(b.status)) return true;
-  if (b.status === 'paiement en cours') return now - Date.parse(b.createdAt) < (s.holdCardMin || 30) * 6e4;
-  if (b.status === 'en attente') return now - Date.parse(b.createdAt) < (s.holdPendingH || 48) * 36e5;
+  if (!b.carId || !isoOk(b.from) || !isoOk(b.to)) return false;
+  if (HARD.includes(b.status)) return true;
+  const age = now - Date.parse(b.createdAt);
+  // a card payment keeps the car until Manza answers that it was not paid (see settle), one day at most
+  if (b.status === 'paiement en cours') return age < (b.sessionId ? 1440 : (s.holdCardMin || 30)) * 6e4;
+  if (b.status === 'en attente') return !b.long && age < (s.holdPendingH || 48) * 36e5;
   return false;
 }
-// units used per car per day
-export function usage(bookings, blocks, s, from, to, exceptRef) {
-  const u = {}; const want = new Set(occDays(from, to));
-  const add = (car, days, n) => { for (const d of days) if (want.has(d)) { u[car] ??= {}; u[car][d] = (u[car][d] || 0) + n; } };
-  for (const b of bookings) if (b.ref !== exceptRef && holds(b, s)) add(b.carId, occDays(b.from, b.to), 1);
-  for (const k of blocks) add(k.carId, occDays(k.from, addDays(k.to, 1)), Math.max(1, k.units || 1));
-  return u;
-}
-export function freeUnits(car, u, from, to) {
-  const days = occDays(from, to); let max = 0;
-  for (const d of days) max = Math.max(max, (u[car.id] || {})[d] || 0);
+// units still free over the whole period, to the hour (a car back at 18:00 cannot leave at 09:00 the same day)
+export function freeUnits(d, car, q, except) {
+  const A = at(q.from, q.h1), Z = Math.max(at(q.to, q.h2), A + 36e5), ev = [];
+  const add = (a, z, n) => { a = Math.max(a, A); z = Math.min(z, Z); if (z > a) ev.push([a, n], [z, -n]); };
+  for (const b of d.bookings) if (b.carId === car.id && b.ref !== except && holds(b, d.settings)) add(at(b.from, b.h1), Math.max(at(b.to, b.h2), at(b.from, b.h1) + 36e5), 1);
+  for (const k of d.blocks) if (k.carId === car.id && isoOk(k.from) && isoOk(k.to)) add(at(k.from, '00:00'), at(k.to, '00:00') + 864e5, Math.max(1, k.units || 1));
+  ev.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  let n = 0, max = 0; for (const e of ev) max = Math.max(max, n += e[1]);
   return Math.max(0, (car.units || 0) - max);
 }
-// Same rule as the site (assets/app.js perDay): own week/month price if set, else day price with the duration discount.
-export function perDay(car, n) {
-  if (!car || !n) return null;
-  if (n >= 30 && car.month) return Math.round(car.month / 30);
-  if (n >= 7 && car.week) return Math.round(car.week / 7);
+// Same rule as the site (assets/app.js priceOf): own week/month price if set, else day price with the duration discount.
+// A shorter stay never costs more than the next step (6 days ≤ 7 days, 29 days ≤ 30 days).
+function flat(car, n) {
+  if (n >= 30 && car.month) return Math.round(car.month * n / 30);
+  if (n >= 7 && car.week) return Math.round(car.week * n / 7);
   if (!car.day) return null;
   let f = 1; for (const [d, x] of TIERS) if (n >= d) f = x;
-  return Math.round(car.day * f / 5) * 5;
+  return Math.round(car.day * f / 5) * 5 * n;
 }
-export const price = (car, n) => { const p = perDay(car, n); return p ? p * n : null; };
+export function price(car, n) {
+  if (!car || !n) return null;
+  const a = [n, ...TIERS.map(t => t[0]).filter(d => d > n)].map(d => flat(car, d)).filter(Boolean); return a.length ? Math.min(...a) : null;
+}
+export const far = b => FAR.includes(b.city) || FAR.includes(b.ret); // delivery outside Agadir: price on request, so no card payment online
 export const cleanOpts = a => (Array.isArray(a) ? OPTS.filter(o => a.includes(o.id)).map(o => o.id) : []);
 export const optsTotal = (ids, n) => OPTS.filter(o => ids.includes(o.id)).reduce((s, o) => s + (o.free ? 0 : o.once ? o.once : o.day * n), 0);
+
+/* ---------- limits per visitor (memory of this server only: cheap, stops the obvious floods) ---------- */
+const HITS = new Map();
+export const ip = req => String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
+export function tooMany(key, max, ms) { const now = Date.now(), a = (HITS.get(key) || []).filter(t => now - t < ms); HITS.set(key, a); if (HITS.size > 5000) HITS.clear(); return a.length >= max; }
+export function hit(key) { HITS.set(key, [...(HITS.get(key) || []), Date.now()]); }
+export const ipTag = req => createHash('sha256').update('amk' + ip(req)).digest('hex').slice(0, 10);
 
 /* ---------- Manza (same flow as Amarok Spa) ---------- */
 const MZ = () => (process.env.MANZA_BASE_URL || 'https://ma.manza.finance').replace(/\/$/, '');
@@ -157,12 +214,28 @@ export async function checkoutPaid(id) {
   const paid = ['clearing', 'complete', 'completed', 'paid', 'succeeded', 'settled'].includes(String(s.status)) || !!s.completed_at || !!(s.transaction && /succe|paid|complete|clear|settl/i.test(s.transaction.status || ''));
   return { paid, status: s.status, card: s.transaction && s.transaction.card_last_four ? `${s.transaction.card_brand || 'Carte'} •••• ${s.transaction.card_last_four}` : '' };
 }
-export async function refreshPaid(bk) {
-  if (!bk || !bk.sessionId || bk.status !== 'paiement en cours' || !(await manzaOn())) return false;
-  try {
-    const r = await checkoutPaid(bk.sessionId);
-    if (r.paid) { bk.status = 'payée'; bk.paidAt = new Date().toISOString(); bk.card = r.card; bk.history.push({ at: bk.paidAt, status: 'payée', by: 'Manza' }); await saveBooking(bk); return true; }
-  } catch (e) { console.error(e); }
-  return false;
+// Ask Manza about card bookings: paid ones become "payée", the ones left unpaid free the car.
+// Someone can still pay after we freed it: then the booking comes back if the car is free, or the owner gets an alert (paidLate).
+export function applyPay(d, r) {
+  const b = d.bookings.find(x => x.ref === r.ref); if (!b || b.paidAt) return;
+  if (r.paid) {
+    b.paidAt = new Date().toISOString(); b.card = r.card;
+    if (b.status === 'annulée') {
+      const car = d.fleet.find(c => c.id === b.carId);
+      if (!b.unpaid || !car || freeUnits(d, car, b, b.ref) < 1) { b.paidLate = true; log(b, 'annulée', 'Manza · payée après annulation'); return; }
+    }
+    if (['annulée', 'paiement en cours', 'en attente', 'confirmée'].includes(b.status)) b.status = 'payée';
+    b.unpaid = false; log(b, b.status, 'Manza');
+  } else if (b.status === 'paiement en cours' && r.free) { b.status = 'annulée'; b.unpaid = true; log(b, 'annulée', r.by || 'paiement non abouti'); }
 }
+const old = (b, s) => Date.now() - Date.parse(b.createdAt) > (s.holdCardMin || 30) * 6e4;
+export async function settle(d, pick, freeNow, by) {
+  const s = d.settings, todo = d.bookings.filter(b => b.sessionId && !b.paidAt && pick(b)).slice(-20);
+  if (!todo.length || !(await manzaOn())) return d;
+  const res = (await Promise.all(todo.map(async b => { try { return { ref: b.ref, by, free: freeNow || old(b, s), ...(await checkoutPaid(b.sessionId)) }; } catch (e) { console.error(e); return null; } })))
+    .filter(r => r && (r.paid || (r.free && todo.find(b => b.ref === r.ref).status === 'paiement en cours')));
+  return res.length ? (await mutate(x => { res.forEach(r => applyPay(x, r)); })).d : d;
+}
+export const late = s => b => b.status === 'paiement en cours' && old(b, s); // public pages: only the ones about to free a car
+export const open = b => b.status === 'paiement en cours' || (b.status === 'annulée' && Date.now() - Date.parse(b.createdAt) < 7 * 864e5); // admin: also late payers
 export const blobReady = () => !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_MOCK_DIR);

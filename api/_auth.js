@@ -1,35 +1,35 @@
 // Admin login: the owner's own password (hashed, private blob) once he sets one, else the ADMIN_KEY env var.
 // Forgotten password: a one-time link (30 min) sent to the owner's email.
-import { put, get } from '@vercel/blob';
 import { timingSafeEqual, scryptSync, randomBytes, createHash } from 'node:crypto';
+import { readJSON, write } from './_store.js';
 
 const P = 'secret/admin.json', R = 'secret/reset.json';
-async function readJSON(p) {
-  try { const r = await get(p, { access: 'private', useCache: false }); return r && r.statusCode === 200 ? JSON.parse(await new Response(r.stream).text()) : null; } catch { return null; }
-}
-const write = (p, o) => put(p, JSON.stringify(o), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true });
 const eq = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && timingSafeEqual(a, b); };
 const hashPw = (pw, salt) => scryptSync(String(pw), salt, 32).toString('hex');
 const sha = t => createHash('sha256').update(String(t)).digest('hex');
 
 let CACHE = null, AT = 0;
 export async function account(fresh) {
-  if (!fresh && AT && Date.now() - AT < 15000) return CACHE;
+  if (!fresh && AT && Date.now() - AT < 60000) return CACHE;
   CACHE = (await readJSON(P)) || {}; AT = Date.now(); return CACHE;
 }
 async function saveAccount(a) { await write(P, a); CACHE = a; AT = Date.now(); }
 
 export const configured = async () => !!((await account()).hash || process.env.ADMIN_KEY);
-export async function checkKey(k) {
-  k = String(k || ''); if (!k) return false;
-  const a = await account();
-  if (a.hash && a.salt) return eq(hashPw(k, a.salt), a.hash);
-  return !!process.env.ADMIN_KEY && eq(k, process.env.ADMIN_KEY);
+const tidy = pw => String(pw ?? '').normalize('NFC').trim();
+const match = (a, k) => a.hash && a.salt ? eq(hashPw(k, a.salt), a.hash) : !!process.env.ADMIN_KEY && eq(k, process.env.ADMIN_KEY);
+// the browser sends the password URL-encoded, so accents, Arabic letters and symbols travel safely in a header
+export async function checkKey(h) {
+  h = String(h || ''); if (!h || h.length > 1500) return false;
+  let k = h; try { k = decodeURIComponent(h); } catch {}
+  k = tidy(k);
+  if (match(await account(), k)) return true;
+  return Date.now() - AT > 1500 && match(await account(true), k); // changed a moment ago on another server?
 }
-export const pwOk = pw => typeof pw === 'string' && pw.length >= 8 && pw.length <= 200;
+export const pwOk = pw => typeof pw === 'string' && tidy(pw).length >= 8 && pw.length <= 120;
 export async function setPassword(pw) {
   const a = { ...(await account(true)) };
-  a.salt = randomBytes(16).toString('hex'); a.hash = hashPw(pw, a.salt); a.pwAt = new Date().toISOString();
+  a.salt = randomBytes(16).toString('hex'); a.hash = hashPw(tidy(pw), a.salt); a.pwAt = new Date().toISOString();
   await saveAccount(a);
 }
 export const emailOk = e => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(String(e || '').trim());

@@ -1,4 +1,5 @@
 import { checkKey, account, setPassword, pwOk, setEmail, emailOk, mailerReady, startReset, finishReset } from './_auth.js';
+import { tooMany, hit, ip } from './_store.js';
 const SITE = 'Amarok Car';
 
 export default async function handler(req, res) {
@@ -7,6 +8,7 @@ export default async function handler(req, res) {
   const b = req.body || {};
   try {
     // public: forgotten password
+    if (req.method === 'POST' && ['forgot', 'reset'].includes(b.op)) { const k = 'pw' + ip(req); if (tooMany(k, 8, 6e5)) return res.status(429).json({ error: 'Trop d’essais. Réessayez dans 10 minutes.' }); hit(k); }
     if (req.method === 'POST' && b.op === 'forgot') {
       if (!mailerReady()) return res.status(503).json({ error: 'La récupération par email n’est pas encore activée. Contactez Aura Acquisition.' });
       const origin = process.env.SITE_URL || 'https://' + (req.headers['x-forwarded-host'] || req.headers.host);
@@ -19,7 +21,8 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
     // signed in
-    if (!(await checkKey(req.headers['x-admin-key']))) return res.status(401).json({ error: 'auth' });
+    const lk = 'lg' + ip(req); if (tooMany(lk, 10, 6e5)) return res.status(429).json({ error: 'Trop d’essais. Réessayez dans 10 minutes.' });
+    if (!(await checkKey(req.headers['x-admin-key']))) { hit(lk); return res.status(401).json({ error: 'auth' }); }
     if (req.method === 'GET') { const a = await account(true); return res.status(200).json({ email: a.email || '', custom: !!a.hash, mailer: mailerReady() }); }
     if (b.op === 'password') {
       if (!pwOk(b.password)) return res.status(400).json({ error: 'Le mot de passe doit faire au moins 8 caractères.' });

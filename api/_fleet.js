@@ -1,7 +1,8 @@
 // generated from assets/data.js, do not edit by hand
-export const TIERS = [[1,1],[3,0.92],[7,0.85],[15,0.78]];
+export const TIERS = [[1,1],[3,0.92],[7,0.85],[15,0.78],[30,0.6]];
+export const FAR = ["taghazout","tiznit","mirleft","essaouira","marrakech","casablanca","eljadida","rabat"];
 export const DEPOSIT = {"eco":5000,"city":5000,"suv":8000,"family":6000,"van":8000,"premium":20000};
-export const OPTS = [{"id":"driver","day":50,"free":1},{"id":"baby","day":30},{"id":"booster","day":20},{"id":"assist","day":40},{"id":"cover","day":80},{"id":"wifi","day":40},{"id":"fuel","once":600}];
+export const OPTS = [{"id":"driver","day":50,"free":1},{"id":"baby","day":30},{"id":"booster","day":20},{"id":"cover","day":80},{"id":"wifi","day":40},{"id":"fuel","once":600}];
 export const SEED_CARS = [
  {
   "id": "clio",
@@ -160,7 +161,7 @@ export const SEED_CARS = [
  {
   "id": "scudo",
   "name": "Fiat Scudo",
-  "cat": "van",
+  "cat": "family",
   "gear": "man",
   "seats": 9,
   "doors": 4,
@@ -171,7 +172,7 @@ export const SEED_CARS = [
  {
   "id": "corsa",
   "name": "Opel Corsa",
-  "cat": "city",
+  "cat": "eco",
   "gear": "man",
   "seats": 5,
   "doors": 5,
