@@ -6,16 +6,15 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0a0a0a">
 <title>Espace gérant · Amarok Car</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e4161c'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23DA251C'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <style>
-@font-face{font-family:Inter;src:url(/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:Syncopate;src:url(/fonts/syncopate.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{--bg:#0a0a0a;--s1:#121212;--s2:#181818;--ln:#262626;--ln2:#333;--ink:#f3efeb;--mu:#9a938d;--red:#e4161c;--red2:#ff2a1f;--ok:#2fbf71;--wa:#25d366;--am:#f0a020;--r:16px;color-scheme:dark}
+@font-face{font-family:Archivo;src:url(/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#0a0a0a;--s1:#121212;--s2:#181818;--ln:#262626;--ln2:#333;--ink:#f3efeb;--mu:#9a938d;--red:#DA251C;--red2:#F03A30;--ok:#2fbf71;--wa:#25d366;--am:#f0a020;--r:16px;color-scheme:dark}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
-body{font:15px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+body{font:15px/1.45 Archivo,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
 .w{max-width:1180px;margin:0 auto;padding:0 18px}
-.logo{display:inline-flex;flex-direction:column;align-items:center;text-decoration:none;line-height:1}.logo svg{width:108px;height:14px}.logo b{font:700 17px Syncopate,sans-serif;letter-spacing:.06em}.logo b i{font-style:normal;color:var(--red2)}.logo small{font-size:8px;letter-spacing:.4em;color:var(--mu);text-transform:uppercase;margin-top:3px}
+.logo{display:inline-flex;justify-content:center}.logo img{height:38px;width:auto;display:block}#login .logo img{height:56px}
 header{position:sticky;top:0;z-index:20;background:rgba(10,10,10,.94);border-bottom:1px solid var(--ln);backdrop-filter:blur(10px)}
 header .w{display:flex;align-items:center;gap:14px;height:64px}header .tt{font-size:13px;color:var(--mu);border-left:1px solid var(--ln2);padding-left:14px}header .sp{flex:1}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;transition:.2s}.btn:hover{background:var(--red2)}
@@ -32,7 +31,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--red)}label.f{display:
 /* activation */
 .act{margin:22px 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .sw{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);padding:18px;display:flex;gap:14px;align-items:flex-start}
-.sw.on{border-color:rgba(228,22,28,.55);box-shadow:0 0 0 1px rgba(228,22,28,.18),0 18px 40px -20px rgba(228,22,28,.45)}
+.sw.on{border-color:rgba(218,37,28,.55);box-shadow:0 0 0 1px rgba(218,37,28,.18),0 18px 40px -20px rgba(218,37,28,.45)}
 .sw h3{font-size:15px;margin-bottom:4px}.sw p{color:var(--mu);font-size:13px}.sw .st{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#1d1d1d;color:var(--mu)}.sw.on .st{background:rgba(47,191,113,.14);color:var(--ok)}
 .tg{flex:none;position:relative;width:52px;height:30px;border-radius:999px;border:0;background:#2a2a2a;transition:.25s;margin-top:2px}.tg:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#bbb;transition:.25s}
 .tg[aria-checked=true]{background:var(--red)}.tg[aria-checked=true]:after{left:25px;background:#fff}.tg:disabled{opacity:.4;cursor:not-allowed}
@@ -51,13 +50,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--red)}label.f{display:
 .bk .ac{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.bk select{height:36px;width:auto;font-size:13px;padding:0 10px}
 .bk .more{grid-column:1/-1;border-top:1px solid var(--ln);padding-top:12px;display:none;gap:10px}.bk.op .more{display:grid}
 .pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.02em;text-transform:uppercase}
-.p-en-attente{background:rgba(240,160,32,.15);color:var(--am)}.p-paiement-en-cours{background:rgba(240,160,32,.1);color:#d9a54a}.p-confirmée{background:rgba(80,140,255,.15);color:#7aa7ff}.p-payée{background:rgba(47,191,113,.15);color:var(--ok)}.p-en-location{background:rgba(228,22,28,.16);color:#ff6b6b}.p-terminée{background:#1f1f1f;color:var(--mu)}.p-annulée{background:#1a1a1a;color:#666;text-decoration:line-through}
+.p-en-attente{background:rgba(240,160,32,.15);color:var(--am)}.p-paiement-en-cours{background:rgba(240,160,32,.1);color:#d9a54a}.p-confirmée{background:rgba(80,140,255,.15);color:#7aa7ff}.p-payée{background:rgba(47,191,113,.15);color:var(--ok)}.p-en-location{background:rgba(218,37,28,.16);color:#ff6b6b}.p-terminée{background:#1f1f1f;color:var(--mu)}.p-annulée{background:#1a1a1a;color:#666;text-decoration:line-through}
 .ch{font-size:11.5px;color:var(--mu);border:1px solid var(--ln2);border-radius:999px;padding:2px 8px}
 .empty{padding:40px 10px;text-align:center;color:var(--mu);border:1px dashed var(--ln2);border-radius:var(--r)}
 /* fleet */
 .fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .car{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}.car.hid{opacity:.55}
-.car .ph{aspect-ratio:16/9;background:#151515 center/cover;position:relative}.car .ph span{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.65);font-size:11.5px;padding:3px 9px;border-radius:999px}
+.car .ph{aspect-ratio:16/9;background:#F3EEEA center/contain no-repeat;position:relative}.car .ph span{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.65);font-size:11.5px;padding:3px 9px;border-radius:999px}
 .car .bd{padding:14px 16px;display:grid;gap:12px;flex:1}.car h4{font-size:16px}.car .mu{color:var(--mu);font-size:12.5px}
 .pr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pr div{background:#0e0e0e;border:1px solid var(--ln);border-radius:10px;padding:8px 10px}.pr small{display:block;font-size:11px;color:var(--mu)}.pr b{font-size:14px}.pr b.no{color:var(--am);font-weight:600;font-size:12.5px}
 .un{display:flex;align-items:center;gap:10px;justify-content:space-between}.un .stp{display:flex;align-items:center;border:1px solid var(--ln2);border-radius:999px}.un .stp button{width:36px;height:34px;border:0;background:none;font-size:18px}.un .stp b{min-width:26px;text-align:center}
@@ -69,7 +68,7 @@ table.cal{border-collapse:separate;border-spacing:0;min-width:100%;font-size:12.
 .cal thead th{position:sticky;top:0;background:#141414;z-index:2;font-weight:600;color:var(--mu);height:46px;line-height:1.15}.cal thead th b{display:block;color:var(--ink);font-size:13px}.cal thead th.we{color:#c9c1ba}.cal thead th.td b{color:var(--red2)}
 .cal th.c{position:sticky;left:0;z-index:3;background:#141414;text-align:left;padding:0 12px;min-width:150px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .cal td button{width:100%;height:100%;border:0;background:none;font-weight:600}
-.c-f{color:var(--ok)}.c-p{background:rgba(240,160,32,.13);color:var(--am)}.c-z{background:rgba(228,22,28,.2);color:#ff7070}.c-b{background:repeating-linear-gradient(45deg,#1c1c1c 0 6px,#232323 6px 12px);color:#888}
+.c-f{color:var(--ok)}.c-p{background:rgba(240,160,32,.13);color:var(--am)}.c-z{background:rgba(218,37,28,.2);color:#ff7070}.c-b{background:repeating-linear-gradient(45deg,#1c1c1c 0 6px,#232323 6px 12px);color:#888}
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mu);margin:12px 0}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 .blk{display:grid;gap:8px;margin-top:18px}.blk div{display:flex;gap:10px;align-items:center;background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;font-size:13.5px}.blk div span{flex:1}
 /* panels */
@@ -81,7 +80,7 @@ dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(
 .md h3{font-size:18px;display:flex;justify-content:space-between;align-items:center}.md .x{border:0;background:#1d1d1d;width:34px;height:34px;border-radius:50%;font-size:18px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .md .ft{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding-top:4px}
-.up{display:flex;gap:14px;align-items:center}.up .ph{width:132px;aspect-ratio:16/10;border-radius:12px;background:#151515 center/cover;border:1px solid var(--ln2);flex:none}
+.up{display:flex;gap:14px;align-items:center}.up .ph{width:132px;aspect-ratio:16/10;border-radius:12px;background:#F3EEEA center/contain no-repeat;border:1px solid var(--ln2);flex:none}
 .chk{display:flex;gap:10px;align-items:center;font-size:14px}.chk input{width:20px;height:20px;accent-color:var(--red)}
 #toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;background:#f3efeb;color:#111;font-weight:600;font-size:14px;padding:12px 18px;border-radius:999px;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:calc(100vw - 30px);text-align:center}#toast.on{opacity:1;translate:-50% -6px}#toast.bad{background:#ff5a5a;color:#fff}
 .load{opacity:.6;pointer-events:none}
@@ -90,27 +89,26 @@ dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgr" x1="0" x2="1"><stop offset="0" stop-color="#ff2a1f" stop-opacity="0"/><stop offset=".35" stop-color="#ff2a1f"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
-<symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.8 6.8 0 0 1-3.4-3c-.2-.3 0-.4.1-.5l.6-.8v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1 2.1-.5 3.3a11 11 0 0 0 4.9 4.7c2 .9 2.5.7 3.1.7.7-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2z"/></symbol>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.8 6.8 0 0 1-3.4-3c-.2-.3 0-.4.1-.5l.6-.8v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1 2.1-.5 3.3a11 11 0 0 0 4.9 4.7c2 .9 2.5.7 3.1.7.7-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2z"/></symbol>
 <symbol id="ph" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></symbol></svg>
 
 <section id="login" hidden>
 <form id="lf">
-<a class="logo" href="/"><svg viewBox="0 0 160 22"><path d="M4 19C26 8 52 3 80 3c28 0 50 6 76 15" fill="none" stroke="url(#lgr)" stroke-width="2.2" stroke-linecap="round"/></svg><b>AMAR<i>O</i>K</b><small>Rent a car</small></a>
+<a class="logo" href="/"><img src="/img/logo-box.svg" alt="Amarok Car"></a>
 <h1>Espace gérant</h1><p>Réservations, flotte, prix et paiement.</p>
 <input id="lk" type="password" autocomplete="current-password" placeholder="Mot de passe" required>
 <button class="btn" type="submit">Entrer</button><p class="err" id="le"></p>
 <a href="#" class="fgl" id="fg">Mot de passe oublié ?</a>
 </form>
 <form id="ff" hidden>
-<a class="logo" href="/"><svg viewBox="0 0 160 22"><path d="M4 19C26 8 52 3 80 3c28 0 50 6 76 15" fill="none" stroke="url(#lgr)" stroke-width="2.2" stroke-linecap="round"/></svg><b>AMAR<i>O</i>K</b><small>Rent a car</small></a>
+<a class="logo" href="/"><img src="/img/logo-box.svg" alt="Amarok Car"></a>
 <h1>Mot de passe oublié</h1><p>Entrez l’email du gérant. Vous recevrez un lien pour choisir un nouveau mot de passe.</p>
 <input id="fe" type="email" autocomplete="email" placeholder="Email du gérant" required>
 <button class="btn" type="submit">Envoyer le lien</button><p class="err" id="fe-m"></p>
 <a href="#" class="fgl" id="fb">← Retour à la connexion</a>
 </form>
 <form id="rs" hidden>
-<a class="logo" href="/"><svg viewBox="0 0 160 22"><path d="M4 19C26 8 52 3 80 3c28 0 50 6 76 15" fill="none" stroke="url(#lgr)" stroke-width="2.2" stroke-linecap="round"/></svg><b>AMAR<i>O</i>K</b><small>Rent a car</small></a>
+<a class="logo" href="/"><img src="/img/logo-box.svg" alt="Amarok Car"></a>
 <h1>Nouveau mot de passe</h1><p>8 caractères minimum.</p>
 <input id="rp" type="password" autocomplete="new-password" minlength="8" placeholder="Nouveau mot de passe" required>
 <input id="rp2" type="password" autocomplete="new-password" minlength="8" placeholder="Confirmer" required>
@@ -119,7 +117,7 @@ dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(
 </section>
 
 <div id="app" hidden>
-<header><div class="w"><a class="logo" href="/" target="_blank" title="Voir le site"><svg viewBox="0 0 160 22"><path d="M4 19C26 8 52 3 80 3c28 0 50 6 76 15" fill="none" stroke="url(#lgr)" stroke-width="2.2" stroke-linecap="round"/></svg><b>AMAR<i>O</i>K</b><small>Rent a car</small></a><span class="tt">Espace gérant</span><span class="sp"></span>
+<header><div class="w"><a class="logo" href="/" target="_blank" title="Voir le site"><img src="/img/logo-box.svg" alt="Amarok Car"></a><span class="tt">Espace gérant</span><span class="sp"></span>
 <button class="btn o sm" id="rf" title="Actualiser">↻ Actualiser</button><button class="btn o sm" id="lo">Sortir</button></div></header>
 <main class="w">
 <div class="act" id="act"></div>
@@ -135,14 +133,14 @@ dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let KEY='';try{KEY=localStorage.getItem('amk-admin')||''}catch(e){}
 let ST=null,TAB='res',F={st:'todo',q:''},CAL={from:'',n:14};
-const CATS=['Citadine','Berline','SUV & 4x4','Utilitaire'],GEAR={auto:'Automatique',man:'Manuelle','':'Boîte à confirmer'},FUEL={diesel:'Diesel',essence:'Essence',hybride:'Hybride',electrique:'Électrique','':'—'};
+const CATS={eco:'Économique',city:'Citadine',suv:'SUV',family:'Familiale',van:'Utilitaire',premium:'Premium'},PLACE={air:'Aéroport Al Massira',agence:'Agence',hotel:'Hôtel / adresse à Agadir',taghazout:'Taghazout / Tamraght',tiznit:'Tiznit',mirleft:'Mirleft',essaouira:'Essaouira',marrakech:'Marrakech',casablanca:'Casablanca',eljadida:'El Jadida',rabat:'Rabat'},pl=x=>PLACE[x]||x,OPT={driver:'Conducteur supplémentaire (offert)',baby:'Siège bébé',booster:'Rehausseur enfant',assist:'Assistance 24h/24',cover:'Protection tous risques',wifi:'Wifi 4G',fuel:'Plein de carburant'},GEAR={auto:'Automatique',man:'Manuelle','':'Boîte à confirmer'},FUEL={diesel:'Diesel',essence:'Essence',hybride:'Hybride',electrique:'Électrique','':'—'};
 const LABEL={'paiement en cours':'Paiement en cours','en attente':'À confirmer','confirmée':'Confirmée','payée':'Payée','en location':'En location','terminée':'Terminée','annulée':'Annulée'};
 const toast=(m,bad)=>{const t=$('#toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',bad?4200:2200)};
 const dh=n=>n==null?'—':Number(n).toLocaleString('fr-FR')+' DH';
 const D=s=>new Date(s+'T12:00:00');const iso=d=>d.toISOString().slice(0,10);const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
 const fd=(s,o={day:'numeric',month:'short'})=>s?D(s).toLocaleDateString('fr-FR',o):'';
 const ago=s=>{const m=(Date.now()-Date.parse(s))/6e4;return m<60?Math.max(1,m|0)+' min':m<1440?(m/60|0)+' h':(m/1440|0)+' j'};
-const carImg=c=>c.img?'/api/img?k='+encodeURIComponent(c.img):(c.builtin?'/img/'+c.id+'.webp':'');
+const carImg=c=>c.img?'/api/img?k='+encodeURIComponent(c.img):(c.builtin?'/img/cars/'+c.id+'.webp':'');
 async function api(method,body){const r=await fetch('/api/admin',{method,headers:{'Content-Type':'application/json','x-admin-key':KEY},body:body?JSON.stringify(body):undefined});let j={};try{j=await r.json()}catch(e){}
 if(r.status==401){logout('Mot de passe incorrect.');throw new Error('auth')}if(!r.ok){const e=new Error(j.error||'Erreur');e.j=j;e.status=r.status;throw e}return j}
 async function load(){document.body.classList.add('load');try{ST=await api('GET');$('#login').hidden=true;$('#app').hidden=false;render()}catch(e){if(e.message!='auth'){$('#login').hidden=false;$('#app').hidden=true;$('#le').textContent=e.message}}finally{document.body.classList.remove('load')}}
@@ -158,11 +156,11 @@ $('#tabs').innerHTML=[['res','Réservations',todo()],['fleet','Flotte & prix'],[
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){TAB=b.dataset.t;render()}};
 
 /* ---------- activation ---------- */
-function act(){const s=ST.settings,priced=ST.fleet.filter(c=>c.visible&&c.units>0&&c.day).length,vis=ST.fleet.filter(c=>c.visible&&c.units>0).length;
-$('#act').innerHTML=`<div class="sw${s.showFleet?' on':''}"><button class="tg" role="switch" aria-checked="${s.showFleet}" data-sw="showFleet" aria-label="Flotte, prix et disponibilités"></button><div><h3>Flotte, prix et disponibilités sur le site</h3><p>Activé : les clients voient vos prix, seules les voitures libres à leurs dates sont réservables, et chaque réservation compte dans votre stock.${s.showFleet?'':' Désactivé : le site reste comme aujourd’hui (demande par WhatsApp, tarifs sur demande).'}</p><span class="st">${s.showFleet?'Visible sur le site':'Masqué'}</span>${!s.showFleet&&vis&&priced<vis?`<p class="note">${vis-priced} voiture(s) sans prix : elles afficheront « Tarif sur demande ».</p>`:''}</div></div>
-<div class="sw${s.payOnline?' on':''}"><button class="tg" role="switch" aria-checked="${s.payOnline}" data-sw="payOnline" ${!ST.manza||!s.showFleet?'disabled':''} aria-label="Paiement en ligne"></button><div><h3>Paiement en ligne par carte</h3><p>Activé : à la fin de la réservation, le client choisit « Payer maintenant par carte » ou « Payer à la prise en charge ».</p><span class="st">${s.payOnline?'Visible sur le site':'Masqué'}</span>${!ST.manza?'<p class="note">Connectez d’abord votre compte Manza dans l’onglet Paiement.</p>':!s.showFleet?'<p class="note">Activez d’abord la flotte et les prix.</p>':''}</div></div>`;
+function act(){const s=ST.settings,vis=ST.fleet.filter(c=>c.visible&&c.units>0),nop=vis.filter(c=>!c.day).length,ex=vis.filter(c=>c.ex).length;
+$('#act').innerHTML=`<div class="sw${s.showFleet?' on':''}"><button class="tg" role="switch" aria-checked="${s.showFleet}" data-sw="showFleet" aria-label="Prix, stock et disponibilités"></button><div><h3>Vos prix et votre stock sur le site</h3><p>Activé : le site affiche les prix de l’onglet « Flotte & prix », et une voiture déjà réservée n’est plus proposée sur ces dates.${s.showFleet?'':' Désactivé : le site affiche les 24 modèles avec des prix d’exemple, et chaque demande arrive ici et sur WhatsApp.'}</p><span class="st">${s.showFleet?'Actif sur le site':'Pas encore actif'}</span>${ex?`<p class="note">${ex} voiture(s) ont encore un prix d’exemple. Ouvrez « Flotte & prix » pour mettre les vôtres.</p>`:''}${nop?`<p class="note">${nop} voiture(s) sans prix : elles resteront cachées du site.</p>`:''}</div></div>
+<div class="sw${s.payOnline?' on':''}"><button class="tg" role="switch" aria-checked="${s.payOnline}" data-sw="payOnline" ${!ST.manza||!s.showFleet?'disabled':''} aria-label="Paiement en ligne"></button><div><h3>Paiement en ligne par carte</h3><p>Activé : à la fin de la réservation, le client choisit « Payer maintenant par carte » ou « Payer à la remise du véhicule ».</p><span class="st">${s.payOnline?'Actif sur le site':'Pas encore actif'}</span>${!ST.manza?'<p class="note">Connectez d’abord votre compte Manza dans l’onglet Paiement.</p>':!s.showFleet?'<p class="note">Activez d’abord vos prix et votre stock.</p>':''}</div></div>`;
 $('#act').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const k=b.dataset.sw,v=!ST.settings[k];
-if(v&&!confirm(k=='showFleet'?'Afficher la flotte, les prix et les disponibilités sur le site public ?':'Activer le paiement par carte sur le site public ?'))return;
+if(v&&!confirm(k=='showFleet'?(ST.fleet.some(c=>c.visible&&c.ex)?'Attention : certaines voitures ont encore un prix d’exemple. ':'')+'Afficher vos prix et votre stock sur le site ?':'Activer le paiement par carte sur le site public ?'))return;
 post({op:'settings',settings:{[k]:v}},v?'Activé : visible sur le site':'Désactivé : masqué du site')})}
 
 /* ---------- reservations ---------- */
@@ -181,12 +179,13 @@ el.querySelector('select').onchange=e=>post({op:'booking',ref,status:e.target.va
 el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go=='annulée'&&!confirm('Annuler cette réservation ? La voiture redevient disponible.'))return;post({op:'booking',ref,status:b.dataset.go},'Statut mis à jour')});
 const an=el.querySelector('[data-an]');an.onchange=()=>post({op:'booking',ref,adminNote:an.value},'Note enregistrée');
 const tt=el.querySelector('[data-tot]');tt.onchange=()=>post({op:'booking',ref,total:tt.value},'Montant enregistré')})}
-function waLink(b){const n=(b.wa||b.tel||'').replace(/\D/g,'');const m=`Bonjour ${b.name.split(' ')[0]}, ici Amarok Car. Votre réservation ${b.ref} (${b.carName}, du ${fd(b.from,{day:'numeric',month:'long'})} au ${fd(b.to,{day:'numeric',month:'long'})}) est confirmée. À bientôt !`;return 'https://wa.me/'+n+'?text='+encodeURIComponent(m)}
+function waLink(b){const n=(b.wa||b.tel||'').replace(/\D/g,''),f=b.name.split(' ')[0],lc={fr:'fr-FR',en:'en-GB',es:'es-ES',ar:'ar-MA'}[b.lang]||'fr-FR',d=x=>D(x).toLocaleDateString(lc,{day:'numeric',month:'long'});
+const m={en:`Hello ${f}, this is Amarok Car. Your booking ${b.ref} (${b.carName}, ${d(b.from)} to ${d(b.to)}) is confirmed. See you soon!`,es:`Hola ${f}, somos Amarok Car. Tu reserva ${b.ref} (${b.carName}, del ${d(b.from)} al ${d(b.to)}) está confirmada. ¡Hasta pronto!`,ar:`مرحبا ${f}، معك Amarok Car. تم تأكيد حجزك ${b.ref} (${b.carName}، من ${d(b.from)} إلى ${d(b.to)}). إلى اللقاء!`}[b.lang]||`Bonjour ${f}, ici Amarok Car. Votre réservation ${b.ref} (${b.carName}, du ${d(b.from)} au ${d(b.to)}) est confirmée. À bientôt !`;return 'https://wa.me/'+n+'?text='+encodeURIComponent(m)}
 function bk(b){const nx={'en attente':[['confirmée','Confirmer'],['annulée','Refuser']],'paiement en cours':[['annulée','Annuler']],'confirmée':[['en location','Remise du véhicule'],['annulée','Annuler']],'payée':[['en location','Remise du véhicule']],'en location':[['terminée','Retour du véhicule']]}[b.status]||[];
-const extra=[b.seat&&('Siège '+(b.seat=='bebe'?'bébé':'enfant')),b.drv&&'Conducteur additionnel',b.flight&&('Vol '+b.flight),b.city&&('Prise : '+(b.city=='air'?'Aéroport':b.city)),b.ret&&b.ret!=b.city&&('Retour : '+(b.ret=='air'?'Aéroport':b.ret))].filter(Boolean);
+const extra=[...(b.opts||[]).map(o=>OPT[o]||o),b.flight&&('Vol '+b.flight),b.city&&('Remise : '+pl(b.city)),b.ret&&b.ret!=b.city&&('Retour : '+pl(b.ret))].filter(Boolean);
 return `<article class="bk" data-ref="${b.ref}"><div><h4>${esc(b.name)} <span class="pill p-${b.status.replace(/ /g,'-')}">${LABEL[b.status]||b.status}</span></h4>
 <div class="dt"><b>${esc(b.carName)}</b> · ${fd(b.from)} ${b.h1||''} → ${fd(b.to)} ${b.h2||''} · ${b.days||'?'} j</div>
-<div class="mu"><span class="rf">${b.ref}</span> · ${b.channel=='carte'?'Carte':b.channel=='agence'?'Agence':'WhatsApp'} · il y a ${ago(b.createdAt)}${b.card?' · '+esc(b.card):''}${b.live===false?' · demande (site sans stock)':''}</div></div>
+<div class="mu"><span class="rf">${b.ref}</span> · ${b.channel=='carte'?'Carte':b.channel=='agence'?'Agence':'WhatsApp'} · il y a ${ago(b.createdAt)}${b.card?' · '+esc(b.card):''}${b.live===false?' · montant affiché au client':''}</div></div>
 <div><div class="tot">${dh(b.total)}${b.deposit?`<small> · caution ${dh(b.deposit)}</small>`:''}</div><div class="mu" dir="ltr" style="text-align:start">${esc(b.tel)}</div></div>
 <div class="ac"><a class="ic" href="tel:${esc(b.tel)}" title="Appeler"><svg><use href="#ph"/></svg></a><a class="ic" style="color:var(--wa);border-color:rgba(37,211,102,.4)" href="${waLink(b)}" target="_blank" rel="noopener" title="WhatsApp"><svg><use href="#wa"/></svg></a>
 ${nx.map(([s,l],i)=>`<button class="btn sm ${i?'o':''}" data-go="${s}">${l}</button>`).join('')}<button class="btn o sm" data-more>Détails</button></div>
@@ -208,7 +207,7 @@ modal(`<h3>Nouvelle réservation <button class="x" data-x>×</button></h3><p cla
 function fleet(){$('#view').innerHTML=`<div class="bar"><p style="color:var(--mu);font-size:14px;max-width:640px">Le nombre d’unités, c’est combien de voitures identiques vous avez. Quand elles sont toutes réservées sur des dates, le modèle devient indisponible pour ces dates sur le site.</p><span class="sp"></span><button class="btn" id="ad">+ Ajouter une voiture</button></div>
 <div class="fl">${ST.fleet.map((c,i)=>`<article class="car${c.visible?'':' hid'}" data-id="${c.id}"><div class="ph" style="background-image:url('${carImg(c)}')"><span>${CATS[c.cat]}${c.visible?'':' · masquée'}</span></div>
 <div class="bd"><div><h4>${esc(c.name)}</h4><div class="mu">${c.seats} places · ${c.doors} portes · ${GEAR[c.gear]}${c.fuel?' · '+FUEL[c.fuel]:''}</div></div>
-<div class="pr"><div><small>Jour</small>${c.day?`<b>${dh(c.day)}</b>`:'<b class="no">À fixer</b>'}</div><div><small>Semaine</small><b>${dh(c.week)}</b></div><div><small>Mois</small><b>${dh(c.month)}</b></div></div>
+<div class="pr"><div><small>Jour${c.ex?' · exemple':''}</small>${c.day?`<b${c.ex?' class="no"':''}>${dh(c.day)}</b>`:'<b class="no">À fixer</b>'}</div><div><small>Semaine</small><b>${dh(c.week)}</b></div><div><small>Mois</small><b>${dh(c.month)}</b></div></div>
 <div class="un"><span class="mu">Unités dans la flotte<br>Caution : ${dh(c.deposit)}</span><div class="stp"><button data-u="-1" aria-label="Moins">−</button><b>${c.units}</b><button data-u="1" aria-label="Plus">+</button></div></div></div>
 <div class="ft"><button class="btn sm" data-ed>Modifier</button><button class="btn o sm" data-vis>${c.visible?'Masquer':'Afficher'}</button><button class="btn o sm" data-mv="-1" ${i?'':'disabled'} aria-label="Monter">↑</button><button class="btn o sm" data-mv="1" ${i<ST.fleet.length-1?'':'disabled'} aria-label="Descendre">↓</button></div></article>`).join('')}</div>`;
 $('#ad').onclick=()=>editCar();
@@ -216,23 +215,22 @@ $('#view').querySelectorAll('.car').forEach(el=>{const id=el.dataset.id,c=ST.fle
 el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const n=Math.max(0,c.units+ +b.dataset.u);post({op:'car',car:{id,units:n}},n+' unité(s)')});
 el.querySelector('[data-ed]').onclick=()=>editCar(c);el.querySelector('[data-vis]').onclick=()=>post({op:'car',car:{id,visible:!c.visible}},c.visible?'Voiture masquée du site':'Voiture affichée');
 el.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const ids=ST.fleet.map(x=>x.id),i=ids.indexOf(id),j=i+ +b.dataset.mv;[ids[i],ids[j]]=[ids[j],ids[i]];post({op:'carOrder',ids})})})}
-function editCar(c){const n=!c;c=c||{name:'',brand:'',cat:0,seats:5,doors:5,gear:'',fuel:'',units:1,day:'',week:'',month:'',deposit:'',desc:'',visible:true};
+function editCar(c){const n=!c;c=c||{name:'',cat:'eco',seats:5,doors:5,bags:2,gear:'',fuel:'',units:1,day:'',week:'',month:'',deposit:'',desc:'',visible:true};
 const o=(m,v)=>Object.entries(m).map(([k,l])=>`<option value="${k}"${String(v)==k?' selected':''}>${l}</option>`).join('');
 modal(`<h3>${n?'Ajouter une voiture':esc(c.name)} <button class="x" data-x>×</button></h3>
-${n?'':`<div class="up"><div class="ph" id="pv" style="background-image:url('${carImg(c)}')"></div><div style="display:grid;gap:8px"><label class="btn o sm" style="width:max-content">Changer la photo<input type="file" accept="image/*" id="pf" hidden></label><span style="color:var(--mu);font-size:12.5px">Photo de côté ou de 3/4, en paysage. Elle est redimensionnée automatiquement.</span></div></div>`}
-<div class="g2"><label class="f">Modèle<input name="name" value="${esc(c.name)}" placeholder="Ex. Dacia Duster" required></label><label class="f">Marque<input name="brand" value="${esc(c.brand)}" placeholder="Ex. Dacia"></label></div>
-<div class="g4"><label class="f">Catégorie<select name="cat">${o(Object.fromEntries(CATS.map((l,i)=>[i,l])),c.cat)}</select></label><label class="f">Places<input name="seats" type="number" min="1" max="9" value="${c.seats}"></label><label class="f">Portes<input name="doors" type="number" min="2" max="5" value="${c.doors}"></label><label class="f">Unités<input name="units" type="number" min="0" max="99" value="${c.units}"></label></div>
+${n?'':`<div class="up"><div class="ph" id="pv" style="background-image:url('${carImg(c)}')"></div><div style="display:grid;gap:8px"><label class="btn o sm" style="width:max-content">Changer la photo<input type="file" accept="image/*" id="pf" hidden></label><span style="color:var(--mu);font-size:12.5px">Photo de 3/4 avant, en paysage. Une image PNG sans fond donne le meilleur résultat. Elle est redimensionnée automatiquement.</span></div></div>`}
+<div class="g2"><label class="f">Modèle<input name="name" value="${esc(c.name)}" placeholder="Ex. Dacia Duster" required></label><label class="f">Bagages<input name="bags" type="number" min="0" max="20" value="${c.bags??2}"></label></div>
+<div class="g4"><label class="f">Catégorie<select name="cat">${o(CATS,c.cat)}</select></label><label class="f">Places<input name="seats" type="number" min="1" max="9" value="${c.seats}"></label><label class="f">Portes<input name="doors" type="number" min="2" max="5" value="${c.doors}"></label><label class="f">Unités<input name="units" type="number" min="0" max="99" value="${c.units}"></label></div>
 <div class="g2"><label class="f">Boîte<select name="gear">${o(GEAR,c.gear)}</select></label><label class="f">Carburant<select name="fuel">${o(FUEL,c.fuel)}</select></label></div>
 <div class="g4"><label class="f">Prix / jour (DH)<input name="day" type="number" min="0" value="${c.day??''}" placeholder="Ex. 350"></label><label class="f">Prix / semaine<input name="week" type="number" min="0" value="${c.week??''}" placeholder="Optionnel"></label><label class="f">Prix / mois<input name="month" type="number" min="0" value="${c.month??''}" placeholder="Optionnel"></label><label class="f">Caution (DH)<input name="deposit" type="number" min="0" value="${c.deposit??''}" placeholder="Optionnel"></label></div>
-<p class="mu" style="color:var(--mu);font-size:12.5px">Le site calcule le total avec le prix semaine à partir de 7 jours et le prix mois à partir de 30 jours, s’ils sont remplis.</p>
-${n||!c.builtin?`<label class="f">Description (site)<textarea name="desc" placeholder="2–3 phrases sur la voiture">${esc(c.desc)}</textarea></label>`:''}
+<p class="mu" style="color:var(--mu);font-size:12.5px">Sans prix semaine ou mois, le site baisse seul le prix par jour : −8 % dès 3 jours, −15 % dès 7 jours, −22 % dès 15 jours. Si vous les remplissez, il utilise le vôtre dès 7 jours et dès 30 jours.</p>
 <label class="chk"><input type="checkbox" name="visible" ${c.visible?'checked':''}> Visible sur le site</label>
 <div class="ft">${n?'':'<button class="btn o" data-del style="margin-right:auto;color:#ff6b6b">Supprimer</button>'}<button class="btn o" data-x>Annuler</button><button class="btn" data-ok>Enregistrer</button></div>`,async m=>{
 const o={};m.querySelectorAll('[name]').forEach(i=>o[i.name]=i.type=='checkbox'?i.checked:i.value);if(!o.name.trim())return toast('Nom du modèle requis.',1);
 ['day','week','month','deposit'].forEach(k=>o[k]=o[k]===''?null:o[k]);if(!n)o.id=c.id;return post({op:'car',car:o},n?'Voiture ajoutée':'Enregistré')},m=>{
 const del=m.querySelector('[data-del]');if(del)del.onclick=async()=>{if(confirm('Supprimer '+c.name+' de la flotte ? Ses réservations restent dans l’historique.')&&await post({op:'carDel',id:c.id},'Voiture supprimée'))$('#dl').close()};
 const pf=m.querySelector('#pf');if(pf)pf.onchange=async()=>{const f=pf.files[0];if(!f)return;toast('Envoi de la photo…');const data=await shrink(f);if(await post({op:'photo',id:c.id,data},'Photo enregistrée')){const nc=ST.fleet.find(x=>x.id==c.id);m.querySelector('#pv').style.backgroundImage=`url('${carImg(nc)}')`}}})}
-function shrink(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1600/im.width),cv=document.createElement('canvas');cv.width=im.width*s|0;cv.height=im.height*s|0;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',.84))};im.onerror=ko;im.src=u})}
+function shrink(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1600/im.width),cv=document.createElement('canvas');cv.width=im.width*s|0;cv.height=im.height*s|0;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(/png|webp/.test(f.type)?cv.toDataURL('image/webp',.86):cv.toDataURL('image/jpeg',.84))};im.onerror=ko;im.src=u})}
 
 /* ---------- calendar ---------- */
 const HOLD=['confirmée','payée','en location'];
@@ -244,7 +242,7 @@ ST.blocks.forEach(x=>occ(x.from,add(x.to,1)).forEach(d=>{const k=x.carId+'|'+d;b
 $('#view').innerHTML=`<div class="bar"><button class="btn o sm" data-sh="-1">←</button><button class="btn o sm" data-sh="0">Aujourd’hui</button><button class="btn o sm" data-sh="1">→</button><div class="chips">${[14,30].map(n=>`<button data-n="${n}" aria-pressed="${CAL.n==n}">${n} jours</button>`).join('')}</div><span class="sp"></span><button class="btn" id="bb">Bloquer des dates</button></div>
 <div class="calw"><table class="cal"><thead><tr><th class="c">Voiture</th>${days.map(d=>{const w=D(d).getDay();return`<th class="${w==0||w==6?'we':''}${d==ST.today?' td':''}">${D(d).toLocaleDateString('fr-FR',{weekday:'short'}).slice(0,3)}<b>${D(d).getDate()}</b></th>`}).join('')}</tr></thead>
 <tbody>${ST.fleet.map(c=>`<tr><th class="c" title="${esc(c.name)}">${esc(c.name)} <span style="color:var(--mu);font-weight:500">×${c.units}</span></th>${days.map(d=>{const u=used[c.id+'|'+d]||0,b=blk[c.id+'|'+d]||0,f=Math.max(0,c.units-u-b);const cl=b&&!u&&f==0?'c-b':f==0?'c-z':u||b?'c-p':'c-f';return`<td class="${cl}"><button data-c="${c.id}" data-d="${d}" title="${f} libre(s) sur ${c.units}">${f}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
-<div class="leg"><span><i style="background:#0f2a1c;border:1px solid var(--ok)"></i>Chiffre = voitures libres</span><span><i class="c-p" style="background:rgba(240,160,32,.35)"></i>En partie réservé</span><span><i style="background:rgba(228,22,28,.45)"></i>Complet</span><span><i class="c-b"></i>Bloqué par vous</span></div>
+<div class="leg"><span><i style="background:#0f2a1c;border:1px solid var(--ok)"></i>Chiffre = voitures libres</span><span><i class="c-p" style="background:rgba(240,160,32,.35)"></i>En partie réservé</span><span><i style="background:rgba(218,37,28,.45)"></i>Complet</span><span><i class="c-b"></i>Bloqué par vous</span></div>
 <h3 style="font-size:16px;margin-top:22px">Dates bloquées</h3><p style="color:var(--mu);font-size:13.5px">Entretien, réservation hors site, voiture au garage… Ces dates ne sont plus proposées aux clients.</p>
 <div class="blk">${ST.blocks.length?ST.blocks.slice().sort((a,b)=>a.from.localeCompare(b.from)).map(x=>{const c=ST.fleet.find(y=>y.id==x.carId);return`<div><span><b>${esc(c?c.name:x.carId)}</b> · ${fd(x.from)} → ${fd(x.to)} · ${x.units} unité(s)${x.note?' · '+esc(x.note):''}</span><button class="btn o sm" data-bd="${x.id}">Débloquer</button></div>`}).join(''):'<p class="empty" style="padding:18px">Aucune date bloquée.</p>'}</div>`;
 $('#view').querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const s=+b.dataset.sh;CAL.from=s?add(CAL.from,s*CAL.n):ST.today;cal()});

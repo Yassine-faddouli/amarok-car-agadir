@@ -1,4 +1,5 @@
 import { put, get, list, del } from '@vercel/blob';
+import { SEED_CARS, DEPOSIT, TIERS, OPTS } from './_fleet.js'; // generated from assets/data.js: one source for cars, prices and options
 
 /* ---------- blob helpers (private store) ---------- */
 async function readJSON(p) {
@@ -18,29 +19,27 @@ export async function getSettings() { return { ...DEFAULT_SETTINGS, ...(await re
 export async function setSettings(s) { await write('config/settings.json', s); return s; }
 
 /* ---------- fleet ---------- */
-// seed = the 8 models already on the site, 1 unit each, prices to fill in by the owner
-export const SEED = [
-  ['gle', 'Mercedes-Benz GLE', 'Mercedes-Benz', 2, 5, 5, 'auto'], ['touareg', 'Volkswagen Touareg', 'Volkswagen', 2, 5, 5, 'auto'],
-  ['jeep', 'Jeep Grand Cherokee', 'Jeep', 2, 5, 5, 'auto'], ['troc', 'Volkswagen T-Roc', 'Volkswagen', 2, 5, 5, ''],
-  ['duster', 'Dacia Duster', 'Dacia', 2, 5, 5, ''], ['octavia', 'Skoda Octavia', 'Skoda', 1, 5, 5, ''],
-  ['golf', 'Volkswagen Golf', 'Volkswagen', 0, 5, 5, ''], ['smart', 'Smart Fortwo', 'Smart', 0, 2, 3, 'auto']
-].map(([id, name, brand, cat, seats, doors, gear], i) => ({ id, name, brand, cat, seats, doors, gear, fuel: '', units: 1, day: null, week: null, month: null, deposit: null, img: '', desc: '', visible: true, order: i, builtin: true }));
-export async function getFleet() { const f = await readJSON('fleet/cars.json'); return Array.isArray(f) ? f : SEED.map(c => ({ ...c })); }
-export async function setFleet(f) { await write('fleet/cars.json', f); return f; }
+// The 24 models of the site, 1 unit each. Prices are the example prices (ex:true) until the owner saves his own.
+const FUEL = { petrol: 'essence', diesel: 'diesel', phev: 'hybride' };
+export const CATS = ['eco', 'city', 'suv', 'family', 'van', 'premium'];
+export const SEED = SEED_CARS.map((c, i) => ({ id: c.id, name: c.name, brand: '', cat: c.cat, seats: c.seats, doors: c.doors, bags: c.bags, gear: c.gear, fuel: FUEL[c.fuel] || '', units: 1, day: c.day, week: null, month: null, deposit: DEPOSIT[c.cat] || null, img: '', visible: true, order: i, builtin: true, ex: true }));
+export async function getFleet() { const f = await readJSON('fleet/cars-v2.json'); return Array.isArray(f) ? f : SEED.map(c => ({ ...c })); }
+export async function setFleet(f) { await write('fleet/cars-v2.json', f); return f; }
 const num = (v, max = 1e6) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : null; };
 export function cleanCar(c, cur = {}) {
   const id = cur.id || clean(c.id || c.name, 60).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'voiture';
   return {
     ...cur, id,
     name: clean(c.name ?? cur.name, 60) || 'Voiture', brand: clean(c.brand ?? cur.brand, 40),
-    cat: [0, 1, 2, 3].includes(+c.cat) ? +c.cat : (cur.cat ?? 0),
+    cat: CATS.includes(c.cat) ? c.cat : (cur.cat || 'eco'),
+    bags: Math.min(Math.max(parseInt(c.bags ?? cur.bags) || 2, 0), 20),
     seats: Math.min(Math.max(parseInt(c.seats ?? cur.seats) || 5, 1), 9), doors: Math.min(Math.max(parseInt(c.doors ?? cur.doors) || 5, 2), 5),
     gear: (c.gear ?? cur.gear) === 'auto' ? 'auto' : (c.gear ?? cur.gear) === 'man' ? 'man' : '',
     fuel: ['diesel', 'essence', 'hybride', 'electrique'].includes(c.fuel ?? cur.fuel) ? (c.fuel ?? cur.fuel) : '',
     units: Math.min(Math.max(parseInt(c.units ?? cur.units) || 0, 0), 99),
     day: c.day !== undefined ? num(c.day) : cur.day ?? null, week: c.week !== undefined ? num(c.week) : cur.week ?? null,
     month: c.month !== undefined ? num(c.month) : cur.month ?? null, deposit: c.deposit !== undefined ? num(c.deposit) : cur.deposit ?? null,
-    desc: clean(c.desc ?? cur.desc, 600), visible: c.visible !== undefined ? !!c.visible : (cur.visible ?? true),
+    ex: c.day !== undefined ? false : !!cur.ex, visible: c.visible !== undefined ? !!c.visible : (cur.visible ?? true),
     order: Number.isFinite(+c.order) ? +c.order : (cur.order ?? 999), img: cur.img || '', builtin: !!cur.builtin
   };
 }
@@ -94,13 +93,18 @@ export function freeUnits(car, u, from, to) {
   for (const d of days) max = Math.max(max, (u[car.id] || {})[d] || 0);
   return Math.max(0, (car.units || 0) - max);
 }
-export function price(car, n) {
+// Same rule as the site (assets/app.js perDay): own week/month price if set, else day price with the duration discount.
+export function perDay(car, n) {
   if (!car || !n) return null;
-  if (n >= 30 && car.month) return Math.round(car.month / 30 * n);
-  if (n >= 7 && car.week) return Math.round(car.week / 7 * n);
-  if (car.day) return car.day * n;
-  return null;
+  if (n >= 30 && car.month) return Math.round(car.month / 30);
+  if (n >= 7 && car.week) return Math.round(car.week / 7);
+  if (!car.day) return null;
+  let f = 1; for (const [d, x] of TIERS) if (n >= d) f = x;
+  return Math.round(car.day * f / 5) * 5;
 }
+export const price = (car, n) => { const p = perDay(car, n); return p ? p * n : null; };
+export const cleanOpts = a => (Array.isArray(a) ? OPTS.filter(o => a.includes(o.id)).map(o => o.id) : []);
+export const optsTotal = (ids, n) => OPTS.filter(o => ids.includes(o.id)).reduce((s, o) => s + (o.free ? 0 : o.once ? o.once : o.day * n), 0);
 
 /* ---------- Manza (same flow as Amarok Spa) ---------- */
 const MZ = () => (process.env.MANZA_BASE_URL || 'https://ma.manza.finance').replace(/\/$/, '');

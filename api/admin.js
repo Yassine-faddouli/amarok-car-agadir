@@ -33,7 +33,7 @@ export default async function handler(req, res) {
       if (next.payOnline && !next.showFleet) return res.status(400).json({ error: 'Activez d’abord la flotte et les prix : le paiement en a besoin.' });
       if (next.showFleet) {
         const f = await getFleet();
-        if (!f.some(c => c.visible && c.units > 0)) return res.status(400).json({ error: 'Ajoutez au moins une voiture visible avec 1 unité ou plus avant d’activer.' });
+        if (!f.some(c => c.visible && c.units > 0 && c.day)) return res.status(400).json({ error: 'Ajoutez au moins une voiture visible avec un prix et 1 unité ou plus avant d’activer.' });
       }
       await setSettings(next); return res.status(200).json(await state());
     }

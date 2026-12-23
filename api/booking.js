@@ -1,4 +1,4 @@
-import { blobReady, saveBooking, loadBooking, clean, isoOk, hmOk, getSettings, getFleet, allBookings, getBlocks, usage, freeUnits, rentalDays, price, manzaOn, createCheckout, refreshPaid, casaNow } from './_store.js';
+import { blobReady, saveBooking, loadBooking, clean, isoOk, hmOk, getSettings, getFleet, allBookings, getBlocks, usage, freeUnits, rentalDays, price, manzaOn, createCheckout, refreshPaid, casaNow, cleanOpts, optsTotal } from './_store.js';
 import { randomBytes } from 'node:crypto';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
 
@@ -24,21 +24,23 @@ export default async function handler(req, res) {
       if (!from || !to || to < from || from < today) return res.status(400).json({ error: 'dates' });
       const fleet = await getFleet(), car = fleet.find(c => c.id === b.car);
       const days = rentalDays(from, to, b.h1, b.h2) || 1;
-      const live = !!s.showFleet;
+      const live = !!s.showFleet, opts = cleanOpts(b.opts), base = live && car ? price(car, days) : null;
+      const shown = Math.round(Number(b.shown)); // amount the client saw while the live fleet is off, for information only
       const channel = live && b.channel === 'carte' ? 'carte' : 'whatsapp';
       let ref = REF.test(b.ref || '') ? b.ref : newRef();
       if (await loadBooking(ref)) ref = newRef();
       const bk = {
-        ref, createdAt: new Date().toISOString(), lang: ['fr', 'en', 'ar'].includes(b.lang) ? b.lang : 'fr', channel, live,
+        ref, createdAt: new Date().toISOString(), lang: ['fr', 'en', 'es', 'ar'].includes(b.lang) ? b.lang : 'fr', channel, live,
         status: channel === 'carte' ? 'paiement en cours' : 'en attente',
         carId: car ? car.id : '', carName: car ? car.name : clean(b.carName || (b.car === 'other' ? 'Autre modèle' : 'Peu importe'), 60),
         from, to, h1: hmOk(b.h1) || '10:00', h2: hmOk(b.h2) || '10:00', days,
         city: clean(b.city, 40), ret: clean(b.ret, 40), seat: clean(b.seat, 10), drv: !!b.drv, flight: clean(b.fl, 30),
         name: (fn + ' ' + ln).trim(), tel, wa: b.same === false ? (phone(b.cc2, b.wa) || '') : tel, mail: clean(b.mail, 120), note: clean(b.note, 600),
-        total: live && car ? price(car, days) : null, deposit: live && car ? car.deposit : null,
+        opts, total: live ? (base ? base + optsTotal(opts, days) : null) : (shown > 0 && shown < 1e6 ? shown : null), deposit: live && car ? car.deposit : null,
         history: []
       };
       bk.history.push({ at: bk.createdAt, status: bk.status, by: 'client · ' + (channel === 'carte' ? 'carte' : 'WhatsApp') });
+      if (live && (!car || !car.visible || !car.day)) return res.status(409).json({ error: 'full' });
       if (live && car) {
         const u = usage(await allBookings(), await getBlocks(), s, from, to);
         if (freeUnits(car, u, from, to) < 1) return res.status(409).json({ error: 'full' });

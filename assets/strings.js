@@ -1,0 +1,205 @@
+/* Textes générés par le JavaScript (FR = référence). */
+window.AMK = window.AMK || {};
+AMK.S = {};
+AMK.S.fr = {
+copied: 'Lien copié', open24: 'Ouvert maintenant · 24h/24', share: 'Partager',
+sw_place: 'Lieu de prise en charge', sw_same: 'Retour dans la même agence', sw_ret: 'Lieu de retour',
+sw_dep: 'Date de départ', sw_back: 'Date de retour', sw_time1: 'Heure de départ', sw_time2: 'Heure de retour',
+sw_age: 'Mon âge', sw_res: 'Je réside en', sw_go: 'Rechercher', sw_manage: 'Gérer votre réservation',
+err_dates: 'La date de retour doit être après la date de départ.',
+c_MA: 'Maroc', c_FR: 'France', c_ES: 'Espagne', c_BE: 'Belgique', c_GB: 'Royaume-Uni', c_DE: 'Allemagne', c_IT: 'Italie', c_NL: 'Pays-Bas', c_XX: 'Autre pays',
+cat_eco: 'Économique', cat_city: 'Citadine', cat_suv: 'SUV', cat_family: 'Familiale', cat_van: 'Utilitaire', cat_premium: 'Premium',
+gear_man: 'Manuelle', gear_auto: 'Automatique', fuel_petrol: 'Essence', fuel_diesel: 'Diesel', ac: 'Clim',
+similar: 'ou similaire', similar_up: 'OU SIMILAIRE', from: 'à partir de', from_up: 'À PARTIR DE', from_s: 'dès', day: 'jour', month: 'mois', year: 'an',
+see: 'Voir', select: 'Sélectionner', all: 'Toutes', all_cars: 'Toutes les catégories', places: 'places', doors: 'portes', bags: 'bagages',
+n_cars: n => n + (n > 1 ? ' véhicules' : ' véhicule'), n_days: n => n + (n > 1 ? ' jours' : ' jour'), n_months: n => n + ' mois',
+no_car: 'Aucun véhicule ne correspond. Essayez un autre filtre.',
+step1: 'Choix du véhicule', step2: 'Options et conducteur', step3: 'Confirmation',
+dep: 'Départ', ret: 'Retour', edit_search: 'Modifier la recherche', close: 'Fermer',
+filter_cat: 'Catégorie', f_auto: 'Voitures automatiques', f_big: 'Plus de 5 places', sort: 'Trier',
+sort_up: 'Prix croissant', sort_down: 'Prix décroissant', sort_small: 'Plus petite d’abord', sort_big: 'Plus grande d’abord',
+top1: 'N°1 des locations', top3: 'Top 3', at_terminal: 'Remise au terminal', at_place: 'Remise sur place',
+pay_at: 'À régler à la remise', inc_driver: 'Conducteur supplémentaire offert', inc_nopay: 'Rien à payer aujourd’hui', inc_cancel: 'Annulation gratuite jusqu’à 24 h avant',
+all_in: n => `Prix tout compris pour ${n} jour${n > 1 ? 's' : ''}`,
+rent_info: 'Votre location', price_detail: 'Détail du prix', rate_n: n => `Location · ${n} jour${n > 1 ? 's' : ''}`,
+o_driver: 'Conducteur supplémentaire', o_baby: 'Siège bébé', o_booster: 'Rehausseur enfant', o_assist: 'Assistance 24h/24', o_cover: 'Protection tous risques', o_wifi: 'Wifi 4G illimité', o_fuel: 'Plein de carburant',
+free: 'Offert', free_up: 'OFFERT', deposit: 'Caution (bloquée, rendue au retour)', final: 'Prix final', pay_pickup: 'À régler à la prise en charge', total: 'Prix total',
+promo: 'Conducteur supplémentaire offert sur toutes les réservations',
+inc_title: 'Votre réservation comprend',
+b1: 'Kilométrage illimité', b2: 'Assurance responsabilité civile', b3: 'Voiture propre, contrôlée avant chaque remise', b4: 'Accueil à l’aéroport, panneau à votre nom', b4b: 'Livraison au lieu choisi', b5: d => `Annulation gratuite jusqu’au ${d}`,
+driver: 'Conducteur principal', fn: 'Prénom', ln: 'Nom', mail: 'Email', mail2: 'Confirmer l’email', tel: 'Téléphone / WhatsApp', cc: 'Indicatif',
+tel_hint: 'Nous vous envoyons la confirmation sur WhatsApp.', req: 'Champ obligatoire', req_tel: 'Numéro incomplet', mail_mismatch: 'Les deux emails ne sont pas identiques',
+flight: 'Numéro de vol (facultatif)', more: 'Plus d’informations', more_s: '(facultatif)', bdate: 'Date de naissance', nat: 'Nationalité', msg: 'Message',
+opts: 'Configurez vos options', once: 'Une fois pour toute la location', per_day: (d, t) => `${d} / jour · ${t} au total`,
+opts_note: 'Les options se règlent à la remise du véhicule, avec la location.',
+pay_title: 'Paiement', pay_agency: 'Payer à la remise du véhicule', pay_agency_s: 'Espèces ou carte bancaire, au moment où vous récupérez la voiture. Rien à payer en ligne.',
+confirm_note: 'En confirmant, votre demande part sur notre WhatsApp. Un conseiller la valide avec vous en quelques minutes.',
+back: 'Retour', continue: 'Continuer', confirm: 'Confirmer la réservation', cbar_msg: 'Aucun paiement en ligne', cbar_msg2: 'Confirmation sur WhatsApp',
+done_t: 'Demande envoyée', done_p: 'Gardez cette référence. Si WhatsApp ne s’est pas ouvert, touchez le bouton ci-dessous pour nous l’envoyer.', open_wa: 'Envoyer sur WhatsApp', call: 'Appeler', new_bk: 'Faire une autre réservation',
+wa_hi: 'Bonjour Amarok Car, je souhaite réserver :', wa_ref: 'Référence', wa_car: 'Voiture', wa_days: 'Jours', wa_name: 'Nom',
+wa_hello: 'Bonjour Amarok Car, je voudrais louer une voiture.',
+lt_s1: 'Choisissez votre véhicule', lt_s2: 'Durée de location', lt_s3: 'Vos coordonnées', lt_chart: 'Prix mensuel selon la durée',
+lt_start: 'Date de début', lt_note: 'Besoins particuliers (facultatif)', lt_send: 'Recevoir mon offre', lt_send_s: 'Réponse sur WhatsApp, sans engagement.',
+lt_your: 'Votre offre', lt_monthly: 'Loyer mensuel', lt_save: p => `Vous économisez ${p} % par mois`, lt_rents: n => `${n} loyer${n > 1 ? 's' : ''}`,
+lt_dep_s: 'Rendue à la fin du contrat', lt_total: 'Total du contrat', lt_km: k => `${k} km/an inclus · entretien et assurance compris`,
+lt_wa: 'Bonjour Amarok Car, je souhaite une offre de location longue durée :',
+acct_wa: 'Bonjour Amarok Car, à propos de ma réservation :', acct_what: 'Demande'
+};
+
+AMK.S.en = {
+copied: 'Link copied', open24: 'Open now · 24/7', share: 'Share',
+sw_place: 'Pickup location', sw_same: 'Return to the same location', sw_ret: 'Return location',
+sw_dep: 'Pickup date', sw_back: 'Return date', sw_time1: 'Pickup time', sw_time2: 'Return time',
+sw_age: 'My age', sw_res: 'I live in', sw_go: 'Search', sw_manage: 'Manage your booking',
+err_dates: 'The return date must be after the pickup date.',
+c_MA: 'Morocco', c_FR: 'France', c_ES: 'Spain', c_BE: 'Belgium', c_GB: 'United Kingdom', c_DE: 'Germany', c_IT: 'Italy', c_NL: 'Netherlands', c_XX: 'Other country',
+cat_eco: 'Economy', cat_city: 'City car', cat_suv: 'SUV', cat_family: 'Family', cat_van: 'Van', cat_premium: 'Premium',
+gear_man: 'Manual', gear_auto: 'Automatic', fuel_petrol: 'Petrol', fuel_diesel: 'Diesel', ac: 'A/C',
+similar: 'or similar', similar_up: 'OR SIMILAR', from: 'from', from_up: 'FROM', from_s: 'from', day: 'day', month: 'month', year: 'year',
+see: 'View', select: 'Select', all: 'All', all_cars: 'All categories', places: 'seats', doors: 'doors', bags: 'bags',
+n_cars: n => n + (n === 1 ? ' car' : ' cars'), n_days: n => n + (n === 1 ? ' day' : ' days'), n_months: n => n + (n === 1 ? ' month' : ' months'),
+no_car: 'No car matches. Try another filter.',
+step1: 'Choose your car', step2: 'Extras & driver', step3: 'Confirmation',
+dep: 'Pickup', ret: 'Return', edit_search: 'Edit search', close: 'Close',
+filter_cat: 'Category', f_auto: 'Automatic cars', f_big: 'More than 5 seats', sort: 'Sort',
+sort_up: 'Price: low to high', sort_down: 'Price: high to low', sort_small: 'Smallest first', sort_big: 'Largest first',
+top1: 'No.1 rental', top3: 'Top 3', at_terminal: 'Handover at the terminal', at_place: 'Handover on site',
+pay_at: 'Pay at pickup', inc_driver: 'Free additional driver', inc_nopay: 'Nothing to pay today', inc_cancel: 'Free cancellation up to 24 h before',
+all_in: n => `All-inclusive price for ${n} day${n === 1 ? '' : 's'}`,
+rent_info: 'Your rental', price_detail: 'Price breakdown', rate_n: n => `Rental · ${n} day${n === 1 ? '' : 's'}`,
+o_driver: 'Additional driver', o_baby: 'Baby seat', o_booster: 'Child booster seat', o_assist: '24/7 assistance', o_cover: 'Full coverage', o_wifi: 'Unlimited 4G Wi-Fi', o_fuel: 'Full tank of fuel',
+free: 'Free', free_up: 'FREE', deposit: 'Deposit (held, released on return)', final: 'Final price', pay_pickup: 'Pay at pickup', total: 'Total price',
+promo: 'Free additional driver on every booking',
+inc_title: 'Your booking includes',
+b1: 'Unlimited mileage', b2: 'Third-party liability insurance', b3: 'Clean car, checked before every handover', b4: 'Airport meet & greet, sign with your name', b4b: 'Delivery to your chosen place', b5: d => `Free cancellation until ${d}`,
+driver: 'Main driver', fn: 'First name', ln: 'Last name', mail: 'Email', mail2: 'Confirm email', tel: 'Phone / WhatsApp', cc: 'Code',
+tel_hint: 'We send your confirmation on WhatsApp.', req: 'Required field', req_tel: 'Incomplete number', mail_mismatch: 'The two emails don’t match',
+flight: 'Flight number (optional)', more: 'More information', more_s: '(optional)', bdate: 'Date of birth', nat: 'Nationality', msg: 'Message',
+opts: 'Choose your extras', once: 'Once for the whole rental', per_day: (d, t) => `${d} / day · ${t} total`,
+opts_note: 'Extras are paid at pickup, together with the rental.',
+pay_title: 'Payment', pay_agency: 'Pay at pickup', pay_agency_s: 'Cash or card, when you collect the car. Nothing to pay online.',
+confirm_note: 'When you confirm, your request goes to our WhatsApp. An advisor confirms it with you within minutes.',
+back: 'Back', continue: 'Continue', confirm: 'Confirm booking', cbar_msg: 'No online payment', cbar_msg2: 'Confirmation on WhatsApp',
+done_t: 'Request sent', done_p: 'Keep this reference. If WhatsApp didn’t open, tap the button below to send it to us.', open_wa: 'Send on WhatsApp', call: 'Call', new_bk: 'Make another booking',
+wa_hi: 'Hello Amarok Car, I would like to book:', wa_ref: 'Reference', wa_car: 'Car', wa_days: 'Days', wa_name: 'Name',
+wa_hello: 'Hello Amarok Car, I would like to rent a car.',
+lt_s1: 'Choose your car', lt_s2: 'Rental period', lt_s3: 'Your details', lt_chart: 'Monthly price by duration',
+lt_start: 'Start date', lt_note: 'Special requests (optional)', lt_send: 'Get my offer', lt_send_s: 'Reply on WhatsApp, no commitment.',
+lt_your: 'Your offer', lt_monthly: 'Monthly rate', lt_save: p => `You save ${p}% per month`, lt_rents: n => `${n} monthly payment${n === 1 ? '' : 's'}`,
+lt_dep_s: 'Released at the end of the contract', lt_total: 'Contract total', lt_km: k => `${k} km/year included · maintenance and insurance included`,
+lt_wa: 'Hello Amarok Car, I would like a long-term rental offer:',
+acct_wa: 'Hello Amarok Car, about my booking:', acct_what: 'Request'
+};
+
+AMK.S.es = {
+copied: 'Enlace copiado', open24: 'Abierto ahora · 24 h', share: 'Compartir',
+sw_place: 'Lugar de recogida', sw_same: 'Devolver en la misma agencia', sw_ret: 'Lugar de devolución',
+sw_dep: 'Fecha de recogida', sw_back: 'Fecha de devolución', sw_time1: 'Hora de recogida', sw_time2: 'Hora de devolución',
+sw_age: 'Mi edad', sw_res: 'Resido en', sw_go: 'Buscar', sw_manage: 'Gestiona tu reserva',
+err_dates: 'La fecha de devolución debe ser posterior a la de recogida.',
+c_MA: 'Marruecos', c_FR: 'Francia', c_ES: 'España', c_BE: 'Bélgica', c_GB: 'Reino Unido', c_DE: 'Alemania', c_IT: 'Italia', c_NL: 'Países Bajos', c_XX: 'Otro país',
+cat_eco: 'Económico', cat_city: 'Urbano', cat_suv: 'SUV', cat_family: 'Familiar', cat_van: 'Furgoneta', cat_premium: 'Premium',
+gear_man: 'Manual', gear_auto: 'Automático', fuel_petrol: 'Gasolina', fuel_diesel: 'Diésel', ac: 'A/A',
+similar: 'o similar', similar_up: 'O SIMILAR', from: 'desde', from_up: 'DESDE', from_s: 'desde', day: 'día', month: 'mes', year: 'año',
+see: 'Ver', select: 'Seleccionar', all: 'Todas', all_cars: 'Todas las categorías', places: 'plazas', doors: 'puertas', bags: 'maletas',
+n_cars: n => n + (n === 1 ? ' vehículo' : ' vehículos'), n_days: n => n + (n === 1 ? ' día' : ' días'), n_months: n => n + (n === 1 ? ' mes' : ' meses'),
+no_car: 'Ningún vehículo coincide. Prueba otro filtro.',
+step1: 'Elige tu vehículo', step2: 'Extras y conductor', step3: 'Confirmación',
+dep: 'Recogida', ret: 'Devolución', edit_search: 'Modificar búsqueda', close: 'Cerrar',
+filter_cat: 'Categoría', f_auto: 'Coches automáticos', f_big: 'Más de 5 plazas', sort: 'Ordenar',
+sort_up: 'Precio ascendente', sort_down: 'Precio descendente', sort_small: 'Más pequeño primero', sort_big: 'Más grande primero',
+top1: 'N.º 1 en alquileres', top3: 'Top 3', at_terminal: 'Entrega en la terminal', at_place: 'Entrega en el lugar',
+pay_at: 'Se paga en la entrega', inc_driver: 'Conductor adicional gratis', inc_nopay: 'Nada que pagar hoy', inc_cancel: 'Cancelación gratuita hasta 24 h antes',
+all_in: n => `Precio todo incluido por ${n} día${n === 1 ? '' : 's'}`,
+rent_info: 'Tu alquiler', price_detail: 'Desglose del precio', rate_n: n => `Alquiler · ${n} día${n === 1 ? '' : 's'}`,
+o_driver: 'Conductor adicional', o_baby: 'Silla de bebé', o_booster: 'Elevador infantil', o_assist: 'Asistencia 24 h', o_cover: 'Protección a todo riesgo', o_wifi: 'Wifi 4G ilimitado', o_fuel: 'Depósito lleno',
+free: 'Gratis', free_up: 'GRATIS', deposit: 'Fianza (bloqueada, devuelta al final)', final: 'Precio final', pay_pickup: 'Se paga en la recogida', total: 'Precio total',
+promo: 'Conductor adicional gratis en todas las reservas',
+inc_title: 'Tu reserva incluye',
+b1: 'Kilometraje ilimitado', b2: 'Seguro de responsabilidad civil', b3: 'Coche limpio, revisado antes de cada entrega', b4: 'Recepción en el aeropuerto, cartel con tu nombre', b4b: 'Entrega en el lugar elegido', b5: d => `Cancelación gratuita hasta el ${d}`,
+driver: 'Conductor principal', fn: 'Nombre', ln: 'Apellidos', mail: 'Email', mail2: 'Confirmar email', tel: 'Teléfono / WhatsApp', cc: 'Prefijo',
+tel_hint: 'Te enviamos la confirmación por WhatsApp.', req: 'Campo obligatorio', req_tel: 'Número incompleto', mail_mismatch: 'Los dos emails no coinciden',
+flight: 'Número de vuelo (opcional)', more: 'Más información', more_s: '(opcional)', bdate: 'Fecha de nacimiento', nat: 'Nacionalidad', msg: 'Mensaje',
+opts: 'Configura tus extras', once: 'Una vez para todo el alquiler', per_day: (d, t) => `${d} / día · ${t} en total`,
+opts_note: 'Los extras se pagan en la entrega del vehículo, junto con el alquiler.',
+pay_title: 'Pago', pay_agency: 'Pagar en la entrega del vehículo', pay_agency_s: 'En efectivo o con tarjeta, al recoger el coche. Nada que pagar online.',
+confirm_note: 'Al confirmar, tu solicitud llega a nuestro WhatsApp. Un asesor la valida contigo en pocos minutos.',
+back: 'Atrás', continue: 'Continuar', confirm: 'Confirmar la reserva', cbar_msg: 'Sin pago online', cbar_msg2: 'Confirmación por WhatsApp',
+done_t: 'Solicitud enviada', done_p: 'Guarda esta referencia. Si WhatsApp no se ha abierto, pulsa el botón de abajo para enviárnosla.', open_wa: 'Enviar por WhatsApp', call: 'Llamar', new_bk: 'Hacer otra reserva',
+wa_hi: 'Hola Amarok Car, quiero reservar:', wa_ref: 'Referencia', wa_car: 'Coche', wa_days: 'Días', wa_name: 'Nombre',
+wa_hello: 'Hola Amarok Car, quiero alquilar un coche.',
+lt_s1: 'Elige tu vehículo', lt_s2: 'Duración del alquiler', lt_s3: 'Tus datos', lt_chart: 'Precio mensual según la duración',
+lt_start: 'Fecha de inicio', lt_note: 'Necesidades especiales (opcional)', lt_send: 'Recibir mi oferta', lt_send_s: 'Respuesta por WhatsApp, sin compromiso.',
+lt_your: 'Tu oferta', lt_monthly: 'Cuota mensual', lt_save: p => `Ahorras un ${p} % al mes`, lt_rents: n => `${n} cuota${n === 1 ? '' : 's'}`,
+lt_dep_s: 'Devuelta al final del contrato', lt_total: 'Total del contrato', lt_km: k => `${k} km/año incluidos · mantenimiento y seguro incluidos`,
+lt_wa: 'Hola Amarok Car, quiero una oferta de alquiler de larga duración:',
+acct_wa: 'Hola Amarok Car, sobre mi reserva:', acct_what: 'Solicitud'
+};
+
+AMK.S.ar = (function () {
+/* Pluriel arabe simple : 1 / 2 (duel) / 3-10 (pluriel) / 11+ (singulier accusatif) */
+const pl = (n, one, two, few, many) => n === 1 ? '1 ' + one : n === 2 ? two : (n >= 3 && n <= 10) ? n + ' ' + few : n + ' ' + many;
+const days = n => pl(n, 'يوم', 'يومان', 'أيام', 'يومًا');
+return {
+copied: 'تم نسخ الرابط', open24: 'مفتوح الآن · 24/24', share: 'مشاركة',
+sw_place: 'مكان الاستلام', sw_same: 'الإرجاع في نفس الوكالة', sw_ret: 'مكان الإرجاع',
+sw_dep: 'تاريخ الانطلاق', sw_back: 'تاريخ الإرجاع', sw_time1: 'ساعة الانطلاق', sw_time2: 'ساعة الإرجاع',
+sw_age: 'سني', sw_res: 'أقيم في', sw_go: 'بحث', sw_manage: 'إدارة حجزك',
+err_dates: 'يجب أن يكون تاريخ الإرجاع بعد تاريخ الانطلاق.',
+c_MA: 'المغرب', c_FR: 'فرنسا', c_ES: 'إسبانيا', c_BE: 'بلجيكا', c_GB: 'المملكة المتحدة', c_DE: 'ألمانيا', c_IT: 'إيطاليا', c_NL: 'هولندا', c_XX: 'بلد آخر',
+cat_eco: 'اقتصادية', cat_city: 'حضرية', cat_suv: 'SUV', cat_family: 'عائلية', cat_van: 'نفعية', cat_premium: 'فاخرة',
+gear_man: 'يدوي', gear_auto: 'أوتوماتيكي', fuel_petrol: 'بنزين', fuel_diesel: 'ديزل', ac: 'مكيّف',
+similar: 'أو مماثلة', similar_up: 'أو مماثلة', from: 'ابتداءً من', from_up: 'ابتداءً من', from_s: 'من', day: 'يوم', month: 'شهر', year: 'سنة',
+see: 'عرض', select: 'اختيار', all: 'الكل', all_cars: 'كل الفئات', places: 'مقاعد', doors: 'أبواب', bags: 'حقائب',
+n_cars: n => pl(n, 'سيارة', 'سيارتان', 'سيارات', 'سيارة'), n_days: days, n_months: n => pl(n, 'شهر', 'شهران', 'أشهر', 'شهرًا'),
+no_car: 'لا توجد سيارة مطابقة. جرّب فلترًا آخر.',
+step1: 'اختيار السيارة', step2: 'الخيارات والسائق', step3: 'التأكيد',
+dep: 'الانطلاق', ret: 'الإرجاع', edit_search: 'تعديل البحث', close: 'إغلاق',
+filter_cat: 'الفئة', f_auto: 'سيارات أوتوماتيكية', f_big: 'أكثر من 5 مقاعد', sort: 'ترتيب',
+sort_up: 'السعر تصاعديًا', sort_down: 'السعر تنازليًا', sort_small: 'الأصغر أولًا', sort_big: 'الأكبر أولًا',
+top1: 'الأكثر كراءً', top3: 'ضمن أفضل 3', at_terminal: 'التسليم في المطار', at_place: 'التسليم في عين المكان',
+pay_at: 'الدفع عند التسليم', inc_driver: 'سائق إضافي مجانًا', inc_nopay: 'لا شيء للدفع اليوم', inc_cancel: 'إلغاء مجاني حتى 24 ساعة قبل الموعد',
+all_in: n => `السعر الشامل لمدة ${days(n)}`,
+rent_info: 'كراؤك', price_detail: 'تفاصيل السعر', rate_n: n => `الكراء · ${days(n)}`,
+o_driver: 'سائق إضافي', o_baby: 'مقعد رضيع', o_booster: 'مقعد رافع للطفل', o_assist: 'مساعدة 24/24', o_cover: 'تأمين شامل', o_wifi: 'Wifi 4G غير محدود', o_fuel: 'خزان وقود ممتلئ',
+free: 'مجانًا', free_up: 'مجانًا', deposit: 'الضمانة (محجوزة، تُرد عند الإرجاع)', final: 'السعر النهائي', pay_pickup: 'الدفع عند الاستلام', total: 'السعر الإجمالي',
+promo: 'سائق إضافي مجانًا في كل الحجوزات',
+inc_title: 'حجزك يشمل',
+b1: 'كيلومترات غير محدودة', b2: 'تأمين المسؤولية المدنية', b3: 'سيارة نظيفة، مفحوصة قبل كل تسليم', b4: 'استقبال في المطار بلوحة تحمل اسمك', b4b: 'التوصيل إلى المكان الذي تختاره', b5: d => `إلغاء مجاني حتى ${d}`,
+driver: 'السائق الرئيسي', fn: 'الاسم الشخصي', ln: 'الاسم العائلي', mail: 'البريد الإلكتروني', mail2: 'تأكيد البريد الإلكتروني', tel: 'الهاتف / WhatsApp', cc: 'الرمز الدولي',
+tel_hint: 'نرسل لك التأكيد على WhatsApp.', req: 'حقل إلزامي', req_tel: 'رقم غير مكتمل', mail_mismatch: 'البريدان الإلكترونيان غير متطابقين',
+flight: 'رقم الرحلة (اختياري)', more: 'معلومات إضافية', more_s: '(اختياري)', bdate: 'تاريخ الازدياد', nat: 'الجنسية', msg: 'رسالة',
+opts: 'اختر خياراتك', once: 'مرة واحدة لكامل مدة الكراء', per_day: (d, t) => `${d} / يوم · ${t} في المجموع`,
+opts_note: 'تُدفع الخيارات عند تسليم السيارة، مع الكراء.',
+pay_title: 'الدفع', pay_agency: 'الدفع عند تسليم السيارة', pay_agency_s: 'نقدًا أو بالبطاقة البنكية، عند استلامك للسيارة. لا شيء للدفع عبر الإنترنت.',
+confirm_note: 'عند التأكيد، يصل طلبك إلى WhatsApp الخاص بنا. يؤكده معك أحد مستشارينا خلال دقائق.',
+back: 'رجوع', continue: 'متابعة', confirm: 'تأكيد الحجز', cbar_msg: 'بدون دفع عبر الإنترنت', cbar_msg2: 'التأكيد على WhatsApp',
+done_t: 'تم إرسال الطلب', done_p: 'احتفظ بهذا المرجع. إذا لم يُفتح WhatsApp، اضغط على الزر أدناه لإرساله إلينا.', open_wa: 'إرسال على WhatsApp', call: 'اتصل', new_bk: 'إجراء حجز آخر',
+wa_hi: 'مرحبًا Amarok Car، أرغب في حجز:', wa_ref: 'المرجع', wa_car: 'السيارة', wa_days: 'الأيام', wa_name: 'الاسم',
+wa_hello: 'مرحبًا Amarok Car، أرغب في كراء سيارة.',
+lt_s1: 'اختر سيارتك', lt_s2: 'مدة الكراء', lt_s3: 'معلوماتك', lt_chart: 'السعر الشهري حسب المدة',
+lt_start: 'تاريخ البدء', lt_note: 'احتياجات خاصة (اختياري)', lt_send: 'احصل على عرضي', lt_send_s: 'الرد على WhatsApp، بدون التزام.',
+lt_your: 'عرضك', lt_monthly: 'الأجرة الشهرية', lt_save: p => `توفّر ${p} % شهريًا`, lt_rents: n => pl(n, 'دفعة شهرية', 'دفعتان شهريتان', 'دفعات شهرية', 'دفعة شهرية'),
+lt_dep_s: 'تُرد في نهاية العقد', lt_total: 'إجمالي العقد', lt_km: k => `${k} كم/سنة مشمولة · الصيانة والتأمين مشمولان`,
+lt_wa: 'مرحبًا Amarok Car، أرغب في عرض كراء طويل المدة:',
+acct_wa: 'مرحبًا Amarok Car، بخصوص حجزي:', acct_what: 'الطلب'
+};
+})();
+
+Object.assign(AMK.S.fr,{"pl_air": "Aéroport Agadir Al Massira", "pl_agence": "Agence Amarok Car, Agadir", "pl_hotel": "Hôtel ou adresse à Agadir", "pl_taghazout": "Taghazout / Tamraght"});
+Object.assign(AMK.S.en,{"pl_air": "Agadir Al Massira Airport", "pl_agence": "Amarok Car office, Agadir", "pl_hotel": "Hotel or address in Agadir", "pl_taghazout": "Taghazout / Tamraght"});
+Object.assign(AMK.S.es,{"pl_air": "Aeropuerto de Agadir Al Massira", "pl_agence": "Agencia Amarok Car, Agadir", "pl_hotel": "Hotel o dirección en Agadir", "pl_taghazout": "Taghazout / Tamraght"});
+Object.assign(AMK.S.ar,{"pl_air": "مطار أكادير المسيرة", "pl_agence": "وكالة Amarok Car، أكادير", "pl_hotel": "فندق أو عنوان في أكادير", "pl_taghazout": "تغازوت / تامراغت", "pl_tiznit": "تيزنيت", "pl_mirleft": "ميرلفت", "pl_essaouira": "الصويرة", "pl_marrakech": "مراكش", "pl_casablanca": "الدار البيضاء", "pl_eljadida": "الجديدة", "pl_rabat": "الرباط"});
+Object.assign(AMK.S.fr,{fuel_phev:'Hybride',wa_car_q:n=>`Bonjour Amarok Car, la ${n} est-elle disponible ?`,ask_wa:'Demander sur WhatsApp'});
+Object.assign(AMK.S.en,{fuel_phev:'Hybrid',wa_car_q:n=>`Hello Amarok Car, is the ${n} available?`,ask_wa:'Ask on WhatsApp'});
+Object.assign(AMK.S.es,{fuel_phev:'Híbrido',wa_car_q:n=>`Hola Amarok Car, ¿está disponible el ${n}?`,ask_wa:'Preguntar por WhatsApp'});
+Object.assign(AMK.S.ar,{fuel_phev:'هجين',wa_car_q:n=>`مرحبا Amarok Car، هل ${n} متوفرة؟`,ask_wa:'اسأل عبر واتساب'});
+Object.assign(AMK.S.fr,{wa_opts:'Options',err_past:'L’heure de départ est déjà passée. Choisissez une heure plus tard.'});
+Object.assign(AMK.S.en,{wa_opts:'Extras',err_past:'The pickup time has already passed. Pick a later time.'});
+Object.assign(AMK.S.es,{wa_opts:'Extras',err_past:'La hora de recogida ya ha pasado. Elige una hora más tarde.'});
+Object.assign(AMK.S.ar,{wa_opts:'الخيارات',err_past:'وقت الاستلام قد مضى. اختر وقتًا لاحقًا.'});
+AMK.S.ar.rent_info='حجزك';
+Object.assign(AMK.S.fr,{"fuel_ev": "Électrique", "sold_out": "Complet à ces dates", "last_one": "Dernière disponible", "see_others": "Voir les autres voitures", "err_full": "Cette voiture vient d’être réservée sur ces dates.", "err_net": "La connexion a échoué. Réessayez, ou réservez sur WhatsApp.", "err_pay": "Le paiement par carte est indisponible. Votre réservation est gardée, vous paierez à la remise.", "err_dates2": "Ces dates ne sont plus valables. Modifiez votre recherche.", "wait": "Un instant…", "pay_card": "Payer maintenant par carte", "pay_card_s": "Paiement sécurisé. Votre voiture est réservée tout de suite.", "pay_agency_s2": "Espèces ou carte bancaire, au moment où vous récupérez la voiture.", "card_note": "Vous allez être dirigé vers la page de paiement sécurisée, puis de retour ici.", "pay_now": "Payer par carte", "cbar_msg3": "Paiement sécurisé", "cbar_msg4": "Carte ou à la remise", "st": "Statut", "st_wait": "Paiement en cours", "st_todo": "En attente de confirmation", "st_ok": "Confirmée", "st_paid": "Payée", "st_out": "En location", "st_done": "Terminée", "st_x": "Annulée", "m_paid": "Paiement reçu, merci !", "m_paid_p": "Votre voiture est réservée. Gardez votre référence, elle vous sera demandée à la remise.", "m_wait": "Nous vérifions votre paiement", "m_wait_p": "Cela prend quelques secondes. Ne fermez pas cette page.", "m_off": "Paiement annulé", "m_off_p": "Aucun montant n’a été débité. Vous pouvez recommencer, ou nous écrire pour payer à la remise.", "m_late": "Paiement en cours de vérification", "m_late_p": "Nous n’avons pas encore reçu la confirmation. Écrivez-nous avec votre référence, nous vérifions tout de suite.", "m_retry": "Recommencer", "ac_hit": "Voici votre réservation. Pour un changement, écrivez-nous.", "ac_miss": "Nous vérifions votre réservation avec vous sur WhatsApp.", "ov_h_sub": "Récupérez votre voiture à l’arrivée de votre vol ou à votre hôtel. Payez en ligne ou à la remise.", "ov_ts3s": "Ou en ligne par carte", "ov_a1": "Non. Vous choisissez : payer en ligne par carte, ou à la remise de la voiture, en espèces ou par carte.", "ov_cd4a": "Vous payez en ligne par carte au moment de réserver, ou à la remise du véhicule, en espèces ou par carte."});
+Object.assign(AMK.S.en,{"fuel_ev": "Electric", "sold_out": "Fully booked on these dates", "last_one": "Last one available", "see_others": "See the other cars", "err_full": "This car has just been booked on these dates.", "err_net": "Connection failed. Try again, or book on WhatsApp.", "err_pay": "Card payment is unavailable. Your booking is saved, you will pay at pickup.", "err_dates2": "These dates are no longer valid. Change your search.", "wait": "One moment…", "pay_card": "Pay now by card", "pay_card_s": "Secure payment. Your car is booked right away.", "pay_agency_s2": "Cash or card, when you pick up the car.", "card_note": "You will go to the secure payment page, then come back here.", "pay_now": "Pay by card", "cbar_msg3": "Secure payment", "cbar_msg4": "By card or at pickup", "st": "Status", "st_wait": "Payment in progress", "st_todo": "Awaiting confirmation", "st_ok": "Confirmed", "st_paid": "Paid", "st_out": "On rental", "st_done": "Completed", "st_x": "Cancelled", "m_paid": "Payment received, thank you!", "m_paid_p": "Your car is booked. Keep your reference, we will ask for it at pickup.", "m_wait": "We are checking your payment", "m_wait_p": "This takes a few seconds. Do not close this page.", "m_off": "Payment cancelled", "m_off_p": "Nothing was charged. You can start again, or message us to pay at pickup.", "m_late": "Payment being checked", "m_late_p": "We have not received the confirmation yet. Message us with your reference and we will check right away.", "m_retry": "Start again", "ac_hit": "Here is your booking. To change it, message us.", "ac_miss": "We will check your booking with you on WhatsApp.", "ov_h_sub": "Pick up your car when your flight lands or at your hotel. Pay online or at pickup.", "ov_ts3s": "Or online by card", "ov_a1": "No. You choose: pay online by card, or at pickup, in cash or by card.", "ov_cd4a": "You pay online by card when booking, or at pickup, in cash or by card."});
+Object.assign(AMK.S.es,{"fuel_ev": "Eléctrico", "sold_out": "Completo en estas fechas", "last_one": "Último disponible", "see_others": "Ver los otros coches", "err_full": "Este coche acaba de reservarse en estas fechas.", "err_net": "Falló la conexión. Inténtalo de nuevo o reserva por WhatsApp.", "err_pay": "El pago con tarjeta no está disponible. Tu reserva queda guardada, pagarás en la entrega.", "err_dates2": "Estas fechas ya no son válidas. Cambia tu búsqueda.", "wait": "Un momento…", "pay_card": "Pagar ahora con tarjeta", "pay_card_s": "Pago seguro. Tu coche queda reservado al momento.", "pay_agency_s2": "En efectivo o con tarjeta, al recoger el coche.", "card_note": "Irás a la página de pago seguro y después volverás aquí.", "pay_now": "Pagar con tarjeta", "cbar_msg3": "Pago seguro", "cbar_msg4": "Con tarjeta o en la entrega", "st": "Estado", "st_wait": "Pago en curso", "st_todo": "Pendiente de confirmación", "st_ok": "Confirmada", "st_paid": "Pagada", "st_out": "En alquiler", "st_done": "Terminada", "st_x": "Cancelada", "m_paid": "Pago recibido, ¡gracias!", "m_paid_p": "Tu coche está reservado. Guarda tu referencia, te la pediremos en la entrega.", "m_wait": "Estamos comprobando tu pago", "m_wait_p": "Tarda unos segundos. No cierres esta página.", "m_off": "Pago cancelado", "m_off_p": "No se ha cobrado nada. Puedes empezar de nuevo o escribirnos para pagar en la entrega.", "m_late": "Pago en comprobación", "m_late_p": "Aún no hemos recibido la confirmación. Escríbenos con tu referencia y lo miramos enseguida.", "m_retry": "Empezar de nuevo", "ac_hit": "Esta es tu reserva. Para cambiarla, escríbenos.", "ac_miss": "Comprobamos tu reserva contigo por WhatsApp.", "ov_h_sub": "Recoge tu coche al llegar tu vuelo o en tu hotel. Paga online o en la entrega.", "ov_ts3s": "U online con tarjeta", "ov_a1": "No. Tú eliges: pagar online con tarjeta o en la entrega, en efectivo o con tarjeta.", "ov_cd4a": "Pagas online con tarjeta al reservar, o en la entrega del coche, en efectivo o con tarjeta."});
+Object.assign(AMK.S.ar,{"fuel_ev": "كهربائية", "sold_out": "محجوزة في هذه التواريخ", "last_one": "آخر سيارة متوفرة", "see_others": "شاهد السيارات الأخرى", "err_full": "تم حجز هذه السيارة للتو في هذه التواريخ.", "err_net": "فشل الاتصال. أعد المحاولة أو احجز عبر واتساب.", "err_pay": "الدفع بالبطاقة غير متاح الآن. حجزك محفوظ وستدفع عند الاستلام.", "err_dates2": "هذه التواريخ لم تعد صالحة. عدّل بحثك.", "wait": "لحظة…", "pay_card": "ادفع الآن بالبطاقة", "pay_card_s": "دفع آمن. تُحجز سيارتك فورًا.", "pay_agency_s2": "نقدًا أو بالبطاقة عند استلام السيارة.", "card_note": "ستنتقل إلى صفحة الدفع الآمنة ثم تعود إلى هنا.", "pay_now": "ادفع بالبطاقة", "cbar_msg3": "دفع آمن", "cbar_msg4": "بالبطاقة أو عند الاستلام", "st": "الحالة", "st_wait": "الدفع جارٍ", "st_todo": "في انتظار التأكيد", "st_ok": "مؤكد", "st_paid": "مدفوع", "st_out": "قيد الكراء", "st_done": "منتهٍ", "st_x": "ملغى", "m_paid": "تم استلام الدفع، شكرًا لك!", "m_paid_p": "سيارتك محجوزة. احتفظ بمرجعك، سنطلبه منك عند التسليم.", "m_wait": "نتحقق من دفعتك", "m_wait_p": "يستغرق ذلك بضع ثوانٍ. لا تغلق هذه الصفحة.", "m_off": "تم إلغاء الدفع", "m_off_p": "لم يُخصم أي مبلغ. يمكنك إعادة المحاولة أو مراسلتنا للدفع عند الاستلام.", "m_late": "الدفع قيد التحقق", "m_late_p": "لم نستلم التأكيد بعد. راسلنا مع مرجعك وسنتحقق فورًا.", "m_retry": "ابدأ من جديد", "ac_hit": "هذا هو حجزك. لأي تعديل، راسلنا.", "ac_miss": "نتحقق من حجزك معك عبر واتساب.", "ov_h_sub": "استلم سيارتك عند وصول رحلتك أو في فندقك. ادفع عبر الإنترنت أو عند الاستلام.", "ov_ts3s": "أو بالبطاقة عبر الإنترنت", "ov_a1": "لا. أنت تختار: الدفع عبر الإنترنت بالبطاقة، أو عند الاستلام نقدًا أو بالبطاقة.", "ov_cd4a": "تدفع بالبطاقة عبر الإنترنت عند الحجز، أو عند استلام السيارة نقدًا أو بالبطاقة."});

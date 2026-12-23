@@ -1,5 +1,5 @@
-# Amarok Car, location de voitures à Agadir
+# Amarok Car, Agadir
 
-Site one-page (HTML/CSS/JS sans framework). Demandes de location envoyées sur WhatsApp au 06 61 11 96 54.
+Static site plus `/api` functions. Prices, options and cars: `assets/data.js` (used by the site and by `api/_fleet.js`). Owner space: `/admin`.
 
-Photos des véhicules : Wikimedia Commons, crédits dans le pied de page.
+Env: `ADMIN_KEY`, `OWNER_KEY`, and a private Vercel Blob store. `noindex` is set in `vercel.json` until launch.
