@@ -456,16 +456,7 @@ function reveal() {
 }
 addEventListener('scroll', reveal, { passive: true }); setInterval(reveal, 700);
 
-/* ---------- intro ---------- */
-function intro() {
-  const i = $('#intro'); if (!i) return;
-  let seen = false; try { seen = sessionStorage.getItem('amk-intro'); sessionStorage.setItem('amk-intro', 1); } catch (e) { }
-  if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) { i.remove(); return; }
-  R.classList.add('hold'); setTimeout(() => R.classList.remove('hold'), 2450); // hero waits for the curtain
-  const end = () => { i.remove(); }; i.addEventListener('animationend', e => { if (e.animationName === 'up') end(); }); setTimeout(end, 4200);
-}
-
 /* ---------- boot ---------- */
-capture(); header(); intro(); render(); reveal(); loadLive().then(() => { render(); reveal(); });
+capture(); header(); render(); reveal(); loadLive().then(() => { render(); reveal(); });
 $$('[data-wa-link]').forEach(a => a.href = WA(t('wa_hello')));
 })();

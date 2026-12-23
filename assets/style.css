@@ -465,26 +465,24 @@ body[data-page=reserver] .fab{bottom:104px}
 .rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 
-/* ---------- intro (Amarok touch) ---------- */
-#intro{position:fixed;inset:0;z-index:100;background:var(--red);display:grid;place-items:center;overflow:hidden;animation:up .75s cubic-bezier(.75,0,.2,1) 2.3s forwards}
-#intro .lg{position:relative;z-index:2;width:min(440px,76vw);display:grid;justify-items:center;gap:12px}
-#intro .lg img{width:100%;clip-path:inset(0 100% 0 0);animation:wipe .8s cubic-bezier(.65,0,.25,1) .85s forwards}
-#intro .lg small{color:#fff;font-weight:800;letter-spacing:.42em;font-size:13px;opacity:0;animation:fdin .5s ease-out 1.4s forwards;text-transform:uppercase}
-#intro .road{position:absolute;inset-inline:0;top:calc(50% + 150px);height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 40px,transparent 40px 80px)}
-#intro .cw{position:absolute;left:0;top:calc(50% + 58px);width:300px;transform:translateX(-360px);animation:car 2.5s .05s both}
-#intro .cw svg{width:100%;display:block;overflow:visible}
-#intro .trail{position:absolute;right:calc(100% - 22px);top:40%;width:110vw;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4) 40%,#fff);animation:trl 2.5s .05s both}
-#intro .wh{transform-box:fill-box;transform-origin:center;animation:whl 2.5s .05s both}
-#intro .bdy{transform-box:view-box;transform-origin:226px 70px;animation:pitch 2.5s .05s both}
-#intro .bm{opacity:.35;animation:hb .7s ease-out .8s both}
-@keyframes car{0%{transform:translateX(-360px);animation-timing-function:cubic-bezier(.12,.75,.25,1)}32%{transform:translateX(calc(50vw - 150px))}60%{transform:translateX(calc(50vw - 150px));animation-timing-function:cubic-bezier(.7,0,.95,.5)}100%{transform:translateX(calc(100vw + 80px))}}
-@keyframes whl{0%{transform:rotate(0);animation-timing-function:cubic-bezier(.12,.75,.25,1)}32%{transform:rotate(1260deg)}60%{transform:rotate(1260deg);animation-timing-function:cubic-bezier(.7,0,.95,.5)}100%{transform:rotate(3100deg)}}
-@keyframes pitch{0%,29%{transform:none}34%{transform:rotate(1.1deg)}42%,58%{transform:none}64%{transform:rotate(-1.3deg)}74%,100%{transform:none}}
-@keyframes trl{0%{opacity:1}26%{opacity:.9}40%,60%{opacity:0}70%,100%{opacity:1}}
-@keyframes hb{0%{opacity:.35}20%{opacity:1}38%{opacity:.4}58%{opacity:1}100%{opacity:.75}}
-@keyframes wipe{to{clip-path:inset(0 0 0 0)}}@keyframes fdin{to{opacity:.95}}
-@keyframes up{to{transform:translateY(-100%)}}
-@media(max-width:600px){#intro .cw{width:210px;top:calc(50% + 50px)}#intro .road{top:calc(50% + 122px)}@keyframes car{0%{transform:translateX(-260px);animation-timing-function:cubic-bezier(.12,.75,.25,1)}32%{transform:translateX(calc(50vw - 105px))}60%{transform:translateX(calc(50vw - 105px));animation-timing-function:cubic-bezier(.7,0,.95,.5)}100%{transform:translateX(calc(100vw + 60px))}}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ---------- responsive ---------- */
 @media(max-width:1500px){.pill.tel span{display:none}.pill.tel{padding:0;width:42px}}
@@ -539,7 +537,7 @@ body[data-page=reserver] .fab{bottom:104px}
 }
 @media(max-width:380px){.brand small{display:none}}
 @media(hover:none){.card:hover,.pt:hover{transform:none}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none}#intro{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none}}
 
 /* ---------- conversion layer ---------- */
 .trust{background:var(--ink);color:#fff}

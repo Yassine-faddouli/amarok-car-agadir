@@ -168,7 +168,7 @@ const MZ = () => (process.env.MANZA_BASE_URL || 'https://ma.manza.finance').repl
 let KEY = null, KEY_AT = 0;
 export async function manzaKey(fresh) {
   if (process.env.MANZA_API_KEY) return process.env.MANZA_API_KEY;
-  if (!fresh && KEY_AT && Date.now() - KEY_AT < 60000) return KEY;
+  if (!fresh && KEY && Date.now() - KEY_AT < 60000) return KEY; // "no key" is never remembered: connecting works at once everywhere
   const c = await readJSON('secret/manza.json'); KEY = c && c.key || null; KEY_AT = Date.now(); return KEY;
 }
 export async function setManzaKey(key) { await write('secret/manza.json', { key: key || null, at: new Date().toISOString() }); KEY = key || null; KEY_AT = Date.now(); ACC = null; }
@@ -179,7 +179,9 @@ export async function testManzaKey(key) {
     const r = await fetch(MZ() + '/api/accounts', { headers: { Authorization: 'Bearer ' + key, Accept: 'application/json' } });
     if (!r.ok) return { ok: false, status: r.status };
     const j = await r.json().catch(() => ({})); const arr = Array.isArray(j) ? j : (j.data || j.accounts || j.items || []);
-    return { ok: true, accounts: arr.length };
+    // reading a session that does not exist: 404 = allowed, 401/403 = the key may not take payments
+    const c = await fetch(MZ() + '/api/checkout_sessions/cs_verification', { headers: { Authorization: 'Bearer ' + key, Accept: 'application/json' } });
+    return { ok: true, accounts: arr.length, pay: c.status !== 401 && c.status !== 403 };
   } catch { return { ok: false, status: 0 }; }
 }
 async function mz(method, p, body) {
@@ -189,15 +191,16 @@ async function mz(method, p, body) {
   if (!r.ok) { const e = new Error('manza ' + r.status + ' ' + t.slice(0, 300)); e.status = r.status; throw e; }
   return j;
 }
-let ACC = null;
+// the account is found from the key itself, so the owner has nothing else to enter
+let ACC = null, ACC_KEY = null;
 async function accountId() {
   if (process.env.MANZA_ACCOUNT_ID) return process.env.MANZA_ACCOUNT_ID;
-  if (ACC) return ACC;
+  const key = await manzaKey(); if (ACC && ACC_KEY === key) return ACC;
   const j = await mz('GET', 'api/accounts');
   const arr = Array.isArray(j) ? j : (j.data || j.accounts || j.items || []);
   const a = arr.find(x => (x.currency_code || x.currency || '').toUpperCase() === 'MAD') || arr[0];
   if (!a) throw new Error('manza: no account');
-  ACC = a.id; return ACC;
+  ACC = a.id; ACC_KEY = key; return ACC;
 }
 export async function createCheckout(b, origin) {
   const s = await mz('POST', 'api/checkout_sessions', {

@@ -203,19 +203,16 @@ body[data-page=reserver] .cta{display:none}body[data-page=reserver] .foot{margin
 .acres{margin-top:16px}.acres p{margin:14px 0;color:var(--mute)}
 img.raw{object-fit:cover!important;border-radius:14px;height:auto;aspect-ratio:16/10!important}
 
-/* ---------- intro with the real car ---------- */
-#intro{--w:min(520px,84vw);background:radial-gradient(60% 60% at 50% 46%,#F4503F 0,#DA251C 52%,#AE170F 100%)}
-#intro .lg{transform:translateY(-146px);filter:drop-shadow(0 16px 22px rgba(90,8,4,.4))}
-#intro .road{top:auto;bottom:0;height:calc(50% - 128px);background:linear-gradient(180deg,#1D1917,#0E0D0C);clip-path:none}
-#intro .road::after{content:"";position:absolute;inset-inline:0;top:46px;height:5px;background:repeating-linear-gradient(90deg,#fff 0 70px,transparent 70px 130px);opacity:.5}
-#intro .cw{width:var(--w);top:auto;bottom:calc(50% - 196px);animation-name:car2;transform:translateX(-110%)}
-#intro .cw img{width:100%;height:auto;animation:pitch2 2.5s .05s both;transform-origin:78% 90%}
-#intro .trail{top:54%;height:3px;right:calc(100% - 60px)}
-.il{position:absolute;left:62.5%;top:55%;width:20%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,240,205,.65) 14%,rgba(255,225,170,.22) 38%,transparent 66%);mix-blend-mode:screen;opacity:0;animation:il .8s ease-out .8s both}
-.il.b{left:89%;top:53.5%;width:9%}
-@keyframes il{0%{opacity:0}20%{opacity:1}38%{opacity:.1}58%{opacity:1}100%{opacity:.75}}
-@keyframes car2{0%{transform:translateX(-110%);animation-timing-function:cubic-bezier(.12,.75,.25,1)}32%,60%{transform:translateX(calc(50vw - 50%))}60%{animation-timing-function:cubic-bezier(.7,0,.95,.5)}100%{transform:translateX(calc(100vw + 20%))}}
-@keyframes pitch2{0%,28%{transform:none}34%{transform:rotate(1.2deg)}42%,58%{transform:none}64%{transform:rotate(-1.4deg)}74%,100%{transform:none}}
+
+
+
+
+
+
+
+
+
+
 
 /* ---------- opening motion ---------- */
 @keyframes up1{from{opacity:0;transform:translateY(30px)}}
@@ -231,7 +228,6 @@ img.raw{object-fit:cover!important;border-radius:14px;height:auto;aspect-ratio:1
 .hero .stage{animation:park 1.15s cubic-bezier(.16,.84,.3,1) .15s both}[dir=rtl] .hero .stage{animation-name:parkr}
 .hero .big{animation:word 1.3s cubic-bezier(.2,.8,.2,1) both}
 .lamp{animation:flash .95s ease-out 1.2s both}
-.hold .hero *{animation-play-state:paused}
 
 /* ---------- smaller screens ---------- */
 @media(max-width:1340px){.nav a{padding:8px 7px;font-size:15px}.nav a::after{left:7px;right:7px}.hd .w{gap:14px}}

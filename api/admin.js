@@ -5,7 +5,7 @@ import { blobReady, db, mutate, forget, Stop, cleanCar, STATUSES, HARD, clean, i
 async function state(d) {
   const k = await manzaKey();
   return { settings: d.settings, fleet: [...d.fleet].sort((a, b) => a.order - b.order), bookings: d.bookings.map(({ tag, ...b }) => b).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')), blocks: d.blocks, statuses: STATUSES, today: casaNow(),
-    manza: !!k, manzaInfo: k ? { end: k.slice(-4), live: k.startsWith('sk_live'), env: manzaFromEnv() } : null };
+    manza: !!k, manzaInfo: k ? { end: k.slice(-4), live: !k.startsWith('sk_test'), env: manzaFromEnv() } : null };
 }
 const bad = (error, code = 400, more = {}) => { throw new Stop(code, { error, ...more }); };
 const carOf = (d, id) => d.fleet.find(c => c.id === id) || bad('Voiture introuvable.', 404);
@@ -95,11 +95,14 @@ export default async function handler(req, res) {
       const owner = process.env.OWNER_KEY && req.headers['x-owner-key'] === process.env.OWNER_KEY;
       const cur = await manzaKey(true), test = cur && cur.startsWith('sk_test'); // a test key can be replaced by the real one
       if (cur && !owner && !test) bad('Le paiement est déjà connecté et verrouillé. Pour toute modification, contactez Aura Acquisition.', 409);
-      const key = clean(b.manzaKey, 300);
+      const key = clean(b.manzaKey, 400).replace(/[\s"'«»“”]/g, '');
       if (!key) { await setManzaKey(null); return res.status(200).json(await state((await mutate(d => { d.settings.payOnline = false; })).d)); }
-      if (!/^sk_(live|test)_[A-Za-z0-9]{10,}$/.test(key)) bad('Cette clé ne ressemble pas à une clé Manza (elle commence par sk_live_).');
+      if (/^pk_/.test(key)) bad('Ceci est la clé publique (pk_). Copiez la clé secrète : elle commence par sk_live_.');
+      if (!/^sk_[A-Za-z0-9_-]{12,}$/.test(key)) bad('Cette clé ne ressemble pas à une clé Manza. Copiez-la en entier : elle commence par sk_live_.');
       const t = await testManzaKey(key);
       if (!t.ok) bad(t.status === 401 || t.status === 403 ? 'Manza refuse cette clé : vérifiez qu’elle est copiée en entier et qu’elle a la permission Comptes (lecture).' : 'Manza ne répond pas (' + t.status + '). Réessayez.');
+      if (!t.accounts) bad('Cette clé fonctionne, mais aucun compte Manza n’y est rattaché. Ouvrez d’abord votre compte dans Manza.');
+      if (!t.pay) bad('Cette clé ne peut pas encaisser. Dans Manza, créez une clé avec les permissions Comptes (lecture) et Sessions de paiement.');
       await setManzaKey(key); return res.status(200).json(await state(await db()));
     }
 
