@@ -1,131 +1,125 @@
 import { randomBytes } from 'node:crypto';
 import { checkKey, configured } from './_auth.js';
-import { blobReady, getSettings, setSettings, getFleet, setFleet, cleanCar, allBookings, saveBooking, loadBooking, STATUSES, getBlocks, setBlocks, clean, isoOk, hmOk, putFile, delFile, usage, freeUnits, rentalDays, price, refreshPaid, manzaOn, manzaKey, manzaFromEnv, setManzaKey, testManzaKey, casaNow } from './_store.js';
+import { blobReady, db, mutate, forget, Stop, cleanCar, STATUSES, HARD, clean, isoOk, hmOk, REF, newRef, log, phone, putFile, delFile, freeUnits, rentalDays, price, settle, open, manzaOn, manzaKey, manzaFromEnv, setManzaKey, testManzaKey, casaNow, tooMany, hit, ip } from './_store.js';
 
-const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const newRef = () => 'AMK-' + [...randomBytes(6)].map(b => ALPH[b % ALPH.length]).join('');
-async function state() {
-  const bookings = await allBookings();
-  const recent = bookings.filter(b => b.status === 'paiement en cours' && b.sessionId && Date.now() - Date.parse(b.createdAt) < 48 * 3600e3);
-  await Promise.all(recent.map(refreshPaid));
+async function state(d) {
   const k = await manzaKey();
-  return { settings: await getSettings(), fleet: (await getFleet()).sort((a, b) => a.order - b.order), bookings, blocks: await getBlocks(), statuses: STATUSES, today: casaNow(),
+  return { settings: d.settings, fleet: [...d.fleet].sort((a, b) => a.order - b.order), bookings: d.bookings.map(({ tag, ...b }) => b).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')), blocks: d.blocks, statuses: STATUSES, today: casaNow(),
     manza: !!k, manzaInfo: k ? { end: k.slice(-4), live: k.startsWith('sk_live'), env: manzaFromEnv() } : null };
 }
+const bad = (error, code = 400, more = {}) => { throw new Stop(code, { error, ...more }); };
+const carOf = (d, id) => d.fleet.find(c => c.id === id) || bad('Voiture introuvable.', 404);
+const bkOf = (d, ref) => d.bookings.find(b => b.ref === clean(ref, 20)) || bad('Réservation introuvable.', 404);
+// dates + times from a form
+function period(x) {
+  const q = { from: isoOk(x.from), to: isoOk(x.to), h1: hmOk(x.h1) || '10:00', h2: hmOk(x.h2) || '10:00' };
+  q.days = rentalDays(q.from, q.to, q.h1, q.h2);
+  if (!q.from || !q.to) bad('Dates incorrectes.');
+  if (!q.days) bad('Le retour doit être après le départ.');
+  if (q.days > 366) bad('Une réservation dure un an au maximum.');
+  return q;
+}
+const amount = v => { if (v === '' || v == null) return null; const n = Math.round(Number(v)); if (!Number.isFinite(n) || n < 0 || n > 1e7) bad('Montant incorrect.'); return n || null; };
+const tel = v => phone('', v) || clean(v, 30);
+
+const OPS = {
+  async settings(d, b) {
+    const x = b.settings || {}, n = d.settings;
+    if (x.showFleet !== undefined) n.showFleet = !!x.showFleet;
+    if (x.showFleet === false) n.payOnline = false; // card payment needs the owner's prices
+    if (x.payOnline !== undefined) n.payOnline = !!x.payOnline;
+    if (n.payOnline && !n.showFleet) bad('Activez d’abord vos prix et votre stock : le paiement en a besoin.');
+    if (n.showFleet && !d.fleet.some(c => c.visible && c.units > 0 && c.day)) bad('Ajoutez au moins une voiture visible, avec un prix et 1 unité ou plus, avant d’activer.');
+  },
+  car(d, b) {
+    const c = b.car || {}, i = d.fleet.findIndex(x => x.id === c.id);
+    if (i >= 0) { d.fleet[i] = cleanCar(c, d.fleet[i]); return { id: c.id }; }
+    if (c.id) bad('Voiture introuvable.', 404);
+    const n = cleanCar({ ...c, order: d.fleet.length }), base = n.id; let k = 2;
+    while (d.fleet.some(x => x.id === n.id)) n.id = base + '-' + k++;
+    d.fleet.push(n); return { id: n.id };
+  },
+  carDel(d, b) { const c = carOf(d, b.id); d.fleet = d.fleet.filter(x => x !== c); d.blocks = d.blocks.filter(x => x.carId !== c.id); return { file: c.img }; },
+  carOrder(d, b) { const ids = Array.isArray(b.ids) ? b.ids : []; d.fleet.forEach(c => { const k = ids.indexOf(c.id); c.order = k < 0 ? 999 : k; }); },
+  photo(d, b) { const c = carOf(d, b.id), file = c.img; c.img = b.path; return { file, id: c.id }; },
+  booking(d, b) {
+    const k = bkOf(d, b.ref);
+    if (b.edit) { // dates, car, client
+      const x = b.edit, q = period(x), car = x.carId === k.carId ? d.fleet.find(c => c.id === k.carId) : carOf(d, x.carId), name = clean(x.name, 80);
+      if (!name) bad('Nom du client requis.');
+      const moved = x.carId !== k.carId || ['from', 'to', 'h1', 'h2'].some(p => q[p] !== k[p]);
+      if (car && moved && !b.force && !['terminée', 'annulée'].includes(k.status) && freeUnits(d, car, q, k.ref) < 1) bad('Plus aucune ' + car.name + ' libre sur ces dates. Enregistrer quand même ?', 409, { conflict: true });
+      Object.assign(k, q, { name, tel: tel(x.tel), wa: k.wa && k.wa !== k.tel ? k.wa : tel(x.tel) }, car ? { carId: car.id, carName: car.name } : {});
+      if (moved) log(k, k.status, 'admin · dates ou voiture modifiées');
+    }
+    if (b.status && STATUSES.includes(b.status) && b.status !== k.status) {
+      const car = d.fleet.find(c => c.id === k.carId);
+      if (HARD.includes(b.status) && !HARD.includes(k.status) && car && !b.force && freeUnits(d, car, k, k.ref) < 1) bad('Plus aucune ' + car.name + ' libre sur ces dates. Confirmer quand même ?', 409, { conflict: true });
+      k.status = b.status; if (b.status !== 'annulée') { k.unpaid = false; k.paidLate = false; }
+      log(k, b.status, 'admin');
+    }
+    if (b.seen) k.paidLate = false; // "payée après annulation" dealt with
+    if (b.adminNote !== undefined) k.adminNote = clean(b.adminNote, 600);
+    if (b.total !== undefined) k.total = amount(b.total);
+  },
+  bookingDel(d, b) { const k = bkOf(d, b.ref); if (!['terminée', 'annulée'].includes(k.status)) bad('Annulez d’abord cette réservation.'); d.bookings = d.bookings.filter(x => x !== k); },
+  bookingNew(d, b) {
+    const x = b.booking || {}, q = period(x), name = clean(x.name, 80); if (!x.carId) bad('Choisissez une voiture.'); const car = carOf(d, x.carId);
+    if (!name) bad('Nom du client requis.');
+    if (!b.force && freeUnits(d, car, q) < 1) bad('Plus aucune ' + car.name + ' libre sur ces dates. Enregistrer quand même ?', 409, { conflict: true });
+    const n = { ref: newRef(d), createdAt: new Date().toISOString(), channel: 'agence', live: true, lang: 'fr', status: HARD.includes(x.status) ? x.status : 'confirmée', carId: car.id, carName: car.name, ...q,
+      city: clean(x.city, 40), name, tel: tel(x.tel), wa: tel(x.tel), mail: '', note: '', adminNote: clean(x.note, 600), total: amount(x.total) ?? price(car, q.days), deposit: car.deposit, history: [] };
+    log(n, n.status, 'admin · réservation manuelle'); d.bookings.push(n); return { ref: n.ref };
+  },
+  block(d, b) {
+    const x = b.block || {}, car = carOf(d, x.carId), from = isoOk(x.from), to = isoOk(x.to || x.from);
+    if (!from || !to || to < from) bad('Dates incorrectes.');
+    d.blocks.push({ id: randomBytes(4).toString('hex'), carId: car.id, from, to, units: Math.min(Math.max(parseInt(x.units) || 1, 1), Math.max(car.units, 1)), note: clean(x.note, 120), at: new Date().toISOString() });
+  },
+  blockDel(d, b) { d.blocks = d.blocks.filter(x => x.id !== b.id); }
+};
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (!(await configured())) return res.status(503).json({ error: 'Admin pas encore configuré (ADMIN_KEY manquante sur Vercel).' });
-  if (!(await checkKey(req.headers['x-admin-key']))) return res.status(401).json({ error: 'auth' });
-  if (!blobReady()) return res.status(503).json({ error: 'Stockage pas encore connecté (Vercel Blob).' });
   try {
-    if (req.method === 'GET') return res.status(200).json(await state());
+    if (!blobReady()) return res.status(503).json({ error: 'Stockage pas encore connecté (Vercel Blob).' });
+    if (!(await configured())) return res.status(503).json({ error: 'Admin pas encore configuré (ADMIN_KEY manquante sur Vercel).' });
+    const lk = 'lg' + ip(req); if (tooMany(lk, 10, 6e5)) return res.status(429).json({ error: 'Trop d’essais. Réessayez dans 10 minutes.' });
+    if (!(await checkKey(req.headers['x-admin-key']))) { hit(lk); return res.status(401).json({ error: 'auth' }); }
+
+    if (req.method === 'GET') return res.status(200).json(await state(await settle(await db(), open)));
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
-    const body = req.body || {}, op = body.op;
+    const b = req.body || {};
 
-    if (op === 'settings') {
-      const cur = await getSettings(), x = body.settings || {};
-      const next = { ...cur };
-      if (x.showFleet !== undefined) next.showFleet = !!x.showFleet;
-      if (x.payOnline !== undefined) next.payOnline = !!x.payOnline;
-      if (x.holdPendingH !== undefined) next.holdPendingH = Math.min(Math.max(parseInt(x.holdPendingH) || 0, 1), 240);
-      if (next.payOnline && !(await manzaOn())) return res.status(400).json({ error: 'Connectez d’abord Manza (onglet Paiement) pour activer le paiement en ligne.' });
-      if (next.payOnline && !next.showFleet) return res.status(400).json({ error: 'Activez d’abord la flotte et les prix : le paiement en a besoin.' });
-      if (next.showFleet) {
-        const f = await getFleet();
-        if (!f.some(c => c.visible && c.units > 0 && c.day)) return res.status(400).json({ error: 'Ajoutez au moins une voiture visible avec un prix et 1 unité ou plus avant d’activer.' });
-      }
-      await setSettings(next); return res.status(200).json(await state());
-    }
-
-    if (op === 'car') {
-      const f = await getFleet(), c = body.car || {};
-      const i = f.findIndex(x => x.id === c.id);
-      if (i >= 0) f[i] = cleanCar(c, f[i]);
-      else {
-        let n = cleanCar({ ...c, order: f.length }); let id = n.id, k = 2;
-        while (f.some(x => x.id === id)) id = n.id + '-' + k++;
-        n.id = id; f.push(n);
-      }
-      await setFleet(f); return res.status(200).json(await state());
-    }
-    if (op === 'carDel') {
-      const f = await getFleet(), c = f.find(x => x.id === body.id);
-      if (!c) return res.status(404).json({ error: 'Voiture introuvable.' });
-      if (c.img) await delFile(c.img);
-      await setFleet(f.filter(x => x.id !== body.id)); return res.status(200).json(await state());
-    }
-    if (op === 'carOrder') {
-      const f = await getFleet(), ids = Array.isArray(body.ids) ? body.ids : [];
-      f.forEach(c => { const k = ids.indexOf(c.id); c.order = k < 0 ? 999 : k; });
-      await setFleet(f); return res.status(200).json(await state());
-    }
-    if (op === 'photo') {
-      const f = await getFleet(), c = f.find(x => x.id === body.id);
-      if (!c) return res.status(404).json({ error: 'Voiture introuvable.' });
-      const m = /^data:(image\/(jpeg|webp|png));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.data || ''));
-      if (!m) return res.status(400).json({ error: 'Image non valide.' });
-      const buf = Buffer.from(m[3], 'base64');
-      if (buf.length > 3e6) return res.status(400).json({ error: 'Image trop lourde (3 Mo max).' });
-      const ext = m[2] === 'jpeg' ? 'jpg' : m[2], p = `cars/${c.id}-${Date.now().toString(36)}.${ext}`;
-      await putFile(p, buf, m[1]);
-      if (c.img) await delFile(c.img);
-      c.img = p; await setFleet(f); return res.status(200).json(await state());
-    }
-
-    if (op === 'booking') {
-      const bk = await loadBooking(clean(body.ref, 20));
-      if (!bk) return res.status(404).json({ error: 'Réservation introuvable.' });
-      if (body.status && STATUSES.includes(body.status) && body.status !== bk.status) {
-        if (['confirmée', 'payée', 'en location'].includes(body.status) && bk.carId && !['confirmée', 'payée', 'en location'].includes(bk.status)) {
-          const s = await getSettings(), car = (await getFleet()).find(c => c.id === bk.carId);
-          if (car && !body.force) {
-            const u = usage(await allBookings(), await getBlocks(), s, bk.from, bk.to, bk.ref);
-            if (freeUnits(car, u, bk.from, bk.to) < 1) return res.status(409).json({ error: 'Plus aucune unité libre de ' + car.name + ' sur ces dates. Confirmer quand même ?', conflict: true });
-          }
-        }
-        bk.status = body.status; bk.history.push({ at: new Date().toISOString(), status: body.status, by: 'admin' });
-      }
-      if (body.adminNote !== undefined) bk.adminNote = clean(body.adminNote, 600);
-      if (body.total !== undefined) bk.total = Number(body.total) > 0 ? Math.round(Number(body.total)) : null;
-      if (body.carId !== undefined) { const car = (await getFleet()).find(c => c.id === body.carId); if (car) { bk.carId = car.id; bk.carName = car.name; } }
-      await saveBooking(bk); return res.status(200).json(await state());
-    }
-    if (op === 'bookingNew') {
-      const x = body.booking || {}, f = await getFleet(), car = f.find(c => c.id === x.carId);
-      const from = isoOk(x.from), to = isoOk(x.to);
-      if (!car) return res.status(400).json({ error: 'Choisissez une voiture.' });
-      if (!from || !to || to < from) return res.status(400).json({ error: 'Dates incorrectes.' });
-      if (!clean(x.name, 80)) return res.status(400).json({ error: 'Nom du client requis.' });
-      const s = await getSettings();
-      if (!body.force) { const u = usage(await allBookings(), await getBlocks(), s, from, to); if (freeUnits(car, u, from, to) < 1) return res.status(409).json({ error: 'Plus aucune unité libre de ' + car.name + ' sur ces dates. Enregistrer quand même ?', conflict: true }); }
-      const days = rentalDays(from, to, x.h1, x.h2) || 1, at = new Date().toISOString();
-      const bk = { ref: newRef(), createdAt: at, channel: 'agence', live: true, lang: 'fr', status: STATUSES.includes(x.status) ? x.status : 'confirmée', carId: car.id, carName: car.name, from, to, h1: hmOk(x.h1) || '10:00', h2: hmOk(x.h2) || '10:00', days,
-        city: clean(x.city, 40), name: clean(x.name, 80), tel: clean(x.tel, 30), wa: clean(x.tel, 30), mail: '', note: clean(x.note, 600), total: Number(x.total) > 0 ? Math.round(Number(x.total)) : price(car, days), deposit: car.deposit, history: [] };
-      bk.history.push({ at, status: bk.status, by: 'admin · réservation manuelle' });
-      await saveBooking(bk); return res.status(200).json(await state());
-    }
-
-    if (op === 'block') {
-      const x = body.block || {}, f = await getFleet(), car = f.find(c => c.id === x.carId);
-      const from = isoOk(x.from), to = isoOk(x.to) || from;
-      if (!car || !from || to < from) return res.status(400).json({ error: 'Voiture et dates requises.' });
-      const b = await getBlocks();
-      b.push({ id: randomBytes(4).toString('hex'), carId: car.id, from, to, units: Math.min(Math.max(parseInt(x.units) || 1, 1), car.units || 1), note: clean(x.note, 120), at: new Date().toISOString() });
-      await setBlocks(b); return res.status(200).json(await state());
-    }
-    if (op === 'blockDel') { await setBlocks((await getBlocks()).filter(x => x.id !== body.id)); return res.status(200).json(await state()); }
-
-    if (body.manzaKey !== undefined) {
+    if (b.manzaKey !== undefined) {
       const owner = process.env.OWNER_KEY && req.headers['x-owner-key'] === process.env.OWNER_KEY;
-      if ((await manzaOn()) && !owner) return res.status(409).json({ error: 'Le paiement est déjà connecté et verrouillé. Pour toute modification, contactez Aura Acquisition.' });
-      const key = clean(body.manzaKey, 300);
-      if (!key) { if (owner) { await setManzaKey(null); const s = await getSettings(); if (s.payOnline) await setSettings({ ...s, payOnline: false }); } return res.status(200).json(await state()); }
-      if (!/^sk_(live|test)_[A-Za-z0-9]{10,}$/.test(key)) return res.status(400).json({ error: 'Cette clé ne ressemble pas à une clé Manza (elle commence par sk_live_).' });
+      const cur = await manzaKey(true), test = cur && cur.startsWith('sk_test'); // a test key can be replaced by the real one
+      if (cur && !owner && !test) bad('Le paiement est déjà connecté et verrouillé. Pour toute modification, contactez Aura Acquisition.', 409);
+      const key = clean(b.manzaKey, 300);
+      if (!key) { await setManzaKey(null); return res.status(200).json(await state((await mutate(d => { d.settings.payOnline = false; })).d)); }
+      if (!/^sk_(live|test)_[A-Za-z0-9]{10,}$/.test(key)) bad('Cette clé ne ressemble pas à une clé Manza (elle commence par sk_live_).');
       const t = await testManzaKey(key);
-      if (!t.ok) return res.status(400).json({ error: t.status === 401 || t.status === 403 ? 'Manza refuse cette clé : vérifiez qu’elle est copiée en entier et qu’elle a la permission Comptes (lecture).' : 'Manza ne répond pas (' + t.status + '). Réessayez.' });
-      await setManzaKey(key); return res.status(200).json(await state());
+      if (!t.ok) bad(t.status === 401 || t.status === 403 ? 'Manza refuse cette clé : vérifiez qu’elle est copiée en entier et qu’elle a la permission Comptes (lecture).' : 'Manza ne répond pas (' + t.status + '). Réessayez.');
+      await setManzaKey(key); return res.status(200).json(await state(await db()));
     }
-    return res.status(400).json({ error: 'op' });
-  } catch (e) { console.error(e); return res.status(500).json({ error: 'Erreur serveur. Réessayez.' }); }
+
+    const op = OPS[b.op]; if (!op || !Object.hasOwn(OPS, b.op)) return res.status(400).json({ error: 'op' });
+    if (b.op === 'settings' && b.settings && b.settings.payOnline && !(await manzaOn())) bad('Connectez d’abord Manza (onglet Paiement) pour activer le paiement en ligne.');
+    if (b.op === 'photo') {
+      const m = /^data:(image\/(jpeg|webp|png));base64,([A-Za-z0-9+/=]+)$/.exec(String(b.data || '')); if (!m) bad('Cette image n’est pas valide. Utilisez un JPG ou un PNG.');
+      const buf = Buffer.from(m[3], 'base64'); if (buf.length > 3e6) bad('Image trop lourde (3 Mo max).');
+      carOf(await db(), b.id);
+      b.path = `cars/${clean(b.id, 70)}-${Date.now().toString(36)}.${m[2] === 'jpeg' ? 'jpg' : m[2]}`; await putFile(b.path, buf, m[1]);
+    }
+    if (b.op === 'booking' && b.status === 'annulée' && !b.force) { // did he pay in the meantime?
+      const d = await db(), k = bkOf(d, b.ref);
+      if (k.status === 'paiement en cours' && k.sessionId && (await settle(d, x => x.ref === k.ref)).bookings.find(x => x.ref === k.ref).status === 'payée') bad('Ce client vient de payer par carte. Annuler quand même ?', 409, { conflict: true });
+    }
+    const { d, out } = await mutate(x => op(x, b));
+    if (out && out.file) await delFile(out.file);
+    return res.status(200).json({ ...(await state(d)), done: out ? { id: out.id, ref: out.ref } : null });
+  } catch (e) {
+    if (e instanceof Stop) return res.status(e.code).json(e.body);
+    console.error(e); forget(); return res.status(500).json({ error: 'Le serveur n’a pas répondu. Rien n’a été perdu : réessayez.' });
+  }
 }

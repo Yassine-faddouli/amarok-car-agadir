@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   const r = await getFile(k);
   if (!r) return res.status(404).end();
   res.setHeader('Content-Type', r.blob.contentType || 'image/jpeg');
-  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  res.setHeader('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
   const buf = Buffer.from(await new Response(r.stream).arrayBuffer());
   return res.status(200).send(buf);
 }

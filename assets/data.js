@@ -9,8 +9,8 @@ AMK.MAIL = 'amarokcar@gmail.com';
 AMK.ADDR = '146 Avenue Abderrahim Bouabid, Agadir';
 AMK.MAPS = 'https://www.google.com/maps/search/?api=1&query=AMAROK%20DRIVE%20146%20Avenue%20Abderrahim%20Bouabid%20Agadir';
 AMK.FB = 'https://www.facebook.com/amarokcar/';
-// dégressivité selon la durée (jours) : 1-2, 3-6, 7-14, 15-30
-AMK.TIERS = [[1, 1], [3, .92], [7, .85], [15, .78]];
+// dégressivité selon la durée (jours) : 1-2, 3-6, 7-14, 15-29, 30 et plus (exemple). Un séjour plus court ne coûte jamais plus cher que le palier suivant.
+AMK.TIERS = [[1, 1], [3, .92], [7, .85], [15, .78], [30, .6]];
 // cat: eco | city | suv | family | van | premium
 AMK.CARS = [
   { id: 'clio', name: 'Renault Clio', cat: 'eco', gear: 'man', seats: 5, doors: 5, bags: 2, fuel: 'petrol', day: 350, top: 1 },
@@ -27,8 +27,8 @@ AMK.CARS = [
   { id: 'express', name: 'Dacia / Renault Express', cat: 'van', gear: 'man', seats: 2, doors: 4, bags: 5, fuel: 'diesel', day: 400 },
   { id: 'lodgy', name: 'Dacia Lodgy', cat: 'family', gear: 'man', seats: 7, doors: 5, bags: 3, fuel: 'diesel', day: 450 },
   { id: 'touareg', name: 'Volkswagen Touareg', cat: 'premium', gear: 'auto', seats: 5, doors: 5, bags: 4, fuel: 'diesel', day: 1100 },
-  { id: 'scudo', name: 'Fiat Scudo', cat: 'van', gear: 'man', seats: 9, doors: 4, bags: 6, fuel: 'diesel', day: 950 },
-  { id: 'corsa', name: 'Opel Corsa', cat: 'city', gear: 'man', seats: 5, doors: 5, bags: 2, fuel: 'petrol', day: 350 },
+  { id: 'scudo', name: 'Fiat Scudo', cat: 'family', gear: 'man', seats: 9, doors: 4, bags: 6, fuel: 'diesel', day: 950 },
+  { id: 'corsa', name: 'Opel Corsa', cat: 'eco', gear: 'man', seats: 5, doors: 5, bags: 2, fuel: 'petrol', day: 350 },
   { id: '208', name: 'Peugeot 208', cat: 'eco', gear: 'man', seats: 5, doors: 5, bags: 2, fuel: 'petrol', day: 350 },
   { id: 'duster-bva', name: 'Dacia Duster BVA', cat: 'suv', gear: 'auto', seats: 5, doors: 5, bags: 3, fuel: 'diesel', day: 500 },
   { id: 'duster-4x4', name: 'Dacia Duster 4x4', cat: 'suv', gear: 'man', seats: 5, doors: 5, bags: 3, fuel: 'diesel', day: 600 },
@@ -54,10 +54,9 @@ AMK.OPTS = [
   { id: 'driver', ic: 'users', day: 50, free: 1 },
   { id: 'baby', ic: 'baby', day: 30 },
   { id: 'booster', ic: 'seat', day: 20 },
-  { id: 'assist', ic: 'tow', day: 40 },
   { id: 'cover', ic: 'shield', day: 80 },
   { id: 'wifi', ic: 'wifi', day: 40 },
   { id: 'fuel', ic: 'fuel', once: 600 }
 ];
-// location longue durée : prix par mois de base (1 mois) = day x 30 x 0.5 ; remises selon la durée
-AMK.LT = { base: .5, durs: [[1, 0], [3, .10], [6, .20], [12, .30]], kmYear: 30000, deposit: 4500 };
+// location longue durée : 1 mois = même prix que 30 jours dans la recherche ; puis une remise selon la durée (exemple)
+AMK.LT = { durs: [[1, 0], [3, .10], [6, .20], [12, .30]], kmYear: 30000 };
