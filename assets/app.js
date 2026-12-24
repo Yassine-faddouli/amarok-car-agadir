@@ -138,13 +138,14 @@ function header() {
     if (tg) { const d = $('#' + tg.dataset.dd), on = !d.classList.contains('on'); d.classList.toggle('on', on); tg.setAttribute('aria-expanded', on); }
     const l = e.target.closest('[data-set-lang]'); if (l) { L = l.dataset.setLang; LS('amk-lang', L); closeDrawer(); render(); }
     const c = e.target.closest('[data-set-cur]'); if (c) { CUR = c.dataset.setCur; LS('amk-cur', CUR); closeDrawer(); render(); }
-    if (e.target.closest('[data-menu]')) { $('#drawer').classList.add('on'); document.body.style.overflow = 'hidden'; $('#drawer .x-btn').focus(); }
+    const mn = e.target.closest('[data-menu]'); if (mn) { closeDrawer.back = mn; const d = $('#drawer'); d.classList.add('on'); mn.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; hold(d); $('.x-btn', d).focus(); }
     if (e.target.closest('[data-close]')) closeDrawer();
     const sh = e.target.closest('[data-share]'); if (sh) share(sh.dataset.share);
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeModal(); $$('.dd.on').forEach(d => d.classList.remove('on')); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeModal(); $$('.dd.on').forEach(d => { d.classList.remove('on'); const b = $(`[data-dd="${d.id}"]`); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); } }); } });
 }
-const closeDrawer = () => { const d = $('#drawer'); if (d && d.classList.contains('on')) { d.classList.remove('on'); document.body.style.overflow = ''; } };
+const hold = only => [...B.children].forEach(x => { x.inert = !!only && x !== only; }); // keyboard and taps stay inside the open window
+const closeDrawer = () => { const d = $('#drawer'); if (d && d.classList.contains('on')) { d.classList.remove('on'); document.body.style.overflow = ''; hold(); const k = closeDrawer.back; if (k) { k.setAttribute('aria-expanded', 'false'); k.focus({ preventScroll: true }); } } };
 function toast(m) { let e = $('.toast'); if (!e) { e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); B.appendChild(e); } e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); }
 async function share(id) {
   const c = car(id), u = location.origin + location.pathname.replace(/[^/]*$/, '') + `reserver?car=${id}`;
@@ -255,9 +256,9 @@ function modalSearch() {
   let m = $('#mod'); if (!m) { m = document.createElement('div'); m.id = 'mod'; m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); B.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-x]')) closeModal(); }); }
   m.innerHTML = `<div class="in"><button class="x-btn" type="button" data-x aria-label="${t('close')}">${ic('x')}</button><div data-msearch></div></div>`;
   $('[data-msearch]', m).innerHTML = swHTML('ms'); bindSearch($('[data-sw]', m));
-  m.classList.add('on'); B.style.overflow = 'hidden';
+  modalSearch.back = document.activeElement; m.classList.add('on'); B.style.overflow = 'hidden'; hold(m); $('.x-btn', m) && $('.x-btn', m).focus();
 }
-const closeModal = () => { const m = $('#mod'); if (m && m.classList.contains('on')) { m.classList.remove('on'); B.style.overflow = ''; } };
+const closeModal = () => { const m = $('#mod'); if (m && m.classList.contains('on')) { m.classList.remove('on'); B.style.overflow = ''; hold(); const k = modalSearch.back; if (k && k.isConnected) k.focus({ preventScroll: true }); } };
 
 /* ---------- recherche (results) ---------- */
 const F = { cat: 'all', auto: false, big: false, sort: 'price' };
@@ -303,8 +304,8 @@ function reserver() {
   const root = $('#book-root'); if (!root) return;
   const id = new URLSearchParams(location.search).get('car') || SS('amk-car'); const c = car(id) || A.CARS[0];
   const sv = SS('amk-bk-' + c.id) || {}, out = free(c) < 1 && !sv.ref; // his own unpaid attempt holds the car: the server decides
-  if (sv.step === 4 && !['reload', 'back_forward'].includes((performance.getEntriesByType('navigation')[0] || {}).type) && !BK) { sv.step = 2; sv.ref = ''; sv.opts = LIVE ? { driver: 1 } : {}; }
-  if (!BK || BK.car !== c.id) BK = Object.assign({ car: c.id, opts: LIVE ? { driver: 1 } : {}, step: 2, more: false, fn: '', ln: '', mail: '', mail2: '', cc: '+212', tel: '', fl: '', adr: '', bd: '', nat: '', note: '', pay: 'agency', ref: '' }, SS('amk-me') || {}, sv);
+  if (sv.step === 4 && !['reload', 'back_forward'].includes((performance.getEntriesByType('navigation')[0] || {}).type) && !BK) { sv.step = 2; sv.ref = ''; sv.opts = LIVE && A.OPTS.some(o => o.id === 'driver' && o.free) ? { driver: 1 } : {}; }
+  if (!BK || BK.car !== c.id) BK = Object.assign({ car: c.id, opts: LIVE && A.OPTS.some(o => o.id === 'driver' && o.free) ? { driver: 1 } : {}, step: 2, more: false, fn: '', ln: '', mail: '', mail2: '', cc: '+212', tel: '', fl: '', adr: '', bd: '', nat: '', note: '', pay: 'agency', ref: '' }, SS('amk-me') || {}, sv);
   const n = days(), base = priceOf(c, n);
   const optPrice = o => !LIVE || o.free ? 0 : o.once ? o.once : o.day * n;
   const extras = A.OPTS.filter(o => BK.opts[o.id]).reduce((s, o) => s + optPrice(o), 0);
@@ -334,7 +335,7 @@ function reserver() {
       <button class="more-btn" type="button" data-more>${BK.more ? '−' : '+'} ${t('more')}<small>${t('more_s')}</small></button>
       ${BK.more ? `<div class="g2" style="margin-top:12px">${fld('bd', 'bdate', 'date')}${fld('nat', 'nat')}<div class="ff" style="grid-column:1/-1"><label for="b-note">${t('msg')}</label><textarea id="b-note" data-b="note">${esc(BK.note)}</textarea></div></div>` : ''}
     </section>
-    <section><h2 style="font-size:24px;font-weight:900;margin:10px 0 14px">${t('opts')}</h2><div class="opts">${A.OPTS.map(o => `<label class="opt${BK.opts[o.id] ? ' on' : ''}"><span class="chk"><input type="checkbox" data-o="${o.id}"${BK.opts[o.id] ? ' checked' : ''}></span>${ic(o.ic, 'ic')}<span><b>${t('o_' + o.id)}</b><small>${o.once ? t('once') : LIVE ? tf('per_day', money(o.day), money(o.day * n)) : ''}</small></span><span class="pr">${!LIVE ? t('quote') : o.free ? `<s>${iso2('+' + money(o.day * n))}</s><span class="free">${t('free_up')}</span>` : iso2('+' + money(optPrice(o)))}</span></label>`).join('')}</div>
+    <section><h2 style="font-size:24px;font-weight:900;margin:10px 0 14px">${t('opts')}</h2><div class="opts">${A.OPTS.map(o => `<label class="opt${BK.opts[o.id] ? ' on' : ''}"><span class="chk"><input type="checkbox" data-o="${o.id}"${BK.opts[o.id] ? ' checked' : ''}></span>${ic(o.ic, 'ic')}<span><b>${t('o_' + o.id)}</b><small>${o.once ? t('once') : LIVE && !o.free ? tf('per_day', money(o.day), money(o.day * n)) : ''}</small></span><span class="pr">${!LIVE ? t('quote') : o.free ? `<span class="free">${t('free_up')}</span>` : iso2('+' + money(optPrice(o)))}</span></label>`).join('')}</div>
     <p class="hint" style="margin-top:10px;color:var(--mute);font-size:14px">${t(canCard() ? 'opts_note2' : 'opts_note')}</p></section></div>`;
   else if (BK.step === 3) main = `<section class="panel"><h2>${t('pay_title')}</h2><div class="payc">${canCard() ? `<label class="pay${BK.pay === 'card' ? ' on' : ''}"><input type="radio" name="pay" value="card"${BK.pay === 'card' ? ' checked' : ''}><span><b>${t('pay_card')}</b><small>${t('pay_card_s')}</small></span></label>` : ''}<label class="pay${BK.pay !== 'card' ? ' on' : ''}"><input type="radio" name="pay" value="agency"${BK.pay !== 'card' ? ' checked' : ''}><span><b>${t('pay_agency')}</b><small>${t(canCard() ? 'pay_agency_s2' : 'pay_agency_s')}</small></span></label></div><p class="err2" data-berr role="alert" hidden></p>
     <div class="final" style="margin-top:18px"><span>${t('total')}</span><span class="amt">${totalS}</span></div>
