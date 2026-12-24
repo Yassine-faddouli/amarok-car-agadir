@@ -316,8 +316,8 @@ function reserver() {
   const save = () => { SS('amk-bk-' + c.id, BK); SS('amk-me', ME.reduce((o, k) => (o[k] = BK[k], o), {})); };
   const sum = `<aside class="sum"><span class="k">${t('rent_info')}</span><div class="img"><img${raw(c)} src="${img(c)}" alt="${esc(c.name)}" width="640" height="400"></div>
     <h2>${esc(c.name)} <small>${t('similar')}</small></h2><p class="meta"><b>${t('cat_' + c.cat)}</b>${c.gear ? ' · ' + gearT(c) : ''} · ${c.seats} ${t('places')} · ${c.bags} ${t('bags')}</p>
-    <div class="lg"><b>${t('dep')} :</b> ${esc(placeName(Q.pick))}<br>${fmt(Q.d1, { day: 'numeric', month: 'short', year: 'numeric' })} · ${Q.t1}</div>
-    <div class="lg"><b>${t('ret')} :</b> ${esc(placeName(Q.same ? Q.pick : Q.drop))}<br>${fmt(Q.d2, { day: 'numeric', month: 'short', year: 'numeric' })} · ${Q.t2}</div>
+    <div class="lg"><b>${t('dep')}${COL().trimEnd()}</b> ${esc(placeName(Q.pick))}<br>${fmt(Q.d1, { day: 'numeric', month: 'short', year: 'numeric' })} · ${Q.t1}</div>
+    <div class="lg"><b>${t('ret')}${COL().trimEnd()}</b> ${esc(placeName(Q.same ? Q.pick : Q.drop))}<br>${fmt(Q.d2, { day: 'numeric', month: 'short', year: 'numeric' })} · ${Q.t2}</div>
     <span class="k">${t('price_detail')}</span>
     <div><div class="prow"><span>${tf('rate_n', n)}</span><b>${money(base)}</b></div>${A.OPTS.filter(o => BK.opts[o.id]).map(o => `<div class="prow"><span>${t('o_' + o.id)}</span><b>${!LIVE ? t('quote') : o.free ? t('free') : money(optPrice(o))}</b></div>`).join('')}
     ${far() ? `<div class="prow"><span>${t('dlv')}</span><b>${t('quote')}</b></div>` : ''}
