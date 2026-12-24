@@ -327,3 +327,4 @@ html:has(.cbar){scroll-padding-bottom:110px}
 .trip~.w>.done{margin-bottom:56px}
 @media(min-width:641px) and (max-width:820px){.sw .chk{min-height:32px}}
 @media(max-width:640px){.filters{position:static}}
+@media(max-width:340px){.card .btn-sm .i{display:none}}
