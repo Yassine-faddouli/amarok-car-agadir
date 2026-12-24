@@ -18,10 +18,12 @@ const nf = n => Math.round(n).toLocaleString(L === 'ar' ? 'fr-FR' : loc(), { use
 const iso2 = v => L === 'ar' ? `\u2066${v}\u2069` : v;
 const money = (dh, unit) => iso2(CUR === 'EUR' ? `${nf(dh / A.EUR)} €` : `${nf(dh)} ${unit === false ? '' : 'DH'}`.trim());
 const moneyParts = dh => CUR === 'EUR' ? [nf(dh / A.EUR), '€'] : [nf(dh), 'DH'];
+const COL = () => L === 'fr' || L === 'ar' ? ' : ' : ': ';
 const other = dh => iso2(CUR === 'EUR' ? `${nf(dh)} DH` : `${nf(dh / A.EUR)} €`);
 const car = id => A.CARS.find(c => c.id === id);
 const P = B.dataset.root || '';
-const img = c => c.photo || (c.own ? `${P}img/cars/none.svg` : `${P}img/cars/${c.id}.webp?v=8b9682`);
+const SMALL = matchMedia('(max-width:640px)').matches; // phones get photos half the size
+const img = c => c.photo || (c.own ? `${P}img/cars/none.svg` : SMALL ? `${P}img/cars/${c.id}-m.webp?v=5985fb` : `${P}img/cars/${c.id}.webp?v=5985fb`);
 const raw = c => c.photo && /\.jpg/.test(c.photo) ? ' class="raw"' : ''; // plain photo added by the owner (no cut-out)
 
 /* ---------- live prices, stock and card payment: silent until the owner switches them on in /admin ---------- */
@@ -29,6 +31,8 @@ const BASE = A.CARS, FEAT = A.FEATURED; let LIVE = null, READY = false;
 const liveURL = () => '/api/public' + (PG === 'recherche' || PG === 'reserver' ? `?from=${Q.d1}&to=${Q.d2}&h1=${Q.t1}&h2=${Q.t2}` : '');
 function applyLive(j) {
   LIVE = j && j.on ? j : null;
+  // Google waits until the owner has switched his own prices on
+  let nr = $('meta[data-wait]'); if (j && j.on === false && !nr) { nr = document.createElement('meta'); nr.name = 'robots'; nr.content = 'noindex'; nr.dataset.wait = ''; document.head.appendChild(nr); } else if (LIVE && nr) nr.remove();
   if (!LIVE) { A.CARS = BASE; A.FEATURED = FEAT; return; }
   const fuel = { essence: 'petrol', diesel: 'diesel', hybride: 'phev', electrique: 'ev' };
   A.CARS = j.cars.filter(c => c.day).map(c => { const b = BASE.find(x => x.id === c.id) || {}; return { id: c.id, name: c.name, cat: c.cat, gear: c.gear || '', seats: c.seats, doors: c.doors, bags: c.bags ?? b.bags ?? 2, fuel: fuel[c.fuel] || '', day: c.day, week: c.week, month: c.month, deposit: c.deposit, top: b.top, photo: c.img, own: !c.builtin }; });
@@ -39,7 +43,9 @@ async function loadLive() {
   const u = liveURL(), k = SS('amk-live'), off = k && k.j && !k.j.on, had = k && (k.u === u || off);
   if (had) { applyLive(k.j); READY = true; if (Date.now() - (k.at || 0) < (off ? 180000 : 45000)) return; }
   if (!/^https?:/.test(location.protocol)) { READY = true; return; }
-  const ask = () => fetch(u).then(r => { if (!r.ok) throw r.status; return r.json(); });
+  const early = window.__pub; window.__pub = null; // asked in the page head, before the scripts arrive
+  let first = u === '/api/public' && early;
+  const ask = () => { const f = first || fetch(u); first = null; return f.then(r => { if (!r.ok) throw r.status; return r.json(); }); };
   const get = ask().catch(() => new Promise(r => setTimeout(r, 900)).then(ask)).catch(() => null).then(j => {
     if (!j) return; const same = READY && JSON.stringify(j) === JSON.stringify((SS('amk-live') || {}).j || { on: false });
     SS('amk-live', { u, j, at: Date.now() }); if (same) return; applyLive(j); if (READY) render();
@@ -91,6 +97,8 @@ const isAir = id => (A.PLACES.find(x => x[0] === id) || [])[2] === 'air';
 /* ---------- i18n ---------- */
 function capture() { $$('[data-i]').forEach(e => { if (!(e.dataset.i in FR)) FR[e.dataset.i] = e.textContent; }); $$('[data-ih]').forEach(e => { if (!(('h:' + e.dataset.ih) in FR)) FR['h:' + e.dataset.ih] = e.innerHTML; }); $$('[data-ip]').forEach(e => { if (!(('p:' + e.dataset.ip) in FR)) FR['p:' + e.dataset.ip] = e.getAttribute('placeholder'); }); $$('[data-ia]').forEach(e => { if (!(('a:' + e.dataset.ia) in FR)) FR['a:' + e.dataset.ia] = e.getAttribute('aria-label'); }); }
 function applyLang() {
+  A.CARS.forEach(c => { c.nm0 = c.nm0 || c.name; c.name = L === 'en' || L === 'es' ? c.nm0.replace(/ BVA\b/, ' Auto') : c.nm0; });
+  R.classList.toggle('est', READY && !LIVE); $$('.indic').forEach(e => e.textContent = t('indic'));
   const D = (A.I18N || {})[L] || {};
   R.lang = L; R.dir = L === 'ar' ? 'rtl' : 'ltr';
   $$('[data-i]').forEach(e => { const k = e.dataset.i; e.textContent = L === 'fr' ? FR[k] : (D[k] ?? FR[k]); });
@@ -108,7 +116,7 @@ function render() { applyLang(); if (!B.querySelector('[data-sw]:focus-within'))
 
 /* ---------- header ---------- */
 function header() {
-  const hd = $('.hd'), mb = $('.mbar'); const sc = () => { hd && hd.classList.toggle('s', scrollY > 8); mb && mb.classList.toggle('on', scrollY > 320 || PG !== 'home'); }; addEventListener('scroll', sc, { passive: true }); sc();
+  const hd = $('.hd'), mb = $('.mbar'); let a0, b0; const sc = () => { const y = scrollY, a = y > 8, b = y > 320 || PG !== 'home'; if (a !== a0) hd && hd.classList.toggle('s', a0 = a); if (b !== b0) mb && mb.classList.toggle('on', b0 = b); }; addEventListener('scroll', sc, { passive: true }); sc();
   document.addEventListener('click', e => {
     const bl = e.target.closest('a[href*="reserver?car="]'); if (bl) SS('amk-car', (bl.getAttribute('href').match(/car=([^&]+)/) || [])[1]);
     const tg = e.target.closest('[data-dd]');
@@ -269,7 +277,7 @@ function recherche() {
       <div class="pbox"><div class="hd2">${t(canCard() ? 'pay_at2' : 'pay_at')}</div><div class="in"><div class="pp"><b>${p}</b><em> ${u}/${t('day')}</em><small>${totS} · ${tf('n_days', n)} · ≈ ${other(tot)}</small></div>
       <ul class="ticks"><li>${t('inc_driver')}</li><li>${t(canCard() ? 'inc_nopay2' : 'inc_nopay')}</li><li>${t('inc_cancel')}</li></ul>
       ${out ? `<span class="btn btn-off">${t('sold_out')}</span>` : `<a class="btn btn-red" href="${P}reserver?car=${c.id}&${qs()}">${t('select')}</a>`}</div></div>
-      <p class="note2">${tf('all_in', n)}</p></article>`;
+      <p class="note2">${far() ? t('dlv') + ' : ' + t('quote') : tf(LIVE ? 'all_in' : 'est_in', n)}</p></article>`;
   }
 }
 
@@ -297,12 +305,12 @@ function reserver() {
     <div><div class="prow"><span>${tf('rate_n', n)}</span><b>${money(base)}</b></div>${A.OPTS.filter(o => BK.opts[o.id]).map(o => `<div class="prow"><span>${t('o_' + o.id)}</span><b>${o.free ? t('free') : money(optPrice(o))}</b></div>`).join('')}
     ${far() ? `<div class="prow"><span>${t('dlv')}</span><b>${t('quote')}</b></div>` : ''}
     <div class="prow dep"><span>${t('deposit')}</span><b>${money(dep)}</b></div></div>
-    <span class="k">${t('final')}</span><div class="final"><span>${t(BK.pay === 'card' ? 'pay_online' : 'pay_pickup')}</span><span class="amt">${totalS}</span></div><p class="eq">≈ ${other(total)}</p></aside>`;
+    <span class="k">${t('final')}</span><div class="final"><span>${t(BK.pay === 'card' ? 'pay_online' : 'pay_pickup')}</span><span class="amt">${totalS}</span></div><p class="eq">≈ ${other(total)}</p>${LIVE ? '' : `<p class="est">${t('indic')}</p>`}</aside>`;
   const fld = (k, lab, type = 'text', extra = '') => `<div class="ff" data-ff="${k}"><label for="b-${k}">${t(lab)}</label><input id="b-${k}" type="${type}" value="${esc(BK[k])}" data-b="${k}" ${extra}><p class="er">${t('req')}</p></div>`;
   let main;
   if (BK.step === 2) main = `<div style="display:grid;gap:16px">
     ${out ? `<div class="promo full">${ic('cal')}<span>${t('err_full')} <a class="lnk" href="${P}recherche?${qs()}">${t('see_others')}</a></span></div>` : `<div class="promo">${ic('gift')}${t('promo')}</div>`}
-    <details class="inc" open><summary>${ic('check')}${t('inc_title')}${ic('chev-d', 's chev')}</summary><ul class="ticks">${['b1', 'b2', 'b3', isAir(Q.pick) ? 'b4' : isFar(Q.pick) ? '' : Q.pick === 'agence' ? '' : 'b4b', Date.parse(`${addD(Q.d1, -1)}T${Q.t1}:00`) > Date.now() ? 'b5' : ''].filter(Boolean).map(k => `<li>${tf(k, fmt(addD(Q.d1, -1), { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + Q.t1)}</li>`).join('')}</ul></details>
+    <details class="inc" open><summary>${ic('check')}${t('inc_title')}${ic('chev-d', 's chev')}</summary><ul class="ticks">${['b1', 'b2', 'b3', isAir(Q.pick) ? 'b4' : isFar(Q.pick) ? '' : Q.pick === 'agence' ? '' : 'b4b', Date.parse(`${addD(Q.d1, -1)}T${Q.t1}:00`) > Date.now() ? 'b5' : ''].filter(Boolean).map(k => `<li>${tf(k, fmt(addD(Q.d1, -1)) + ' · ' + Q.t1)}</li>`).join('')}</ul></details>
     ${far() ? `<div class="promo soft">${ic('route')}<span>${t('far_note')}</span></div>` : ''}${Q.age === '21' ? `<div class="promo soft">${ic('id')}<span>${t('age_note')}</span></div>` : ''}
     <section class="panel"><h2>${t('driver')}</h2><div class="g2">${fld('fn', 'fn', 'text', 'autocomplete="given-name"')}${fld('ln', 'ln', 'text', 'autocomplete="family-name"')}${fld('mail', 'mail', 'email', 'autocomplete="email"')}${fld('mail2', 'mail2', 'email')}
       <div class="ff" data-ff="tel"><label for="b-tel">${t('tel')}</label><div class="telf"><select dir="ltr" data-b="cc" aria-label="${t('cc')}">${['+212', '+33', '+34', '+32', '+44', '+49', '+39', '+31', '+1'].map(x => `<option${x === BK.cc ? ' selected' : ''}>${x}</option>`).join('')}</select><input id="b-tel" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(BK.tel)}" data-b="tel"></div><p class="hint">${t('tel_hint')}</p><p class="er">${t('req_tel')}</p></div>
@@ -347,10 +355,10 @@ function reserver() {
 }
 function msg(c, n, total) {
   const o = A.OPTS.filter(x => BK.opts[x.id]).map(x => t('o_' + x.id)).join(L === 'ar' ? '، ' : ', ');
-  return [tf('wa_hi'), `${t('wa_ref')} : ${BK.ref}`, `${t('wa_car')} : ${c.name} (${[t('cat_' + c.cat), gearT(c)].filter(Boolean).join(L === 'ar' ? '، ' : ', ')})`,
-    `${t('dep')} : ${placeName(Q.pick)} · ${fmt(Q.d1)} ${Q.t1}`, `${t('ret')} : ${placeName(Q.same ? Q.pick : Q.drop)} · ${fmt(Q.d2)} ${Q.t2}`,
-    `${t('wa_days')} : ${n}`, o ? `${t('wa_opts')} : ${o}` : '', `${t('total')} : ${total} (${t('pay_pickup')})`, far() ? `${t('dlv')} : ${t('quote')}` : '',
-    `${t('wa_name')} : ${BK.fn} ${BK.ln}`, `${t('tel')} : ${BK.cc} ${BK.tel.replace(/^0+/, '')}`, `${t('mail')} : ${BK.mail}`, BK.fl && isAir(Q.pick) ? `${t('flight_s')} : ${BK.fl}` : '', hotel() && BK.adr ? `${t('adr')} : ${BK.adr}` : '', `${t('wa_age')} : ${Q.age === '21' ? '21-25' : '26+'}`, BK.bd ? `${t('bdate')} : ${fmt(BK.bd)}` : '', BK.nat ? `${t('nat')} : ${BK.nat}` : '', BK.note ? `${t('msg')} : ${BK.note}` : ''].filter(Boolean).join('\n');
+  return [tf('wa_hi'), `${t('wa_ref')}${COL()}${BK.ref}`, `${t('wa_car')}${COL()}${c.name} (${[t('cat_' + c.cat), gearT(c)].filter(Boolean).join(L === 'ar' ? '، ' : ', ')})`,
+    `${t('dep')}${COL()}${placeName(Q.pick)} · ${fmt(Q.d1)} ${Q.t1}`, `${t('ret')}${COL()}${placeName(Q.same ? Q.pick : Q.drop)} · ${fmt(Q.d2)} ${Q.t2}`,
+    `${t('wa_days')}${COL()}${n}`, o ? `${t('wa_opts')}${COL()}${o}` : '', `${t('total')}${COL()}${total} (${t('pay_pickup')})`, far() ? `${t('dlv')}${COL()}${t('quote')}` : '',
+    `${t('wa_name')}${COL()}${BK.fn} ${BK.ln}`, `${t('tel')}${COL()}${BK.cc} ${BK.tel.replace(/^0+/, '')}`, `${t('mail')}${COL()}${BK.mail}`, BK.fl && isAir(Q.pick) ? `${t('flight_s')}${COL()}${BK.fl}` : '', hotel() && BK.adr ? `${t('adr')}${COL()}${BK.adr}` : '', `${t('wa_age')}${COL()}${Q.age === '21' ? '21-25' : '26+'}`, BK.bd ? `${t('bdate')}${COL()}${fmt(BK.bd)}` : '', BK.nat ? `${t('nat')}${COL()}${BK.nat}` : '', BK.note ? `${t('msg')}${COL()}${BK.note}` : ''].filter(Boolean).join('\n');
 }
 const newRef = () => 'AMK-' + [...crypto.getRandomValues(new Uint8Array(6))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
 const payload = (c, total, channel) => JSON.stringify({ action: 'create', ref: BK.ref, channel, car: c.id, carName: c.name, from: Q.d1, to: Q.d2, h1: Q.t1, h2: Q.t2, city: Q.pick, ret: Q.same ? Q.pick : Q.drop, opts: A.OPTS.filter(x => BK.opts[x.id]).map(x => x.id), shown: total, age: Q.age, addr: hotel() ? BK.adr : '', nat: BK.nat, bd: BK.bd, drv: !!BK.opts.driver, seat: BK.opts.baby ? 'bebe' : BK.opts.booster ? 'enfant' : '', fl: isAir(Q.pick) ? BK.fl : '', fn: BK.fn, ln: BK.ln, cc: BK.cc, tel: BK.tel, mail: BK.mail, note: [BK.note, Q.res && Q.res !== 'MA' && 'Réside en : ' + (A.S.fr['c_' + Q.res] || Q.res)].filter(Boolean).join(' · '), lang: L });
@@ -385,7 +393,7 @@ async function merci() {
   const u = new URLSearchParams(location.search), ref = u.get('ref') || '', sid = u.get('session_id'), off = u.get('annule') === '1';
   const draw = () => { const paid = MB && MB.status === 'payée', wait = !paid && !off && MT < 8 && !!ref;
     root.innerHTML = `<div class="w"><div class="done"><div class="ok${paid || wait ? '' : ' no'}">${ic(paid ? 'check' : wait ? 'clock' : off ? 'x' : 'clock', 'l')}</div><h2>${t(paid ? 'm_paid' : wait ? 'm_wait' : off ? 'm_off' : 'm_late')}</h2><p>${t(paid ? 'm_paid_p' : wait ? 'm_wait_p' : off ? 'm_off_p' : 'm_late_p')}</p>${MB ? recap(MB) : ''}
-      <div class="row">${off && MB ? `<a class="btn btn-red" href="${P}recherche">${t('m_retry')}</a>` : ''}<a class="btn btn-wa" href="${WA(`${t('acct_wa')}\n${t('wa_ref')} : ${ref}`)}" target="_blank" rel="noopener">${ic('wa')} WhatsApp</a><a class="btn btn-line" href="tel:${A.PHONE}">${ic('phone')} ${t('call')}</a></div></div></div>`; };
+      <div class="row">${off && MB ? `<a class="btn btn-red" href="${P}recherche">${t('m_retry')}</a>` : ''}<a class="btn btn-wa" href="${WA(`${t('acct_wa')}\n${t('wa_ref')}${COL()}${ref}`)}" target="_blank" rel="noopener">${ic('wa')} WhatsApp</a><a class="btn btn-line" href="tel:${A.PHONE}">${ic('phone')} ${t('call')}</a></div></div></div>`; };
   draw(); if (merci.on || !ref) return; merci.on = true;
   for (; MT < 8; MT++) { MB = await status(ref, sid, off ? { off: true } : {}) || MB; draw(); if (off || (MB && MB.status === 'payée')) return; await new Promise(r => setTimeout(r, 2500)); }
   draw();
@@ -394,6 +402,7 @@ async function merci() {
 /* ---------- tarifs ---------- */
 function tarifs() {
   const tb = $('#price-table'); if (!tb) return;
+  const ti = $('.tiers'); if (ti) ti.hidden = A.CARS.some(c => c.week || c.month); // his own week/month prices replace the general discounts
   tb.innerHTML = A.CARS.slice().sort((a, b) => a.day - b.day).map(c => `<tr><td>${esc(c.name)}</td><td>${t('cat_' + c.cat)}</td><td>${gearT(c) || '—'}</td><td class="r">${money(perDay(c, 1))}</td><td class="r">${money(perDay(c, 15))}</td><td class="r">${money(c.deposit || A.DEPOSIT[c.cat])}</td></tr>`).join('');
 }
 
@@ -430,7 +439,7 @@ function longue() {
     const bad = []; ['fn', 'ln', 'start'].forEach(k => { if (!String(LT[k]).trim()) bad.push(k); }); if (LT.start && LT.start < today()) bad.push('start'); if (!/^\S+@\S+\.\S+$/.test(LT.mail)) bad.push('mail'); if (!telOk(LT.cc, LT.tel)) bad.push('tel');
     $$('.ff', root).forEach(f => f.classList.toggle('bad', bad.includes(f.dataset.ff)));
     if (bad.length) { $(`[data-ff=${bad[0]}]`, root).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    const txt = [t('lt_wa'), `${t('wa_car')} : ${c.name}`, `${t('lt_s2')} : ${tf('n_months', LT.dur)}`, `${t('lt_start')} : ${fmt(LT.start)}`, `${t('lt_monthly')} : ${money(m)}/${t('month')}`, `${t('lt_total')} : ${money(rent)}`, `${t('wa_name')} : ${LT.fn} ${LT.ln}`, `${t('tel')} : ${LT.cc} ${LT.tel.replace(/^0+/, '')}`, `${t('mail')} : ${LT.mail}`, LT.note ? `${t('msg')} : ${LT.note}` : ''].filter(Boolean).join('\n');
+    const txt = [t('lt_wa'), `${t('wa_car')}${COL()}${c.name}`, `${t('lt_s2')}${COL()}${tf('n_months', LT.dur)}`, `${t('lt_start')}${COL()}${fmt(LT.start)}`, `${t('lt_monthly')}${COL()}${money(m)}/${t('month')}`, `${t('lt_total')}${COL()}${money(rent)}`, `${t('wa_name')}${COL()}${LT.fn} ${LT.ln}`, `${t('tel')}${COL()}${LT.cc} ${LT.tel.replace(/^0+/, '')}`, `${t('mail')}${COL()}${LT.mail}`, LT.note ? `${t('msg')}${COL()}${LT.note}` : ''].filter(Boolean).join('\n');
     const end = new Date(LT.start + 'T12:00:00'); end.setMonth(end.getMonth() + LT.dur); // a copy goes to the back office
     if (/^https?:/.test(location.protocol)) post(JSON.stringify({ action: 'create', long: LT.dur, car: c.id, carName: c.name, from: LT.start, to: iso(end), h1: '10:00', h2: '10:00', shown: rent, fn: LT.fn, ln: LT.ln, cc: LT.cc, tel: LT.tel, mail: LT.mail, note: LT.note, lang: L })).catch(() => { });
     const w = document.createElement('a'); w.href = WA(txt); w.target = '_blank'; w.rel = 'noopener'; B.appendChild(w); w.click(); w.remove();
@@ -442,7 +451,7 @@ function compte() {
   const f = $('#acct'); if (!f) return;
   f.onsubmit = async e => {
     e.preventDefault(); const r = $('#ac-ref').value.trim().toUpperCase(), n = $('#ac-name').value.trim(); if (!r || !n) { $('#ac-err').hidden = false; return; } $('#ac-err').hidden = true;
-    const link = WA(`${t('acct_wa')}\n${t('wa_ref')} : ${r}\n${t('wa_name')} : ${n}\n${t('acct_what')} : ${$('#ac-act').selectedOptions[0].text}`), view = $('#ac-act').selectedIndex === 0, box = $('#ac-res');
+    const link = WA(`${t('acct_wa')}\n${t('wa_ref')}${COL()}${r}\n${t('wa_name')}${COL()}${n}\n${t('acct_what')}${COL()}${$('#ac-act').selectedOptions[0].text}`), view = $('#ac-act').selectedIndex === 0, box = $('#ac-res');
     const b = await status(r, '', { name: n }), hit = !!b;
     box.innerHTML = `${hit ? recap(b) : ''}<p>${t(hit ? 'ac_hit' : 'ac_miss')}</p><a class="btn btn-wa" href="${link}" target="_blank" rel="noopener">${ic('wa')} ${t('open_wa')}</a>`; box.hidden = false; box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     if (!hit || !view) $('a', box).click();
@@ -450,11 +459,10 @@ function compte() {
 }
 
 /* ---------- reveal ---------- */
-function reveal() {
-  const els = $$('.rv:not(.in)'); if (!els.length) return;
-  const h = innerHeight; els.forEach(e => { const r = e.getBoundingClientRect(); if (r.top < h * .92 && r.bottom > 0) e.classList.add('in'); });
-}
-addEventListener('scroll', reveal, { passive: true }); setInterval(reveal, 700);
+// The browser tells us when a block comes into view: nothing is measured while the visitor scrolls.
+const IO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); IO.unobserve(e.target); } }), { rootMargin: SMALL ? '0px 0px 15% 0px' : '0px 0px -6% 0px' }) : null;
+function reveal() { $$('.rv:not(.in):not([data-o])').forEach(e => { if (IO) { e.dataset.o = 1; IO.observe(e); } else e.classList.add('in'); }); }
+const RD = $('.road2'); if (RD && IO) new IntersectionObserver(es => es.forEach(e => RD.parentElement.classList.toggle('run', e.isIntersecting))).observe(RD);
 
 /* ---------- boot ---------- */
 capture(); header(); render(); reveal(); loadLive().then(() => { render(); reveal(); });

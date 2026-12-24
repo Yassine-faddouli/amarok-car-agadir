@@ -15,7 +15,7 @@ body{font:15px/1.45 Archivo,system-ui,sans-serif;background:var(--bg);color:var(
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
 .w{max-width:1180px;margin:0 auto;padding:0 18px}
 .logo{display:inline-flex;justify-content:center}.logo img{height:38px;width:auto;display:block}#login .logo img{height:56px}
-header{position:sticky;top:0;z-index:20;background:rgba(10,10,10,.94);border-bottom:1px solid var(--ln);backdrop-filter:blur(10px)}
+header{position:sticky;top:0;z-index:20;background:rgba(10,10,10,.94);border-bottom:1px solid var(--ln)}
 header .w{display:flex;align-items:center;gap:14px;height:64px}header .tt{font-size:13px;color:var(--mu);border-left:1px solid var(--ln2);padding-left:14px}header .sp{flex:1}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;transition:.2s}.btn:hover{background:var(--red2)}
 .btn.o{background:transparent;border:1px solid var(--ln2);color:var(--ink)}.btn.o:hover{border-color:#555;background:#151515}.btn.sm{height:34px;padding:0 13px;font-size:13px}.btn.g{background:var(--wa)}.btn.k{background:#1d1d1d;color:var(--ink)}
@@ -62,7 +62,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--red)}label.f{display:
 .un{display:flex;align-items:center;gap:10px;justify-content:space-between}.un .stp{display:flex;align-items:center;border:1px solid var(--ln2);border-radius:999px}.un .stp button{width:36px;height:34px;border:0;background:none;font-size:18px}.un .stp b{min-width:26px;text-align:center}
 .car .ft{display:flex;gap:8px;padding:0 16px 16px;flex-wrap:wrap}
 /* calendar */
-.calw{overflow:auto;border:1px solid var(--ln);border-radius:var(--r);background:var(--s1)}
+.calw{max-height:72vh;overflow:auto;border:1px solid var(--ln);border-radius:var(--r);background:var(--s1)}
 table.cal{border-collapse:separate;border-spacing:0;min-width:100%;font-size:12.5px}
 .cal th,.cal td{border-bottom:1px solid var(--ln);border-right:1px solid #1c1c1c;text-align:center;padding:0;height:42px;min-width:38px}
 .cal thead th{position:sticky;top:0;background:#141414;z-index:2;font-weight:600;color:var(--mu);height:46px;line-height:1.15}.cal thead th b{display:block;color:var(--ink);font-size:13px}.cal thead th.we{color:#c9c1ba}.cal thead th.td b{color:var(--red2)}
@@ -75,7 +75,7 @@ table.cal{border-collapse:separate;border-spacing:0;min-width:100%;font-size:12.
 .card{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);padding:22px}.card h3{font-size:17px;margin-bottom:6px}.card p{color:var(--mu);font-size:14px}
 ol.how{color:var(--mu);font-size:14px;padding-left:20px;display:grid;gap:6px;margin:12px 0}
 /* modal */
-dialog{margin:auto;border:0;padding:0;background:transparent;color:var(--ink);max-width:min(620px,calc(100vw - 20px));width:100%;max-height:calc(100dvh - 20px)}dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}
+dialog{margin:auto;border:0;padding:0;background:transparent;color:var(--ink);max-width:min(620px,calc(100vw - 20px));width:100%;max-height:calc(100dvh - 20px)}dialog::backdrop{background:rgba(0,0,0,.72)}
 .md{background:var(--s1);border:1px solid var(--ln);border-radius:20px;padding:22px;display:grid;gap:14px;max-height:calc(100dvh - 24px);overflow:auto}
 .md h3{font-size:18px;display:flex;justify-content:space-between;align-items:center}.md .x{border:0;background:#1d1d1d;width:34px;height:34px;border-radius:50%;font-size:18px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -88,8 +88,9 @@ dialog{margin:auto;border:0;padding:0;background:transparent;color:var(--ink);ma
 .bk .more select{height:44px;width:100%;font-size:15px;padding:0 13px}.more .row{display:flex;gap:8px;flex-wrap:wrap}
 .alert{background:rgba(218,37,28,.14);border:1px solid rgba(218,37,28,.5);border-radius:12px;padding:12px 14px;font-size:13.5px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .cal thead th i{display:block;font-style:normal;font-size:10.5px;color:var(--red2);text-transform:uppercase;letter-spacing:.04em}.calm{font-weight:700;font-size:16px;text-transform:capitalize}
-@media(max-width:820px){.act{grid-template-columns:1fr}.bk{grid-template-columns:1fr}.bk .ac{justify-content:flex-start}header .tt{display:none}.g4{grid-template-columns:1fr 1fr}.sw{padding:14px 16px;align-items:center}.sw p:not(.note){display:none}.sw .st{margin-top:0}.act{margin-top:14px;gap:10px}#toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}}
-@media(max-width:520px){.g2,.g3{grid-template-columns:1fr}.bar input{max-width:none}.w{padding:0 14px}.fl{grid-template-columns:1fr}.btn{padding:0 14px}}
+@media(max-width:820px){main{display:flex;flex-direction:column}#act{order:3;margin:24px 0}#view,.tabs{min-width:0}.btn.sm,.chips button{min-height:44px}.ic{width:44px;height:44px}.un .stp button{width:44px;height:44px}.act{grid-template-columns:1fr}.bk{grid-template-columns:1fr}.bk .ac{justify-content:flex-start}header .tt{display:none}.g4{grid-template-columns:1fr 1fr}.sw{padding:14px 16px;align-items:center}.sw p:not(.note){display:none}.sw .st{margin-top:0}.act{margin-top:14px;gap:10px}#toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}}
+@media(max-width:520px){.tabs{flex-wrap:wrap;gap:0}.tabs button{padding:10px}.cal th.c{min-width:112px;max-width:120px;padding:0 8px}.g2,.g3{grid-template-columns:1fr}.bar input{max-width:none}.w{padding:0 14px}.fl{grid-template-columns:1fr}.btn{padding:0 14px}}
+.djs{margin:0 0 16px}.dj{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}
 </style>
 </head>
 <body>
@@ -145,14 +146,14 @@ const dh=n=>n==null?'—':Number(n).toLocaleString('fr-FR')+' DH';
 const D=s=>new Date(s+'T12:00:00');const iso=d=>d.toISOString().slice(0,10);const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
 const fd=(s,o={day:'numeric',month:'short'})=>s?D(s).toLocaleDateString('fr-FR',o):'';
 const ago=s=>{const m=(Date.now()-Date.parse(s))/6e4;return m<60?Math.max(1,m|0)+' min':m<1440?(m/60|0)+' h':(m/1440|0)+' j'};
-const carImg=c=>c.img?'/api/img?k='+encodeURIComponent(c.img):(c.builtin?'/img/cars/'+c.id+'.webp?v=8b9682':'');
+const carImg=c=>c.img?'/api/img?k='+encodeURIComponent(c.img):(c.builtin?'/img/cars/'+c.id+'.webp?v=5985fb':'');
 async function api(method,body){let r;try{r=await fetch('/api/admin',{method,headers:{'Content-Type':'application/json','x-admin-key':encodeURIComponent(KEY)},body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Pas de connexion internet. Réessayez.')}let j={};try{j=await r.json()}catch(e){}
 if(r.status==401){logout('Mot de passe incorrect.');throw new Error('auth')}if(!r.ok){const e=new Error(j.error||'Erreur');e.j=j;e.status=r.status;throw e}return j}
 async function load(){document.body.classList.add('load');try{ST=await api('GET');AT=Date.now();$('#login').hidden=true;$('#app').hidden=false;render()}catch(e){if(e.message!='auth'){$('#login').hidden=false;$('#app').hidden=true;$('#le').textContent=e.message}}finally{document.body.classList.remove('load')}}
 // one change at a time, in the order of the clicks
 let Q=Promise.resolve();
 const post=(body,msg)=>Q=Q.then(()=>send(body,msg));
-async function send(body,msg){try{ST=await api('POST',body);AT=Date.now();render();if(msg)toast(msg);return ST.done||true}catch(e){if(e.status==409&&e.j&&e.j.conflict&&confirm(e.message))return send({...body,force:true},msg);if(e.message!='auth'){if(ST)render();if(!(e.j&&e.j.conflict))toast(e.message,1)}return false}}
+async function send(body,msg){try{ST=await api('POST',body);AT=Date.now();const a=document.activeElement;if(!((body.total!==undefined||body.adminNote!==undefined)&&$('#view').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)))render();if(msg)toast(msg);return ST.done||true}catch(e){if(e.status==409&&e.j&&e.j.conflict&&confirm(e.message))return send({...body,force:true},msg);if(e.message!='auth'){if(ST)render();if(!(e.j&&e.j.conflict))toast(e.message,1)}return false}}
 // new requests show up by themselves: when he comes back to the page, and every 5 minutes while it is open
 let AT=0;async function fresh(){if(!KEY||!ST||document.hidden||$('#dl').open||$('#view').contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const had=new Set(ST.bookings.map(b=>b.ref));try{const o=[...document.querySelectorAll('.bk.op')].map(x=>x.dataset.ref);ST=await api('GET');AT=Date.now();render();o.forEach(x=>{const e=document.querySelector(`.bk[data-ref="${x}"]`);if(e)e.classList.add('op')});const n=ST.bookings.filter(b=>!had.has(b.ref)).length;if(n)toast(n>1?n+' nouvelles demandes':'1 nouvelle demande')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-AT>45000)fresh()});setInterval(()=>{if(Date.now()-AT>290000)fresh()},30000);
@@ -168,7 +169,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){TAB=b.dataset.
 
 /* ---------- activation ---------- */
 function act(){const s=ST.settings,vis=ST.fleet.filter(c=>c.visible&&c.units>0),nop=vis.filter(c=>!c.day).length,ex=vis.filter(c=>c.ex).length;
-$('#act').innerHTML=`<div class="sw${s.showFleet?' on':''}"><button class="tg" role="switch" aria-checked="${s.showFleet}" data-sw="showFleet" aria-label="Prix, stock et disponibilités"></button><div><h3>Vos prix et votre stock sur le site</h3><p>Activé : le site affiche les prix de l’onglet « Flotte & prix », et une voiture déjà réservée n’est plus proposée sur ces dates.${s.showFleet?'':' Désactivé : le site affiche les 24 modèles avec des prix d’exemple, et chaque demande arrive ici et sur WhatsApp.'}</p><span class="st">${s.showFleet?'Actif sur le site':'Pas encore actif'}</span>${ex?`<p class="note">${ex>1?ex+' voitures ont':'1 voiture a'} encore un prix d’exemple. Ouvrez « Flotte & prix » pour mettre les vôtres.</p>`:''}${nop?`<p class="note">${nop>1?nop+' voitures sans prix : elles resteront cachées':'1 voiture sans prix : elle restera cachée'} du site.</p>`:''}</div></div>
+$('#act').innerHTML=`<div class="sw${s.showFleet?' on':''}"><button class="tg" role="switch" aria-checked="${s.showFleet}" data-sw="showFleet" aria-label="Prix, stock et disponibilités"></button><div><h3>Vos prix et votre stock sur le site</h3><p>Activé : le site affiche les prix de l’onglet « Flotte & prix », et une voiture déjà réservée n’est plus proposée sur ces dates.${s.showFleet?'':' Désactivé : le site affiche les 24 modèles avec des prix indicatifs (exemples), et chaque demande arrive ici et sur WhatsApp.'}</p><span class="st">${s.showFleet?'Actif sur le site':'Pas encore actif'}</span>${ex?`<p class="note">${ex>1?ex+' voitures ont':'1 voiture a'} encore un prix d’exemple. Ouvrez « Flotte & prix » pour mettre les vôtres.</p>`:''}${nop?`<p class="note">${nop>1?nop+' voitures sans prix : elles resteront cachées':'1 voiture sans prix : elle restera cachée'} du site.</p>`:''}</div></div>
 <div class="sw${s.payOnline?' on':''}"><button class="tg" role="switch" aria-checked="${s.payOnline}" data-sw="payOnline" ${ST.manza?'':'disabled'} aria-label="Paiement en ligne"></button><div><h3>Paiement en ligne par carte</h3><p>Activé : à la fin de la réservation, le client choisit « Payer maintenant par carte » ou « Payer à la remise du véhicule ».</p><span class="st">${s.payOnline?'Actif sur le site':'Pas encore actif'}</span>${!ST.manza?'<p class="note">Connectez d’abord votre compte Manza dans l’onglet Paiement.</p>':''}</div></div>`;
 $('#act').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>flip(b.dataset.sw))}
 // one click: card payment brings the prices and the stock with it, because the card is charged with those prices
@@ -181,18 +182,24 @@ return post({op:'settings',settings:set},v?'Activé : visible sur le site dans m
 const GROUPS={todo:['en attente','paiement en cours'],ok:['confirmée','payée'],out:['en location'],done:['terminée'],x:['annulée'],all:null};
 const plain=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function found(b,q){const n=q.replace(/[\s.()+-]/g,'');if(/^\d{3,}$/.test(n)&&(b.tel+' '+(b.wa||'')).replace(/[^\d ]/g,'').includes(n.replace(/^(00212|212|0)/,'')))return true;return plain(q).split(/\s+/).every(w=>plain([b.ref,b.name,b.tel,b.carName,b.mail].join(' ')).includes(w))}
-function res(){const q=F.q.trim(),inG=(b,k)=>!GROUPS[k]||(k=='todo'?isTodo(b):GROUPS[k].includes(b.status));
+function res(){const opened=[...document.querySelectorAll('.bk.op')].map(x=>x.dataset.ref),q=F.q.trim(),inG=(b,k)=>!GROUPS[k]||(k=='todo'?isTodo(b):GROUPS[k].includes(b.status));
 const v=ST.bookings.filter(b=>q?found(b,q):inG(b,F.st)); // a search looks everywhere
 const cnt=k=>ST.bookings.filter(b=>inG(b,k)).length;
+// today's and tomorrow's departures and returns, first thing he sees
+const T=ST.today,row=(b,x,t,h)=>`<div class="dj"><span><b>${x} · ${t} ${h||''}</b><br>${esc(b.carName)} · ${esc(b.name)}</span>${b.tel?`<a class="ic" href="tel:${esc(b.tel)}" aria-label="Appeler ${esc(b.name)}"><svg><use href="#ph"/></svg></a>`:''}</div>`;
+const jour=[T,add(T,1)].flatMap(d=>{const n=d===T?'Aujourd’hui':'Demain';return[...ST.bookings.filter(b=>b.from===d&&['confirmée','payée'].includes(b.status)).map(b=>row(b,n,'Départ',b.h1)),...ST.bookings.filter(b=>b.to===d&&['en location','confirmée','payée'].includes(b.status)).map(b=>row(b,n,'Retour',b.h2))]});
+if(!q&&(F.st=='ok'||F.st=='out')){const k=b=>F.st=='ok'?b.from+(b.h1||''):b.to+(b.h2||'');v.sort((a,b)=>k(a).localeCompare(k(b)))}
 $('#view').innerHTML=`<div class="bar"><div class="chips">${[['todo','À traiter'],['ok','Confirmées'],['out','En location'],['done','Terminées'],['x','Annulées'],['all','Toutes']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${!q&&F.st==k}">${l} · ${cnt(k)}</button>`).join('')}</div><span class="sp"></span><input id="q" placeholder="Nom, téléphone, réf…" value="${esc(F.q)}"><button class="btn" id="nb">+ Réservation</button></div>
+${!q&&jour.length?`<div class="blk djs"><h3>Départs et retours</h3>${jour.join('')}</div>`:''}
 <div class="list">${v.length?v.map(bk).join(''):`<div class="empty">${q?'Aucun résultat pour cette recherche.':F.st=='todo'?'Aucune demande à traiter.':'Aucune réservation ici.'}</div>`}</div>`;
+opened.forEach(r=>{const x=document.querySelector(`.bk[data-ref="${r}"]`);x&&x.classList.add('op')});
 $('#view').querySelector('.chips').onclick=e=>{const b=e.target.closest('[data-f]');if(b){F.st=b.dataset.f;F.q='';res()}};
 $('#q').oninput=e=>{F.q=e.target.value;const p=e.target.selectionStart;res();const i=$('#q');i.focus();i.setSelectionRange(p,p)};
 $('#nb').onclick=()=>newBooking();
 $('#view').querySelectorAll('.bk').forEach(el=>{const ref=el.dataset.ref;
 el.querySelector('[data-more]').onclick=()=>el.classList.toggle('op');
-el.querySelector('select').onchange=e=>post({op:'booking',ref,status:e.target.value},'Statut mis à jour');
-el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go=='annulée'&&!confirm('Annuler cette réservation ? La voiture redevient disponible.'))return;post({op:'booking',ref,status:b.dataset.go},'Statut mis à jour')});
+el.querySelector('select').onchange=e=>{if(e.target.value=='annulée'&&!confirm('Annuler cette réservation ? La voiture redevient disponible.'))return res();post({op:'booking',ref,status:e.target.value},'Statut mis à jour')};
+el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go=='annulée'&&!confirm(b.textContent.trim()=='Refuser'?'Refuser cette demande ?':'Voulez-vous vraiment annuler cette réservation ? La voiture redevient disponible.'))return;post({op:'booking',ref,status:b.dataset.go},b.dataset.go=='confirmée'?'Confirmée. Prévenez le client sur WhatsApp : elle est dans « Confirmées ».':'Statut mis à jour')});
 const an=el.querySelector('[data-an]');an.onchange=()=>post({op:'booking',ref,adminNote:an.value},'Note enregistrée');
 const tt=el.querySelector('[data-tot]');tt.onchange=()=>post({op:'booking',ref,total:tt.value},'Montant enregistré');
 const B=ST.bookings.find(x=>x.ref==ref),ed=el.querySelector('[data-edit]'),dl=el.querySelector('[data-del]'),sn=el.querySelector('[data-seen]');ed.onclick=()=>editBooking(B);if(dl)dl.onclick=()=>{if(confirm('Supprimer définitivement la réservation de '+B.name+' ? Elle disparaît de l’historique.'))post({op:'bookingDel',ref},'Réservation supprimée')};if(sn)sn.onclick=()=>post({op:'booking',ref,seen:1},'Marqué comme réglé')})}
@@ -209,8 +216,8 @@ function bk(b){const nx={'en attente':[['confirmée','Confirmer'],['annulée','R
 const extra=[...(b.opts||[]).map(o=>OPT[o]||o),b.long&&('Location longue durée · '+b.long+' mois'),b.flight&&('Vol '+b.flight),b.addr&&('Adresse : '+b.addr),FAR.includes(b.city)||FAR.includes(b.ret)?'Livraison hors Agadir : ajoutez le prix au montant':'',b.age&&('Conducteur de '+b.age+' ans'),b.born&&('Né(e) le '+fd(b.born,{day:'numeric',month:'long',year:'numeric'})),b.nat&&('Nationalité : '+b.nat),b.city&&('Remise : '+pl(b.city)),b.ret&&b.ret!=b.city&&('Retour : '+pl(b.ret))].filter(Boolean);
 return `<article class="bk" data-ref="${b.ref}"><div><h4>${esc(b.name)} <span class="pill p-${b.status.replace(/ /g,'-')}">${lab(b)}</span></h4>
 <div class="dt"><b>${esc(b.carName)}</b> · ${fd(b.from)} ${b.h1||''} → ${fd(b.to)} ${b.h2||''} · ${b.days||'?'} j</div>
-<div class="mu"><span class="rf">${b.ref}</span> · ${b.channel=='carte'?'Carte':b.channel=='agence'?'Agence':'WhatsApp'} · il y a ${ago(b.createdAt)}${b.card?' · '+esc(b.card):''}${b.live===false?' · montant affiché au client':''}</div></div>
-<div><div class="tot">${dh(b.total)}${b.deposit?`<small> · caution ${dh(b.deposit)}</small>`:''}</div><div class="mu" dir="ltr" style="text-align:start">${esc(b.tel)}</div></div>
+<div class="mu"><span class="rf">${b.ref}</span> · ${b.channel=='carte'?'Carte':b.channel=='agence'?'Agence':'WhatsApp'} · il y a ${ago(b.createdAt)}${b.card?' · '+esc(b.card):''}${b.live===false&&b.total?' · montant affiché au client':''}</div></div>
+<div><div class="tot">${b.total==null?'<small>Montant à fixer</small>':dh(b.total)}${b.deposit?`<small> · caution ${dh(b.deposit)}</small>`:''}</div><div class="mu" dir="ltr" style="text-align:start">${esc(b.tel)}</div></div>
 <div class="ac">${b.tel?`<a class="ic" href="tel:${esc(b.tel)}" title="Appeler" aria-label="Appeler"><svg><use href="#ph"/></svg></a>`:''}${waNum(b)?`<a class="ic" style="color:var(--wa);border-color:rgba(37,211,102,.4)" href="${esc(waLink(b))}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><svg><use href="#wa"/></svg></a>`:''}
 ${nx.map(([s,l],i)=>`<button class="btn sm ${i?'o':''}" data-go="${s}">${l}</button>`).join('')}<button class="btn o sm" data-more>Détails</button></div>
 ${b.paidLate?`<div class="alert" style="grid-column:1/-1"><span><b>Payée par carte après l’annulation.</b> Remboursez ce client dans Manza, ou remettez sa réservation dans une voiture libre.</span><button class="btn o sm" data-seen>C’est réglé</button></div>`:''}
@@ -246,7 +253,7 @@ function fleet(){$('#view').innerHTML=`<div class="bar"><p style="color:var(--mu
 $('#ad').onclick=()=>editCar();
 $('#view').querySelectorAll('.car').forEach(el=>{const id=el.dataset.id,c=ST.fleet.find(x=>x.id==id);
 el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{post({op:'car',car:{id,du:+b.dataset.u}}).then(ok=>{if(ok){const k=ST.fleet.find(x=>x.id==id).units;toast(k+(k>1?' unités':' unité'))}})});
-el.querySelector('[data-ed]').onclick=()=>editCar(c);el.querySelector('[data-vis]').onclick=()=>post({op:'car',car:{id,visible:!c.visible}},c.visible?'Voiture masquée du site':'Voiture affichée');
+el.querySelector('[data-ed]').onclick=()=>editCar(c);el.querySelector('[data-vis]').onclick=()=>(!c.visible||confirm('Masquer '+c.name+' du site ?'))&&post({op:'car',car:{id,visible:!c.visible}},c.visible?'Voiture masquée du site':'Voiture affichée');
 el.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const ids=ST.fleet.map(x=>x.id),i=ids.indexOf(id),j=i+ +b.dataset.mv;[ids[i],ids[j]]=[ids[j],ids[i]];post({op:'carOrder',ids})})})}
 let PIC=null;
 function editCar(c){const n=!c;c=c||{name:'',cat:'eco',seats:5,doors:5,bags:2,gear:'',fuel:'',units:1,day:'',week:'',month:'',deposit:'',desc:'',visible:true};
@@ -285,7 +292,7 @@ $('#view').innerHTML=`<div class="bar"><button class="btn o sm" data-sh="-1" ari
 $('#view').querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const s=+b.dataset.sh;CAL.from=s?add(CAL.from,s*CAL.n):ST.today;cal()});
 $('#view').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{CAL.n=+b.dataset.n;cal()});
 $('#bb').onclick=()=>block({});
-$('#view').querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>post({op:'blockDel',id:b.dataset.bd},'Dates débloquées'));
+$('#view').querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>confirm('Débloquer ces dates ?')&&post({op:'blockDel',id:b.dataset.bd},'Dates débloquées'));
 $('#view').querySelector('tbody').onclick=e=>{const b=e.target.closest('[data-c]');if(b)day(b.dataset.c,b.dataset.d)}}
 function day(id,d){const c=ST.fleet.find(x=>x.id==id),bs=ST.bookings.filter(b=>b.carId==id&&b.status!='annulée'&&/^\d{4}-/.test(b.from)&&!isNaN(D(b.to))&&(occ(b.from,b.to).includes(d)||b.to==d)),xs=ST.blocks.filter(x=>x.carId==id&&occ(x.from,add(x.to,1)).includes(d));
 modal(`<h3>${esc(c.name)} · ${fd(d,{weekday:'long',day:'numeric',month:'long'})} <button class="x" data-x aria-label="Fermer">×</button></h3>
@@ -336,7 +343,7 @@ function modal(html,onOk,init){const d=$('#dl');$('#dlc').innerHTML=html;d.showM
 m.querySelectorAll('[data-x]').forEach(b=>b.onclick=e=>{e.preventDefault();d.close()});
 const ok=m.querySelector('[data-ok]');if(ok&&onOk)ok.onclick=async e=>{e.preventDefault();ok.disabled=true;try{if(await onOk(m))d.close()}finally{ok.disabled=false}};
 if(init)init(m)}
-$('#dl').onclick=e=>{if(e.target==$('#dl'))$('#dl').close()};
+$('#dl').onclick=e=>{if(e.target==$('#dl')&&!$('#dlc input'))$('#dl').close()};
 
 if(RT){$('#login').hidden=false;showF('rs')}else if(KEY)load();else $('#login').hidden=false;
 })();

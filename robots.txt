@@ -1,3 +1,7 @@
 User-agent: *
+Allow: /api/public
+Allow: /api/img
 Disallow: /admin
 Disallow: /api/
+
+Sitemap: https://amarok-car-agadir.vercel.app/sitemap.xml

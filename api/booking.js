@@ -1,4 +1,5 @@
 import { blobReady, db, mutate, Stop, clean, isoOk, hmOk, REF, newRef, log, phone, freeUnits, rentalDays, price, far, manzaOn, createCheckout, settle, late, casaNow, cleanOpts, optsTotal, tooMany, hit, ip, ipTag } from './_store.js';
+import { DEPOSIT } from './_fleet.js';
 
 const LANGS = ['fr', 'en', 'es', 'ar'];
 const words = v => clean(v, 120).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/\s+/).filter(Boolean);
@@ -43,7 +44,7 @@ async function create(req, res, b) {
       carId: car ? car.id : '', carName: car ? car.name : clean(b.carName || (b.car === 'other' ? 'Autre modèle' : 'Peu importe'), 60),
       from, to, h1, h2, days, city: clean(b.city, 40), ret: clean(b.ret, 40), flight: clean(b.fl, 30), addr: clean(b.addr, 160), age: b.age === '21' ? '21-25' : '', nat: clean(b.nat, 40), born: /^(19|20)\d{2}-\d{2}-\d{2}$/.test(b.bd || '') ? b.bd : '', long,
       name: (fn + ' ' + ln).trim(), tel, wa: b.same === false ? (phone(b.cc2, b.wa) || '') : tel, mail: clean(b.mail, 120), note: clean(b.note, 600),
-      opts, total: live ? base + optsTotal(opts, days) : (shown > 0 && shown < 1e6 ? shown : null), deposit: live ? car.deposit : null, tag, history: []
+      opts, total: live ? base + optsTotal(opts, days) : (shown > 0 && shown < 1e6 ? shown : null), deposit: live ? car.deposit ?? DEPOSIT[car.cat] : null, tag, history: []
     };
     log(n, n.status, 'client · ' + (long ? 'longue durée' : card ? 'carte' : 'WhatsApp'));
     d.bookings.push(n); return n;

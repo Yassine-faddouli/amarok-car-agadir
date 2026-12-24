@@ -1,7 +1,8 @@
 import { blobReady, db, freeUnits, rentalDays, isoOk, hmOk, price, settle, late } from './_store.js';
+import { DEPOSIT } from './_fleet.js';
 
 // What the public site may know. Returns {on:false} until the owner switches the fleet on in /admin.
-export const publicCar = c => ({ id: c.id, name: c.name, cat: c.cat, seats: c.seats, doors: c.doors, bags: c.bags, gear: c.gear, fuel: c.fuel, day: c.day, week: c.week, month: c.month, deposit: c.deposit, img: c.img ? '/api/img?k=' + encodeURIComponent(c.img) : '', order: c.order, builtin: c.builtin });
+export const publicCar = c => ({ id: c.id, name: c.name, cat: c.cat, seats: c.seats, doors: c.doors, bags: c.bags, gear: c.gear, fuel: c.fuel, day: c.day, week: c.week, month: c.month, deposit: c.deposit ?? DEPOSIT[c.cat], img: c.img ? '/api/img?k=' + encodeURIComponent(c.img) : '', order: c.order, builtin: c.builtin });
 
 export default async function handler(req, res) {
   try {

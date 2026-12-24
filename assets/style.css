@@ -5,7 +5,7 @@
 :root{
 --red:#DA251C;--red2:#B91D15;--red3:#8F150F;--tint:#FBECEA;--tint2:#F7DCD9;
 --ink:#141414;--ink2:#2B2B2B;--mute:#5F5A57;--mute2:#8B8580;--line:#E8E2DE;--line2:#D8D0CB;
---bg:#FAF7F5;--card:#fff;--ok:#1F8A4C;--okbg:#E6F5EC;--gold:#E9A23B;--wa:#25D366;
+--bg:#FAF7F5;--card:#fff;--ok:#17703D;--okbg:#E6F5EC;--gold:#E9A23B;--wa:#25D366;
 --r:22px;--r2:14px;--sh:0 1px 2px rgba(20,20,20,.04),0 8px 30px rgba(20,20,20,.06);
 --f:Archivo,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--hh:72px}
 [lang=ar]{--f:Cairo,Archivo,Tahoma,Arial,sans-serif}
@@ -167,8 +167,7 @@ h1,h2,h3,h4,p{margin:0}
 .hours{background:#fff;border-radius:var(--r);box-shadow:var(--sh);border:1px solid #F0EBE8;padding:28px}
 .hours h3{font-size:19px;font-weight:900;letter-spacing:.02em;text-transform:uppercase}
 .open{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:var(--okbg);color:var(--ok);font-weight:800;font-size:14px;padding:7px 14px;border-radius:999px}
-.open::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(31,138,76,.18);animation:pl 2s infinite}
-@keyframes pl{50%{box-shadow:0 0 0 7px rgba(31,138,76,0)}}
+.open::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(31,138,76,.18)}
 .hours .addr{margin-top:12px;color:var(--mute);font-weight:600}
 .days{margin:16px 0;display:grid;gap:6px;font-size:15px}
 .days div{display:grid;grid-template-columns:110px 1fr;gap:10px}
@@ -461,6 +460,7 @@ body[data-page=reserver] .fab{bottom:104px}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;z-index:90;opacity:0;pointer-events:none;transition:opacity .25s}
 .toast.on{opacity:1}
 
+picture{display:contents}
 /* reveal */
 .rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
@@ -606,3 +606,5 @@ body[data-page=reserver] .foot{padding-bottom:calc(100px + env(safe-area-inset-b
 .lc .kind{font-size:10.5px;letter-spacing:.06em}.bar b{font-size:13px}.ltsum .big{flex-wrap:wrap;gap:4px}
 .rw{padding:26px 0}.rw .img{max-width:320px}.note2{display:none}
 }
+
+.indic{display:none}.est .indic{display:block;margin-top:14px;font-size:14px;color:var(--mute);text-align:center}.sum .est{font-size:13px;color:var(--mute);margin-top:4px}
