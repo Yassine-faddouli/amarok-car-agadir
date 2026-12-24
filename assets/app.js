@@ -11,7 +11,7 @@ const LANGS = { fr: ['Français', 'FR', 'fr-FR'], en: ['English', 'EN', 'en-GB']
 let L = LS('amk-lang'); if (!LANGS[L]) L = 'fr';
 let CUR = LS('amk-cur') === 'EUR' ? 'EUR' : 'DH';
 const FR = {}; // original French text of every [data-i] element
-const t = k => { const d = (A.S[L] || {})[k]; return d !== undefined ? d : A.S.fr[k] !== undefined ? A.S.fr[k] : k; };
+const t = k => { const x = !LIVE && ((A.EX || {})[L] || {})[k]; if (x) return x; const d = (A.S[L] || {})[k]; return d !== undefined ? d : A.S.fr[k] !== undefined ? A.S.fr[k] : k; };
 const tf = (k, ...a) => { const v = t(k); return typeof v === 'function' ? v(...a) : v; };
 const loc = () => LANGS[L][2];
 const nf = n => Math.round(n).toLocaleString(L === 'ar' ? 'fr-FR' : loc(), { useGrouping: 'always' }).replace(/\u202f|\u00a0/g, ' ');
@@ -27,13 +27,15 @@ const img = c => c.photo || (c.own ? `${P}img/cars/none.svg` : SMALL ? `${P}img/
 const raw = c => c.photo && /\.jpg/.test(c.photo) ? ' class="raw"' : ''; // plain photo added by the owner (no cut-out)
 
 /* ---------- live prices, stock and card payment: silent until the owner switches them on in /admin ---------- */
-const BASE = A.CARS, FEAT = A.FEATURED; let LIVE = null, READY = false;
+const BASE = A.CARS, FEAT = A.FEATURED, OPT0 = A.OPTS, TIER0 = A.TIERS;
+// his own discounts and option prices; an option he left empty is not offered
+const setRates = j => { A.TIERS = (j && j.tiers) || TIER0; A.OPTS = j && j.opts ? j.opts.map(o => { const b = OPT0.find(x => x.id === o.id); return b && { id: b.id, ic: b.ic, day: o.once ? b.day : o.v || b.day, once: o.once ? o.v || b.once : undefined, free: o.v === 0 ? 1 : 0 }; }).filter(Boolean) : OPT0; }; let LIVE = null, READY = false;
 const liveURL = () => '/api/public' + (PG === 'recherche' || PG === 'reserver' ? `?from=${Q.d1}&to=${Q.d2}&h1=${Q.t1}&h2=${Q.t2}` : '');
 function applyLive(j) {
   LIVE = j && j.on ? j : null;
   // Google waits until the owner has switched his own prices on
   let nr = $('meta[data-wait]'); if (j && j.on === false && !nr) { nr = document.createElement('meta'); nr.name = 'robots'; nr.content = 'noindex'; nr.dataset.wait = ''; document.head.appendChild(nr); } else if (LIVE && nr) nr.remove();
-  if (!LIVE) { A.CARS = BASE; A.FEATURED = FEAT; return; }
+  setRates(LIVE); if (!LIVE) { A.CARS = BASE; A.FEATURED = FEAT; return; }
   const fuel = { essence: 'petrol', diesel: 'diesel', hybride: 'phev', electrique: 'ev' };
   A.CARS = j.cars.filter(c => c.day).map(c => { const b = BASE.find(x => x.id === c.id) || {}; return { id: c.id, name: c.name, cat: c.cat, gear: c.gear || '', seats: c.seats, doors: c.doors, bags: c.bags ?? b.bags ?? 2, fuel: fuel[c.fuel] || '', day: c.day, week: c.week, month: c.month, deposit: c.deposit, top: b.top, photo: c.img, own: !c.builtin }; });
   const ids = A.CARS.map(c => c.id); A.FEATURED = [...new Set([...FEAT.filter(i => ids.includes(i)), ...ids])].slice(0, 6);
@@ -79,7 +81,7 @@ function getQ() {
   return q;
 }
 let Q = getQ();
-const saveQ = () => SS('amk-q', Q);
+const saveQ = () => SS('amk-q', Q); if (/[?&]d1=/.test(location.search)) saveQ();
 const qs = () => new URLSearchParams({ pick: Q.pick, drop: Q.same ? Q.pick : Q.drop, same: Q.same ? 1 : 0, d1: Q.d1, t1: Q.t1, d2: Q.d2, t2: Q.t2, age: Q.age, res: Q.res }).toString();
 const days = () => Math.max(1, Math.ceil((Date.parse(`${Q.d2}T${Q.t2}:00Z`) - Date.parse(`${Q.d1}T${Q.t1}:00Z`)) / 864e5));
 const factor = n => { let f = 1; for (const [d, x] of A.TIERS) if (n >= d) f = x; return f; };
@@ -90,7 +92,17 @@ const perDay = (c, n = days()) => Math.round(priceOf(c, n) / n);
 const eur = v => Math.round(v / A.EUR);
 const isFar = id => (A.PLACES.find(x => x[0] === id) || [])[2] === 'city', far = () => isFar(Q.pick) || (!Q.same && isFar(Q.drop)), hotel = () => Q.pick === 'hotel' || (!Q.same && Q.drop === 'hotel');
 const canCard = () => !!(LIVE && LIVE.pay) && !far();
-const telOk = (cc, v) => { const d = String(v).replace(/\D/g, ''); return cc === '+212' ? /^(0|212|00212)?[5-7]\d{8}$/.test(d) : d.length >= 7 && d.length <= 13; };
+// full international number, whatever way the client typed it (0612…, 212612…, +33 6…, 0033 6…); '' when it cannot be right
+const TLEN = { '+212': [9, 9], '+33': [9, 9], '+34': [9, 9], '+32': [8, 9], '+44': [9, 10], '+49': [7, 12], '+39': [8, 11], '+31': [9, 9], '+1': [10, 10] };
+const telFull = (cc, v) => {
+  const s = String(v).trim(), c = cc.slice(1), [lo, hi] = TLEN[cc] || [7, 12]; let d = s.replace(/\(0\)/, '').replace(/\D/g, '');
+  if (s[0] === '+' || d.startsWith('00')) { d = d.replace(/^00/, ''); if (!d.startsWith(c)) return d.length >= 8 && d.length <= 15 ? '+' + d : ''; d = d.slice(c.length); }
+  else if (d.startsWith(c) && d.length > hi) d = d.slice(c.length);
+  if (cc !== '+39') d = d.replace(/^0+/, '');
+  return d.length >= lo && d.length <= hi && (cc !== '+212' || /^[5-7]/.test(d)) ? '+' + c + d : '';
+};
+const telShow = (cc, v) => telFull(cc, v) || `${cc} ${v}`;
+const telOk = (cc, v) => !!telFull(cc, v), mailOk = v => /^\S+@\S+\.\S+$/.test(String(v).trim()), sameMail = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 const placeName = id => { const p = A.PLACES.find(x => x[0] === id); return p ? (t('pl_' + id) !== 'pl_' + id ? t('pl_' + id) : p[1]) : id; };
 const isAir = id => (A.PLACES.find(x => x[0] === id) || [])[2] === 'air';
 
@@ -105,6 +117,8 @@ function applyLang() {
   $$('[data-ih]').forEach(e => { const k = e.dataset.ih; e.innerHTML = L === 'fr' ? FR['h:' + k] : (D[k] ?? FR['h:' + k]); });
   $$('[data-ip]').forEach(e => { const k = e.dataset.ip; e.setAttribute('placeholder', L === 'fr' ? FR['p:' + k] : (D[k] ?? FR['p:' + k])); });
   $$('[data-ia]').forEach(e => { const k = e.dataset.ia; e.setAttribute('aria-label', L === 'fr' ? FR['a:' + k] : (D[k] ?? FR['a:' + k])); });
+  if (LIVE) { ['t_t', 'v_p'].forEach(k => $$(`[data-i="${k}"]`).forEach(e => e.textContent = t('ov_' + k))); }
+  ['t_n', 'l_n'].forEach(k => $$(`[data-i="${k}"]`).forEach(e => e.hidden = !!LIVE));
   if (LIVE && LIVE.pay) ['h_sub', 'ts3', 'ts3s', 'a1', 'cd4a', 'hw3p', 'cta_p'].forEach(k => $$(`[data-i="${k}"]`).forEach(e => e.textContent = t('ov_' + k)));
   const tt = $('title'); if (tt) { if (!FR.__title) FR.__title = tt.textContent; tt.textContent = L === 'fr' ? FR.__title : (D['title_' + PG] || FR.__title); }
   $$('[data-lang-label]').forEach(e => e.textContent = LANGS[L][1]);
@@ -112,7 +126,7 @@ function applyLang() {
   $$('[data-set-lang]').forEach(b => b.setAttribute('aria-current', b.dataset.setLang === L));
   $$('[data-set-cur]').forEach(b => b.setAttribute('aria-current', b.dataset.setCur === CUR));
 }
-function render() { applyLang(); if (!B.querySelector('[data-sw]:focus-within')) renderSearch(); open24(); if (READY) ({ home, vehicules, recherche, reserver, tarifs, longue, compte, merci }[PG] || (() => 0))(); }
+function render() { applyLang(); $$('[data-wa-link]').forEach(a => a.href = WA(t('wa_hello'))); if (!B.querySelector('[data-sw]:focus-within')) renderSearch(); open24(); if (READY) ({ home, vehicules, recherche, reserver, tarifs, longue, compte, merci }[PG] || (() => 0))(); }
 
 /* ---------- header ---------- */
 function header() {
@@ -134,7 +148,7 @@ const closeDrawer = () => { const d = $('#drawer'); if (d && d.classList.contain
 function toast(m) { let e = $('.toast'); if (!e) { e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); B.appendChild(e); } e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); }
 async function share(id) {
   const c = car(id), u = location.origin + location.pathname.replace(/[^/]*$/, '') + `reserver?car=${id}`;
-  try { if (navigator.share) { await navigator.share({ title: `${c.name} · Amarok Car`, url: u }); return; } await navigator.clipboard.writeText(u); toast(t('copied')); } catch (e) { }
+  try { if (navigator.share) { await navigator.share({ title: `${c.name} · Amarok Car`, url: u }); return; } await navigator.clipboard.writeText(u); toast(t('copied')); } catch (e) { if (e && e.name === 'AbortError') return; const i = document.createElement('textarea'); i.value = u; B.appendChild(i); i.select(); const ok = document.execCommand('copy'); i.remove(); toast(ok ? t('copied') : u); }
 }
 function open24() { $$('[data-open]').forEach(e => e.textContent = t('open24')); }
 
@@ -156,7 +170,7 @@ function swHTML(id) {
     <button class="btn btn-red sw-go" type="submit">${ic('search')}${t('sw_go')}</button>
   </div>
   <div class="sw-row">
-    <label class="mini">${t('sw_age')} <b data-mv="age">${Q.age === '21' ? '21-25' : '26+'}</b>${ic('chev-d', 's')}<select data-k="age" aria-label="${t('sw_age')}"><option value="21"${Q.age === '21' ? ' selected' : ''}>21-25</option><option value="26"${Q.age !== '21' ? ' selected' : ''}>26+</option></select></label>
+    <label class="mini">${t('sw_age')} <b data-mv="age">${iso2(Q.age === '21' ? '21-25' : '26+')}</b>${ic('chev-d', 's')}<select data-k="age" aria-label="${t('sw_age')}"><option value="21"${Q.age === '21' ? ' selected' : ''}>21-25</option><option value="26"${Q.age !== '21' ? ' selected' : ''}>26+</option></select></label>
     <label class="mini">${t('sw_res')} <b data-mv="res">${t('c_' + Q.res)}</b>${ic('chev-d', 's')}<select data-k="res" aria-label="${t('sw_res')}">${RES.map(r => `<option value="${r}"${r === Q.res ? ' selected' : ''}>${t('c_' + r)}</option>`).join('')}</select></label>
     <span class="sp"></span>
     <a class="manage" href="${P}compte">${t('sw_manage')}</a>
@@ -169,6 +183,7 @@ function renderSearch() {
 }
 function bindSearch(f) {
   f.addEventListener('change', e => {
+    $('[data-err]', f).classList.remove('on');
     const k = e.target.dataset.k;
     if (e.target.hasAttribute('data-same')) { Q.same = e.target.checked; if (Q.same) Q.drop = Q.pick; f.classList.toggle('two', !Q.same); saveQ(); return; }
     if (!k) return; Q[k] = e.target.value;
@@ -176,7 +191,7 @@ function bindSearch(f) {
     if (k === 'd1') { if (!Q.d1 || Q.d1 < today()) Q.d1 = today(); if (Q.d2 <= Q.d1) { Q.d2 = addD(Q.d1, 3); $('[data-k=d2]', f).value = Q.d2; } $('[data-k=d2]', f).min = addD(Q.d1, 1); }
     if (k === 'd2' && Q.d2 <= Q.d1) { Q.d2 = addD(Q.d1, 1); e.target.value = Q.d2; }
     $$('[data-fd]', f).forEach(s => s.textContent = fmt(Q[s.dataset.fd]));
-    $('[data-mv=age]', f).textContent = Q.age === '21' ? '21-25' : '26+'; $('[data-mv=res]', f).textContent = t('c_' + Q.res);
+    $('[data-mv=age]', f).textContent = iso2(Q.age === '21' ? '21-25' : '26+'); $('[data-mv=res]', f).textContent = t('c_' + Q.res);
     saveQ();
   });
   $$('input[type=date]', f).forEach(i => i.addEventListener('click', () => { try { i.showPicker(); } catch (e) { } }));
@@ -274,7 +289,7 @@ function recherche() {
       <span class="tag">${ic(isAir(Q.pick) ? 'plane' : 'key', 's')}${isAir(Q.pick) ? t('at_terminal') : t('at_place')}</span>${low ? `<span class="left">${t('last_one')}</span>` : ''}
       <div class="specs"><span title="${t('doors')}">${ic('door')}${c.doors}</span><span title="${t('places')}">${ic('users')}${c.seats}</span><span title="${t('bags')}">${ic('bag')}${c.bags}</span><span>${ic('snow')}${t('ac')}</span>${c.gear ? `<span>${ic('gear')}${gearT(c)}</span>` : ''}${c.fuel ? `<span>${ic('fuel')}${fuelT(c)}</span>` : ''}</div></div>
       <div class="img"><img${raw(c)} src="${img(c)}" alt="${esc(c.name)}" loading="lazy" width="640" height="400"><p class="cap">${esc(c.name)} · ${t('similar')}</p></div>
-      <div class="pbox"><div class="hd2">${t(canCard() ? 'pay_at2' : 'pay_at')}</div><div class="in"><div class="pp"><b>${p}</b><em> ${u}/${t('day')}</em><small>${totS} · ${tf('n_days', n)} · ≈ ${other(tot)}</small></div>
+      <div class="pbox"><div class="hd2">${t(canCard() ? 'pay_at2' : 'pay_at')}</div><div class="in"><div class="pp"><b>${p}</b><em> ${u}/${t('day')}</em><small>${totS} · ${tf('n_days', n)} · ≈ ${other(tot)}${LIVE ? '' : `<br>${t('est_w')}`}</small></div>
       <ul class="ticks"><li>${t('inc_driver')}</li><li>${t(canCard() ? 'inc_nopay2' : 'inc_nopay')}</li><li>${t('inc_cancel')}</li></ul>
       ${out ? `<span class="btn btn-off">${t('sold_out')}</span>` : `<a class="btn btn-red" href="${P}reserver?car=${c.id}&${qs()}">${t('select')}</a>`}</div></div>
       <p class="note2">${far() ? t('dlv') + ' : ' + t('quote') : tf(LIVE ? 'all_in' : 'est_in', n)}</p></article>`;
@@ -283,26 +298,27 @@ function recherche() {
 
 /* ---------- reserver (options + driver) ---------- */
 let BK = null;
+const ME = ['fn', 'ln', 'mail', 'mail2', 'cc', 'tel', 'bd', 'nat']; // the driver stays filled in when the client picks another car
 function reserver() {
   const root = $('#book-root'); if (!root) return;
-  const id = new URLSearchParams(location.search).get('car') || SS('amk-car'); const c = car(id) || A.CARS[0]; const out = free(c) < 1;
-  const sv = SS('amk-bk-' + c.id) || {};
-  if (sv.step === 4 && (performance.getEntriesByType('navigation')[0] || {}).type !== 'reload' && !BK) { sv.step = 2; sv.ref = ''; sv.opts = { driver: 1 }; }
-  if (!BK || BK.car !== c.id) BK = Object.assign({ car: c.id, opts: { driver: 1 }, step: 2, more: false, fn: '', ln: '', mail: '', mail2: '', cc: '+212', tel: '', fl: '', adr: '', bd: '', nat: '', note: '', pay: 'agency', ref: '' }, sv);
+  const id = new URLSearchParams(location.search).get('car') || SS('amk-car'); const c = car(id) || A.CARS[0];
+  const sv = SS('amk-bk-' + c.id) || {}, out = free(c) < 1 && !sv.ref; // his own unpaid attempt holds the car: the server decides
+  if (sv.step === 4 && !['reload', 'back_forward'].includes((performance.getEntriesByType('navigation')[0] || {}).type) && !BK) { sv.step = 2; sv.ref = ''; sv.opts = LIVE ? { driver: 1 } : {}; }
+  if (!BK || BK.car !== c.id) BK = Object.assign({ car: c.id, opts: LIVE ? { driver: 1 } : {}, step: 2, more: false, fn: '', ln: '', mail: '', mail2: '', cc: '+212', tel: '', fl: '', adr: '', bd: '', nat: '', note: '', pay: 'agency', ref: '' }, SS('amk-me') || {}, sv);
   const n = days(), base = priceOf(c, n);
-  const optPrice = o => o.free ? 0 : o.once ? o.once : o.day * n;
+  const optPrice = o => !LIVE || o.free ? 0 : o.once ? o.once : o.day * n;
   const extras = A.OPTS.filter(o => BK.opts[o.id]).reduce((s, o) => s + optPrice(o), 0);
   const total = base + extras, dep = c.deposit || A.DEPOSIT[c.cat];
   if (BK.pay === 'card' && !canCard()) BK.pay = 'agency';
   // in euros the lines are rounded first, then added, so the total is always the sum the client sees
   const totalS = CUR === 'EUR' ? iso2(`${nf(eur(base) + A.OPTS.filter(o => BK.opts[o.id]).reduce((x, o) => x + eur(optPrice(o)), 0))} €`) : money(total);
-  const save = () => SS('amk-bk-' + c.id, BK);
+  const save = () => { SS('amk-bk-' + c.id, BK); SS('amk-me', ME.reduce((o, k) => (o[k] = BK[k], o), {})); };
   const sum = `<aside class="sum"><span class="k">${t('rent_info')}</span><div class="img"><img${raw(c)} src="${img(c)}" alt="${esc(c.name)}" width="640" height="400"></div>
     <h2>${esc(c.name)} <small>${t('similar')}</small></h2><p class="meta"><b>${t('cat_' + c.cat)}</b>${c.gear ? ' · ' + gearT(c) : ''} · ${c.seats} ${t('places')} · ${c.bags} ${t('bags')}</p>
     <div class="lg"><b>${t('dep')} :</b> ${esc(placeName(Q.pick))}<br>${fmt(Q.d1, { day: 'numeric', month: 'short', year: 'numeric' })} · ${Q.t1}</div>
     <div class="lg"><b>${t('ret')} :</b> ${esc(placeName(Q.same ? Q.pick : Q.drop))}<br>${fmt(Q.d2, { day: 'numeric', month: 'short', year: 'numeric' })} · ${Q.t2}</div>
     <span class="k">${t('price_detail')}</span>
-    <div><div class="prow"><span>${tf('rate_n', n)}</span><b>${money(base)}</b></div>${A.OPTS.filter(o => BK.opts[o.id]).map(o => `<div class="prow"><span>${t('o_' + o.id)}</span><b>${o.free ? t('free') : money(optPrice(o))}</b></div>`).join('')}
+    <div><div class="prow"><span>${tf('rate_n', n)}</span><b>${money(base)}</b></div>${A.OPTS.filter(o => BK.opts[o.id]).map(o => `<div class="prow"><span>${t('o_' + o.id)}</span><b>${!LIVE ? t('quote') : o.free ? t('free') : money(optPrice(o))}</b></div>`).join('')}
     ${far() ? `<div class="prow"><span>${t('dlv')}</span><b>${t('quote')}</b></div>` : ''}
     <div class="prow dep"><span>${t('deposit')}</span><b>${money(dep)}</b></div></div>
     <span class="k">${t('final')}</span><div class="final"><span>${t(BK.pay === 'card' ? 'pay_online' : 'pay_pickup')}</span><span class="amt">${totalS}</span></div><p class="eq">≈ ${other(total)}</p>${LIVE ? '' : `<p class="est">${t('indic')}</p>`}</aside>`;
@@ -318,7 +334,7 @@ function reserver() {
       <button class="more-btn" type="button" data-more>${BK.more ? '−' : '+'} ${t('more')}<small>${t('more_s')}</small></button>
       ${BK.more ? `<div class="g2" style="margin-top:12px">${fld('bd', 'bdate', 'date')}${fld('nat', 'nat')}<div class="ff" style="grid-column:1/-1"><label for="b-note">${t('msg')}</label><textarea id="b-note" data-b="note">${esc(BK.note)}</textarea></div></div>` : ''}
     </section>
-    <section><h2 style="font-size:24px;font-weight:900;margin:10px 0 14px">${t('opts')}</h2><div class="opts">${A.OPTS.map(o => `<label class="opt${BK.opts[o.id] ? ' on' : ''}"><span class="chk"><input type="checkbox" data-o="${o.id}"${BK.opts[o.id] ? ' checked' : ''}></span>${ic(o.ic, 'ic')}<span><b>${t('o_' + o.id)}</b><small>${o.once ? t('once') : tf('per_day', money(o.day), money(o.day * n))}</small></span><span class="pr">${o.free ? `<s>${iso2('+' + money(o.day * n))}</s><span class="free">${t('free_up')}</span>` : iso2('+' + money(optPrice(o)))}</span></label>`).join('')}</div>
+    <section><h2 style="font-size:24px;font-weight:900;margin:10px 0 14px">${t('opts')}</h2><div class="opts">${A.OPTS.map(o => `<label class="opt${BK.opts[o.id] ? ' on' : ''}"><span class="chk"><input type="checkbox" data-o="${o.id}"${BK.opts[o.id] ? ' checked' : ''}></span>${ic(o.ic, 'ic')}<span><b>${t('o_' + o.id)}</b><small>${o.once ? t('once') : LIVE ? tf('per_day', money(o.day), money(o.day * n)) : ''}</small></span><span class="pr">${!LIVE ? t('quote') : o.free ? `<s>${iso2('+' + money(o.day * n))}</s><span class="free">${t('free_up')}</span>` : iso2('+' + money(optPrice(o)))}</span></label>`).join('')}</div>
     <p class="hint" style="margin-top:10px;color:var(--mute);font-size:14px">${t(canCard() ? 'opts_note2' : 'opts_note')}</p></section></div>`;
   else if (BK.step === 3) main = `<section class="panel"><h2>${t('pay_title')}</h2><div class="payc">${canCard() ? `<label class="pay${BK.pay === 'card' ? ' on' : ''}"><input type="radio" name="pay" value="card"${BK.pay === 'card' ? ' checked' : ''}><span><b>${t('pay_card')}</b><small>${t('pay_card_s')}</small></span></label>` : ''}<label class="pay${BK.pay !== 'card' ? ' on' : ''}"><input type="radio" name="pay" value="agency"${BK.pay !== 'card' ? ' checked' : ''}><span><b>${t('pay_agency')}</b><small>${t(canCard() ? 'pay_agency_s2' : 'pay_agency_s')}</small></span></label></div><p class="err2" data-berr role="alert" hidden></p>
     <div class="final" style="margin-top:18px"><span>${t('total')}</span><span class="amt">${totalS}</span></div>
@@ -337,17 +353,18 @@ function reserver() {
   const bb = $('[data-back]', root); if (bb) bb.onclick = () => { BK.step = 2; save(); reserver(); scrollTo(0, 0); };
   const rs = $('[data-reset]', root); if (rs) rs.onclick = () => { try { sessionStorage.removeItem('amk-bk-' + c.id); } catch (e) { } };
   const nx = $('[data-next]', root); if (nx) nx.onclick = () => {
+    if (Date.parse(`${Q.d1}T${Q.t1}`) < Date.now()) { toast(t('err_past')); modalSearch(); return; }
     if (BK.step === 2) {
       const bad = []; ['fn', 'ln'].forEach(k => { if (!BK[k].trim()) bad.push(k); });
-      if (!/^\S+@\S+\.\S+$/.test(BK.mail)) bad.push('mail'); if (BK.mail2 !== BK.mail) bad.push('mail2');
+      if (!mailOk(BK.mail)) bad.push('mail'); if (!sameMail(BK.mail2, BK.mail)) bad.push('mail2');
       if (!telOk(BK.cc, BK.tel)) bad.push('tel');
       if (hotel() && !BK.adr.trim()) bad.push('adr');
       const young = BK.bd && `${+BK.bd.slice(0, 4) + 21}${BK.bd.slice(4)}` > Q.d1; if (young) { bad.push('bd'); if (!BK.more) { BK.more = true; save(); reserver(); $('[data-next]').click(); return; } }
       $$('.ff', root).forEach(f => f.classList.toggle('bad', bad.includes(f.dataset.ff)));
-      const m2 = $('[data-ff=mail2] .er', root); if (m2) m2.textContent = BK.mail2 && BK.mail2 !== BK.mail ? t('mail_mismatch') : t('req');
+      const m2 = $('[data-ff=mail2] .er', root); if (m2) m2.textContent = BK.mail2 && !sameMail(BK.mail2, BK.mail) ? t('mail_mismatch') : t('req'); const m1 = $('[data-ff=mail] .er', root); if (m1) m1.textContent = t(BK.mail.trim() ? 'req_mail' : 'req');
       const b2 = $('[data-ff=bd] .er', root); if (b2) b2.textContent = t('age_min');
       if (bad.length) { const f = $(`[data-ff=${bad[0]}]`, root); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { const i = $('input', f); i && i.focus({ preventScroll: true }); }, 400); return; }
-      BK.step = 3; save(); reserver(); scrollTo({ top: 0, behavior: 'smooth' });
+      BK.step = 3; save(); try { history.pushState({ st: 3 }, ''); } catch (e) { } reserver(); scrollTo({ top: 0, behavior: 'smooth' });
     } else if (BK.step === 3) {
       confirmBk(c, n, total, nx, save, totalS);
     }
@@ -357,17 +374,17 @@ function msg(c, n, total) {
   const o = A.OPTS.filter(x => BK.opts[x.id]).map(x => t('o_' + x.id)).join(L === 'ar' ? '، ' : ', ');
   return [tf('wa_hi'), `${t('wa_ref')}${COL()}${BK.ref}`, `${t('wa_car')}${COL()}${c.name} (${[t('cat_' + c.cat), gearT(c)].filter(Boolean).join(L === 'ar' ? '، ' : ', ')})`,
     `${t('dep')}${COL()}${placeName(Q.pick)} · ${fmt(Q.d1)} ${Q.t1}`, `${t('ret')}${COL()}${placeName(Q.same ? Q.pick : Q.drop)} · ${fmt(Q.d2)} ${Q.t2}`,
-    `${t('wa_days')}${COL()}${n}`, o ? `${t('wa_opts')}${COL()}${o}` : '', `${t('total')}${COL()}${total} (${t('pay_pickup')})`, far() ? `${t('dlv')}${COL()}${t('quote')}` : '',
-    `${t('wa_name')}${COL()}${BK.fn} ${BK.ln}`, `${t('tel')}${COL()}${BK.cc} ${BK.tel.replace(/^0+/, '')}`, `${t('mail')}${COL()}${BK.mail}`, BK.fl && isAir(Q.pick) ? `${t('flight_s')}${COL()}${BK.fl}` : '', hotel() && BK.adr ? `${t('adr')}${COL()}${BK.adr}` : '', `${t('wa_age')}${COL()}${Q.age === '21' ? '21-25' : '26+'}`, BK.bd ? `${t('bdate')}${COL()}${fmt(BK.bd)}` : '', BK.nat ? `${t('nat')}${COL()}${BK.nat}` : '', BK.note ? `${t('msg')}${COL()}${BK.note}` : ''].filter(Boolean).join('\n');
+    `${t('wa_days')}${COL()}${n}`, o ? `${t('wa_opts')}${COL()}${o}${LIVE ? '' : ` (${t('quote')})`}` : '', `${t('total')}${COL()}${total} (${LIVE ? '' : t('est_w') + ' · '}${t('pay_pickup')})`, far() ? `${t('dlv')}${COL()}${t('quote')}` : '',
+    `${t('wa_name')}${COL()}${BK.fn} ${BK.ln}`, `${t('tel')}${COL()}${telShow(BK.cc, BK.tel)}`, `${t('mail')}${COL()}${BK.mail}`, BK.fl && isAir(Q.pick) ? `${t('flight_s')}${COL()}${BK.fl}` : '', hotel() && BK.adr ? `${t('adr')}${COL()}${BK.adr}` : '', `${t('wa_age')}${COL()}${iso2(Q.age === '21' ? '21-25' : '26+')}`, BK.bd ? `${t('bdate')}${COL()}${fmt(BK.bd)}` : '', BK.nat ? `${t('nat')}${COL()}${BK.nat}` : '', BK.note ? `${t('msg')}${COL()}${BK.note}` : ''].filter(Boolean).join('\n');
 }
 const newRef = () => 'AMK-' + [...crypto.getRandomValues(new Uint8Array(6))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
-const payload = (c, total, channel) => JSON.stringify({ action: 'create', ref: BK.ref, channel, car: c.id, carName: c.name, from: Q.d1, to: Q.d2, h1: Q.t1, h2: Q.t2, city: Q.pick, ret: Q.same ? Q.pick : Q.drop, opts: A.OPTS.filter(x => BK.opts[x.id]).map(x => x.id), shown: total, age: Q.age, addr: hotel() ? BK.adr : '', nat: BK.nat, bd: BK.bd, drv: !!BK.opts.driver, seat: BK.opts.baby ? 'bebe' : BK.opts.booster ? 'enfant' : '', fl: isAir(Q.pick) ? BK.fl : '', fn: BK.fn, ln: BK.ln, cc: BK.cc, tel: BK.tel, mail: BK.mail, note: [BK.note, Q.res && Q.res !== 'MA' && 'Réside en : ' + (A.S.fr['c_' + Q.res] || Q.res)].filter(Boolean).join(' · '), lang: L });
+const payload = (c, total, channel) => JSON.stringify({ action: 'create', ref: BK.ref, channel, car: c.id, carName: c.name, from: Q.d1, to: Q.d2, h1: Q.t1, h2: Q.t2, city: Q.pick, ret: Q.same ? Q.pick : Q.drop, opts: A.OPTS.filter(x => BK.opts[x.id]).map(x => x.id), shown: total, live: !!LIVE, age: Q.age, addr: hotel() ? BK.adr : '', nat: BK.nat, bd: BK.bd, drv: !!BK.opts.driver, seat: BK.opts.baby ? 'bebe' : BK.opts.booster ? 'enfant' : '', fl: isAir(Q.pick) ? BK.fl : '', fn: BK.fn, ln: BK.ln, cc: '', tel: telShow(BK.cc, BK.tel), mail: BK.mail.trim(), note: [BK.note, Q.res && Q.res !== 'MA' && 'Réside en : ' + (A.S.fr['c_' + Q.res] || Q.res)].filter(Boolean).join(' · '), lang: L });
 const post = body => fetch('/api/booking', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body });
 function toWA(c, n, total) { const a = document.createElement('a'); a.href = WA(msg(c, n, total)); a.target = '_blank'; a.rel = 'noopener'; B.appendChild(a); a.click(); a.remove(); }
 async function confirmBk(c, n, total, btn, save, shown) {
   const done = () => { BK.step = 4; save(); reserver(); scrollTo({ top: 0, behavior: 'smooth' }); };
-  const fail = k => { const e = $('[data-berr]'); btn.disabled = false; btn.textContent = t(BK.pay === 'card' ? 'pay_now' : 'confirm'); if (e) { e.textContent = t(k); e.hidden = false; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
-  BK.ref = BK.ref || newRef(); save();
+  const fail = k => { const e = $('[data-berr]'); btn.disabled = false; btn.textContent = t(BK.pay === 'card' ? 'pay_now' : 'confirm'); if (e) { e.innerHTML = esc(t(k)) + (['err_net', 'err_many'].includes(k) ? ` <a class="lnk" href="${WA(msg(c, n, shown))}" target="_blank" rel="noopener">${t('open_wa')}</a>` : ''); e.hidden = false; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
+  BK.ref = BK.ref || newRef(); save(); saveQ();
   if (!LIVE) { // request mode: WhatsApp first, a copy goes to the back office
     if (/^https?:/.test(location.protocol)) try { post(payload(c, total, 'whatsapp')).catch(() => { }); } catch (e) { }
     toWA(c, n, shown); done(); return;
@@ -379,7 +396,9 @@ async function confirmBk(c, n, total, btn, save, shown) {
   if (j.error === 'full') { try { sessionStorage.removeItem('amk-live'); } catch (e) { } BK.ref = ''; save(); return fail('err_full'); }
   if (j.error === 'pay') { BK.ref = j.ref || BK.ref; BK.pay = 'agency'; done(); toast(t('err_pay')); return; } // booking kept, to be paid at pickup
   if (j.error === 'tel') { BK.step = 2; save(); reserver(); const f = $('[data-ff=tel]'); f.classList.add('bad'); f.scrollIntoView({ block: 'center' }); return; }
-  if (j.error === 'nopay') { BK.pay = 'agency'; save(); reserver(); return fail('err_pay'); }
+  if (j.error === 'nopay') { BK.pay = 'agency'; if (LIVE) LIVE.pay = false; try { sessionStorage.removeItem('amk-live'); } catch (e) { } save(); reserver(); toast(t('err_pay')); return confirmBk(c, n, total, $('[data-next]'), save, shown); }
+  if (j.error === 'price' && j.car) { Object.assign(car(c.id) || {}, j.car); setRates(j); try { sessionStorage.removeItem('amk-live'); } catch (e) { } reserver(); btn = $('[data-next]'); return fail('err_price'); }
+  if (!card && !['full', 'dates'].includes(j.error)) { toWA(c, n, shown); done(); return; }
   fail(j.error === 'dates' ? 'err_dates2' : j.error === 'many' ? 'err_many' : 'err_net');
 }
 
@@ -390,7 +409,7 @@ const recap = b => `<dl class="recap"><div><dt>${t('wa_ref')}</dt><dd dir="ltr">
 let MB = null, MT = 0;
 async function merci() {
   const root = $('#merci-root'); if (!root) return;
-  const u = new URLSearchParams(location.search), ref = u.get('ref') || '', sid = u.get('session_id'), off = u.get('annule') === '1';
+  const u = new URLSearchParams(location.search), ref = u.get('ref') || '', sid = u.get('session_id'), off = u.get('annule') === '1' ;
   const draw = () => { const paid = MB && MB.status === 'payée', wait = !paid && !off && MT < 8 && !!ref;
     root.innerHTML = `<div class="w"><div class="done"><div class="ok${paid || wait ? '' : ' no'}">${ic(paid ? 'check' : wait ? 'clock' : off ? 'x' : 'clock', 'l')}</div><h2>${t(paid ? 'm_paid' : wait ? 'm_wait' : off ? 'm_off' : 'm_late')}</h2><p>${t(paid ? 'm_paid_p' : wait ? 'm_wait_p' : off ? 'm_off_p' : 'm_late_p')}</p>${MB ? recap(MB) : ''}
       <div class="row">${off && MB ? `<a class="btn btn-red" href="${P}recherche">${t('m_retry')}</a>` : ''}<a class="btn btn-wa" href="${WA(`${t('acct_wa')}\n${t('wa_ref')}${COL()}${ref}`)}" target="_blank" rel="noopener">${ic('wa')} WhatsApp</a><a class="btn btn-line" href="tel:${A.PHONE}">${ic('phone')} ${t('call')}</a></div></div></div>`; };
@@ -402,7 +421,8 @@ async function merci() {
 /* ---------- tarifs ---------- */
 function tarifs() {
   const tb = $('#price-table'); if (!tb) return;
-  const ti = $('.tiers'); if (ti) ti.hidden = A.CARS.some(c => c.week || c.month); // his own week/month prices replace the general discounts
+  const ti = $('.tiers'); if (ti) { ti.hidden = A.CARS.some(c => c.week || c.month); // his own week/month prices replace the general discounts
+    if (LIVE) $$('.tier [data-i]', ti).forEach((e, i) => { const p = Math.round(100 - (A.TIERS[i] || [0, 1])[1] * 100); e.textContent = p ? tf('tier_n', p) : t('tier_0'); }); }
   tb.innerHTML = A.CARS.slice().sort((a, b) => a.day - b.day).map(c => `<tr><td>${esc(c.name)}</td><td>${t('cat_' + c.cat)}</td><td>${gearT(c) || '—'}</td><td class="r">${money(perDay(c, 1))}</td><td class="r">${money(perDay(c, 15))}</td><td class="r">${money(c.deposit || A.DEPOSIT[c.cat])}</td></tr>`).join('');
 }
 
@@ -426,7 +446,7 @@ function longue() {
     <div class="ff" style="grid-column:1/-1"><label for="lt-note">${t('lt_note')}</label><textarea id="lt-note" data-l="note">${esc(LT.note)}</textarea></div></div>
     <button class="btn btn-red" type="button" data-lt-send style="margin-top:20px;width:100%">${t('lt_send')}</button><p class="hint" style="margin-top:10px;color:var(--mute);font-size:14px;text-align:center">${t('lt_send_s')}</p></section>
   </div>
-  <aside class="ltsum"><span class="k">${t('lt_your')}</span><h3>${esc(c.name)}</h3><p style="color:var(--mute)">${tf('n_months', LT.dur)} · ${iso2(nf(A.LT.kmYear) + ' km')}/${t('year')}</p>
+  <aside class="ltsum"><span class="k">${t('lt_your')}</span><h3>${esc(c.name)}</h3><p style="color:var(--mute)">${tf('n_months', LT.dur)} · ${iso2(nf(A.LT.kmYear) + (L === 'ar' ? ' كم' : ' km'))}/${t('year')}</p>
     <div class="big"><span>${t('lt_monthly')}</span><span><b>${money(m)}</b>/${t('month')}</span></div>
     ${LT.dur > 1 ? `<div class="save">${ic('check', 's')}${tf('lt_save', Math.round((1 - m / base1) * 100))}</div>` : ''}<hr>
     <div class="prow"><span>${tf('lt_rents', LT.dur)}</span><b>${money(rent)}</b></div><div class="prow"><span>${t('deposit')}</span><b>${money(dep)}</b></div><small>${t('lt_dep_s')}</small><hr>
@@ -436,13 +456,15 @@ function longue() {
   $$('[data-dur]', root).forEach(b => b.onclick = () => { LT.dur = +b.dataset.dur; sv(); const y = scrollY; longue(); scrollTo(0, y); });
   $$('[data-l]', root).forEach(i => i.oninput = () => { LT[i.dataset.l] = i.value; i.closest('.ff') && i.closest('.ff').classList.remove('bad'); sv(); });
   $('[data-lt-send]', root).onclick = () => {
-    const bad = []; ['fn', 'ln', 'start'].forEach(k => { if (!String(LT[k]).trim()) bad.push(k); }); if (LT.start && LT.start < today()) bad.push('start'); if (!/^\S+@\S+\.\S+$/.test(LT.mail)) bad.push('mail'); if (!telOk(LT.cc, LT.tel)) bad.push('tel');
+    const bad = []; ['fn', 'ln', 'start'].forEach(k => { if (!String(LT[k]).trim()) bad.push(k); }); if (LT.start && LT.start < today()) bad.push('start'); if (!mailOk(LT.mail)) bad.push('mail'); if (!telOk(LT.cc, LT.tel)) bad.push('tel');
+    [['mail', LT.mail.trim() ? 'req_mail' : 'req'], ['start', LT.start ? 'req_date' : 'req']].forEach(([k, s]) => { const e = $(`[data-ff=${k}] .er`, root); if (e) e.textContent = t(s); });
     $$('.ff', root).forEach(f => f.classList.toggle('bad', bad.includes(f.dataset.ff)));
     if (bad.length) { $(`[data-ff=${bad[0]}]`, root).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    const txt = [t('lt_wa'), `${t('wa_car')}${COL()}${c.name}`, `${t('lt_s2')}${COL()}${tf('n_months', LT.dur)}`, `${t('lt_start')}${COL()}${fmt(LT.start)}`, `${t('lt_monthly')}${COL()}${money(m)}/${t('month')}`, `${t('lt_total')}${COL()}${money(rent)}`, `${t('wa_name')}${COL()}${LT.fn} ${LT.ln}`, `${t('tel')}${COL()}${LT.cc} ${LT.tel.replace(/^0+/, '')}`, `${t('mail')}${COL()}${LT.mail}`, LT.note ? `${t('msg')}${COL()}${LT.note}` : ''].filter(Boolean).join('\n');
+    const ref = newRef(), txt = [t('lt_wa'), `${t('wa_ref')}${COL()}${ref}`, `${t('wa_car')}${COL()}${c.name}`, `${t('lt_s2')}${COL()}${tf('n_months', LT.dur)}`, `${t('lt_start')}${COL()}${fmt(LT.start)}`, `${t('lt_monthly')}${COL()}${money(m)}/${t('month')}`, `${t('lt_total')}${COL()}${money(rent)}`, `${t('wa_name')}${COL()}${LT.fn} ${LT.ln}`, `${t('tel')}${COL()}${telShow(LT.cc, LT.tel)}`, `${t('mail')}${COL()}${LT.mail}`, LT.note ? `${t('msg')}${COL()}${LT.note}` : ''].filter(Boolean).join('\n');
     const end = new Date(LT.start + 'T12:00:00'); end.setMonth(end.getMonth() + LT.dur); // a copy goes to the back office
-    if (/^https?:/.test(location.protocol)) post(JSON.stringify({ action: 'create', long: LT.dur, car: c.id, carName: c.name, from: LT.start, to: iso(end), h1: '10:00', h2: '10:00', shown: rent, fn: LT.fn, ln: LT.ln, cc: LT.cc, tel: LT.tel, mail: LT.mail, note: LT.note, lang: L })).catch(() => { });
+    if (/^https?:/.test(location.protocol)) post(JSON.stringify({ action: 'create', ref, long: LT.dur, car: c.id, carName: c.name, from: LT.start, to: iso(end), h1: '10:00', h2: '10:00', shown: rent, fn: LT.fn, ln: LT.ln, cc: '', tel: telShow(LT.cc, LT.tel), mail: LT.mail.trim(), note: LT.note, lang: L })).catch(() => { });
     const w = document.createElement('a'); w.href = WA(txt); w.target = '_blank'; w.rel = 'noopener'; B.appendChild(w); w.click(); w.remove();
+    root.innerHTML = `<div class="w"><div class="done"><div class="ok">${ic('check', 'l')}</div><h2>${t('done_t')}</h2><span class="ref">${ref}</span><p>${t('done_p')}</p><div class="row"><a class="btn btn-wa" href="${WA(txt)}" target="_blank" rel="noopener">${ic('wa', 'waf')} ${t('open_wa')}</a><a class="btn btn-line" href="tel:${A.PHONE}">${ic('phone')} ${t('call')}</a></div></div></div>`; root.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 }
 
@@ -450,7 +472,7 @@ function longue() {
 function compte() {
   const f = $('#acct'); if (!f) return;
   f.onsubmit = async e => {
-    e.preventDefault(); const r = $('#ac-ref').value.trim().toUpperCase(), n = $('#ac-name').value.trim(); if (!r || !n) { $('#ac-err').hidden = false; return; } $('#ac-err').hidden = true;
+    e.preventDefault(); const r0 = $('#ac-ref').value.trim().toUpperCase().replace(/^AMK\s*-?\s*/, ''), r = r0 && 'AMK-' + r0, n = $('#ac-name').value.trim(); if (!r || !n) { $('#ac-err').hidden = false; return; } $('#ac-err').hidden = true;
     const link = WA(`${t('acct_wa')}\n${t('wa_ref')}${COL()}${r}\n${t('wa_name')}${COL()}${n}\n${t('acct_what')}${COL()}${$('#ac-act').selectedOptions[0].text}`), view = $('#ac-act').selectedIndex === 0, box = $('#ac-res');
     const b = await status(r, '', { name: n }), hit = !!b;
     box.innerHTML = `${hit ? recap(b) : ''}<p>${t(hit ? 'ac_hit' : 'ac_miss')}</p><a class="btn btn-wa" href="${link}" target="_blank" rel="noopener">${ic('wa')} ${t('open_wa')}</a>`; box.hidden = false; box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -464,7 +486,12 @@ const IO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.
 function reveal() { $$('.rv:not(.in):not([data-o])').forEach(e => { if (IO) { e.dataset.o = 1; IO.observe(e); } else e.classList.add('in'); }); }
 const RD = $('.road2'); if (RD && IO) new IntersectionObserver(es => es.forEach(e => RD.parentElement.classList.toggle('run', e.isIntersecting))).observe(RD);
 
+// the phone's Back button on the last step returns to the previous step, not out of the booking
+addEventListener('popstate', () => { if (PG === 'reserver' && BK && BK.step === 3) { BK.step = 2; reserver(); scrollTo(0, 0); } });
+
 /* ---------- boot ---------- */
+addEventListener('pageshow', e => { if (!e.persisted) return; // phone "Back": the page returns frozen as it was
+  closeDrawer(); closeModal(); const l = LS('amk-lang'), m = LS('amk-cur'); if (LANGS[l]) L = l; if (m) CUR = m === 'EUR' ? 'EUR' : 'DH';
+  Q = getQ(); render(); reveal(); loadLive().then(() => { render(); reveal(); }); });
 capture(); header(); render(); reveal(); loadLive().then(() => { render(); reveal(); });
-$$('[data-wa-link]').forEach(a => a.href = WA(t('wa_hello')));
 })();

@@ -1,5 +1,5 @@
-import { checkKey, account, setPassword, pwOk, setEmail, emailOk, mailerReady, startReset, finishReset } from './_auth.js';
-import { tooMany, hit, ip } from './_store.js';
+import { checkKey, newPass, account, setPassword, pwOk, setEmail, emailOk, mailerReady, startReset, finishReset } from './_auth.js';
+import { tooMany, hit, ip, lockedOut, letIn } from './_store.js';
 const SITE = 'Amarok Car';
 
 export default async function handler(req, res) {
@@ -18,15 +18,18 @@ export default async function handler(req, res) {
     if (req.method === 'POST' && b.op === 'reset') {
       if (!pwOk(b.password)) return res.status(400).json({ error: 'Le mot de passe doit faire au moins 8 caractères.' });
       if (!(await finishReset(String(b.token || ''), b.password))) return res.status(400).json({ error: 'Ce lien a expiré ou a déjà servi. Refaites une demande.' });
-      return res.status(200).json({ ok: true });
+      return res.status(200).json({ ok: true, pass: await newPass() });
     }
     // signed in
-    const lk = 'lg' + ip(req); if (tooMany(lk, 10, 6e5)) return res.status(429).json({ error: 'Trop d’essais. Réessayez dans 10 minutes.' });
-    if (!(await checkKey(req.headers['x-admin-key']))) { hit(lk); return res.status(401).json({ error: 'auth' }); }
+    if (!req.headers['x-admin-key']) return res.status(401).json({ error: 'auth' });
+    if (lockedOut(req)) return res.status(429).json({ error: 'Trop d’essais. Réessayez dans 10 minutes.' });
+    if (!(await checkKey(req.headers['x-admin-key']))) return res.status(401).json({ error: 'auth' });
+    letIn(req);
+    if (b.op === 'login') return res.status(200).json({ pass: await newPass() });
     if (req.method === 'GET') { const a = await account(true); return res.status(200).json({ email: a.email || '', custom: !!a.hash, mailer: mailerReady() }); }
     if (b.op === 'password') {
       if (!pwOk(b.password)) return res.status(400).json({ error: 'Le mot de passe doit faire au moins 8 caractères.' });
-      await setPassword(b.password); return res.status(200).json({ ok: true });
+      await setPassword(b.password); return res.status(200).json({ ok: true, pass: await newPass() });
     }
     if (b.op === 'email') {
       if (!emailOk(b.email)) return res.status(400).json({ error: 'Adresse email non valide.' });

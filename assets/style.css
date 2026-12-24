@@ -526,7 +526,7 @@ picture{display:contents}
 .panel{padding:22px 18px}
 .opt{grid-template-columns:auto 1fr auto;padding:14px}
 .opt .ic{display:none}
-.cbar .w{gap:12px;min-height:78px}.cbar .tot b{font-size:21px}.cbar .btn{font-size:15px;padding:0 14px}.cbar .msg{display:none}
+.cbar .w{gap:12px;min-height:78px}.cbar .tot b{font-size:21px}.cbar .btn{font-size:14px;letter-spacing:0;padding:0 10px;white-space:normal;line-height:1.2}.cbar .msg{display:none}
 .leg>*{padding:0 10px}.leg .k{display:none}
 .pbox .pp b{font-size:44px}
 .tiers,.ltc,.durs{grid-template-columns:1fr 1fr}

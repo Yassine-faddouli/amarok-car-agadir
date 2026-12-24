@@ -1,10 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import { checkKey, configured } from './_auth.js';
-import { blobReady, db, mutate, forget, Stop, cleanCar, STATUSES, HARD, clean, isoOk, hmOk, REF, newRef, log, phone, putFile, delFile, freeUnits, rentalDays, price, settle, open, manzaOn, manzaKey, manzaFromEnv, setManzaKey, testManzaKey, casaNow, tooMany, hit, ip } from './_store.js';
+import { OPTS, TIERS } from './_fleet.js';
+import { tiersOf, optsOf, blobReady, db, mutate, forget, Stop, cleanCar, STATUSES, HARD, clean, isoOk, hmOk, REF, newRef, log, phone, putFile, delFile, freeUnits, rentalDays, price, settle, open, manzaOn, manzaKey, manzaFromEnv, setManzaKey, testManzaKey, casaNow, lockedOut, letIn } from './_store.js';
 
 async function state(d) {
   const k = await manzaKey();
-  return { settings: d.settings, fleet: [...d.fleet].sort((a, b) => a.order - b.order), bookings: d.bookings.map(({ tag, ...b }) => b).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')), blocks: d.blocks, statuses: STATUSES, today: casaNow(),
+  return { settings: d.settings, rates: { tiers: tiersOf(d.settings), opts: OPTS.map(o => ({ id: o.id, once: !!o.once, v: (optsOf(d.settings).find(x => x.id === o.id) || { v: null }).v })), exT: !d.settings.tiers, exO: !d.settings.opts }, fleet: [...d.fleet].sort((a, b) => a.order - b.order), bookings: d.bookings.map(({ tag, ...b }) => b).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')), blocks: d.blocks, statuses: STATUSES, today: casaNow(),
     manza: !!k, manzaInfo: k ? { end: k.slice(-4), live: !k.startsWith('sk_test'), env: manzaFromEnv() } : null };
 }
 const bad = (error, code = 400, more = {}) => { throw new Stop(code, { error, ...more }); };
@@ -28,6 +29,8 @@ const OPS = {
     if (x.showFleet !== undefined) n.showFleet = !!x.showFleet;
     if (x.showFleet === false) n.payOnline = false; // card payment needs the owner's prices
     if (x.payOnline !== undefined) n.payOnline = !!x.payOnline;
+    if (x.opts) { n.opts = {}; for (const o of OPTS) { const v = x.opts[o.id]; if (v === null || v === '' || v === undefined) n.opts[o.id] = null; else { const k = Math.round(Number(v)); if (!(k >= 0 && k <= 20000)) bad('Prix d’option incorrect.'); n.opts[o.id] = k; } } }
+    if (x.tiers) { const p = x.tiers.slice(0, TIERS.length - 1).map(Number); if (p.length !== TIERS.length - 1 || p.some(v => !(v >= 0 && v <= 80))) bad('Remise incorrecte : un pourcentage entre 0 et 80.'); if (p.some((v, i) => i && v < p[i - 1])) bad('Une location plus longue ne peut pas avoir une remise plus petite.'); n.tiers = TIERS.map(([d], i) => [d, i ? Math.round(100 - p[i - 1]) / 100 : 1]); }
     if (n.payOnline && !n.showFleet) bad('Activez d’abord vos prix et votre stock : le paiement en a besoin.');
     if (n.showFleet && !d.fleet.some(c => c.visible && c.units > 0 && c.day)) bad('Ajoutez au moins une voiture visible, avec un prix et 1 unité ou plus, avant d’activer.');
   },
@@ -68,7 +71,7 @@ const OPS = {
     if (!name) bad('Nom du client requis.');
     if (!b.force && freeUnits(d, car, q) < 1) bad('Plus aucune ' + car.name + ' libre sur ces dates. Enregistrer quand même ?', 409, { conflict: true });
     const n = { ref: newRef(d), createdAt: new Date().toISOString(), channel: 'agence', live: true, lang: 'fr', status: HARD.includes(x.status) ? x.status : 'confirmée', carId: car.id, carName: car.name, ...q,
-      city: clean(x.city, 40), name, tel: tel(x.tel), wa: tel(x.tel), mail: '', note: '', adminNote: clean(x.note, 600), total: amount(x.total) ?? price(car, q.days), deposit: car.deposit, history: [] };
+      city: clean(x.city, 40), name, tel: tel(x.tel), wa: tel(x.tel), mail: '', note: '', adminNote: clean(x.note, 600), total: amount(x.total) ?? price(car, q.days, tiersOf(d.settings)), deposit: car.deposit, history: [] };
     log(n, n.status, 'admin · réservation manuelle'); d.bookings.push(n); return { ref: n.ref };
   },
   block(d, b) {
@@ -83,9 +86,11 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   try {
     if (!blobReady()) return res.status(503).json({ error: 'Stockage pas encore connecté (Vercel Blob).' });
+    if (!req.headers['x-admin-key']) return res.status(401).json({ error: 'auth' }); // no storage read for a stranger
     if (!(await configured())) return res.status(503).json({ error: 'Admin pas encore configuré (ADMIN_KEY manquante sur Vercel).' });
-    const lk = 'lg' + ip(req); if (tooMany(lk, 10, 6e5)) return res.status(429).json({ error: 'Trop d’essais. Réessayez dans 10 minutes.' });
-    if (!(await checkKey(req.headers['x-admin-key']))) { hit(lk); return res.status(401).json({ error: 'auth' }); }
+    if (lockedOut(req)) return res.status(429).json({ error: 'Trop d’essais. Réessayez dans 10 minutes.' });
+    if (!(await checkKey(req.headers['x-admin-key']))) return res.status(401).json({ error: 'auth' });
+    letIn(req);
 
     if (req.method === 'GET') return res.status(200).json(await state(await settle(await db(), open)));
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });

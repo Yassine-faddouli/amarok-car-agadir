@@ -1,6 +1,6 @@
 // Admin login: the owner's own password (hashed, private blob) once he sets one, else the ADMIN_KEY env var.
 // Forgotten password: a one-time link (30 min) sent to the owner's email.
-import { timingSafeEqual, scryptSync, randomBytes, createHash } from 'node:crypto';
+import { timingSafeEqual, scryptSync, randomBytes, createHash, createHmac } from 'node:crypto';
 import { readJSON, write } from './_store.js';
 
 const P = 'secret/admin.json', R = 'secret/reset.json';
@@ -17,7 +17,11 @@ async function saveAccount(a) { await write(P, a); CACHE = a; AT = Date.now(); }
 
 export const configured = async () => !!((await account()).hash || process.env.ADMIN_KEY);
 const tidy = pw => String(pw ?? '').normalize('NFC').trim();
-const match = (a, k) => a.hash && a.salt ? eq(hashPw(k, a.salt), a.hash) : !!process.env.ADMIN_KEY && eq(k, process.env.ADMIN_KEY);
+// the browser keeps a signed pass (30 days), never the password. A new password cancels every pass.
+const DAYS = 30, sign = (a, exp) => createHmac('sha256', sha('amk-pass' + (a.hash || process.env.ADMIN_KEY || randomBytes(16)))).update(String(exp)).digest('hex');
+export const newPass = async () => { const exp = Date.now() + DAYS * 864e5; return `s.${exp}.${sign(await account(true), exp)}`; };
+const passOk = (a, k) => { const m = /^s\.(\d{13})\.([0-9a-f]{64})$/.exec(k); return !!m && +m[1] > Date.now() && eq(sign(a, m[1]), m[2]); };
+const match = (a, k) => k.startsWith('s.') && passOk(a, k) || (a.hash && a.salt ? eq(hashPw(k, a.salt), a.hash) : !!process.env.ADMIN_KEY && eq(sha(k), sha(process.env.ADMIN_KEY)));
 // the browser sends the password URL-encoded, so accents, Arabic letters and symbols travel safely in a header
 export async function checkKey(h) {
   h = String(h || ''); if (!h || h.length > 1500) return false;

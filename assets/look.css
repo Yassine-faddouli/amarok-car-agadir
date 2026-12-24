@@ -282,5 +282,29 @@ img.raw{object-fit:cover!important;border-radius:14px;height:auto;aspect-ratio:1
 .rv{transform:translateY(12px);transition-duration:.4s}
 .hero .eyebrow,.hero h1,.hero .sub,.hero .hc,.hero .sw{animation-duration:.45s;animation-delay:0s}.hero .stage{animation-duration:.8s;animation-delay:0s}.lamp{animation-delay:.8s}
 .sw{box-shadow:0 14px 28px -14px rgba(60,8,4,.5)}}
-@media(hover:none){.card:hover,.wy:hover,.pt:hover,.rw:hover,.q:hover{transform:none;box-shadow:var(--sh)}.card:hover .ph img,.rw:hover .img img{transform:none}.card .ph::before,.rw .img::before,.sum .img::before{transition:none}.card:hover .ph::before{opacity:.13;clip-path:polygon(66% 0,100% 0,100% 100%,40% 100%)}[dir=rtl] .card:hover .ph::before{clip-path:polygon(0 0,34% 0,60% 100%,0 100%)}.pt:hover .ic{background:none;color:inherit;box-shadow:none}}
+@media(hover:none){.card:hover,.wy:hover,.pt:hover,.rw:hover,.q:hover{transform:none;box-shadow:var(--sh)}.card:hover .ph img,.rw:hover .img img{transform:none}.card .ph::before,.rw .img::before,.sum .img::before{transition:none}.card:hover .ph::before{opacity:.13;clip-path:polygon(66% 0,100% 0,100% 100%,40% 100%)}[dir=rtl] .card:hover .ph::before{clip-path:polygon(0 0,34% 0,60% 100%,0 100%)}.pt:hover .ic{background:var(--tint);color:var(--red);box-shadow:none}}
 @media(max-width:640px){.leg .pl{white-space:normal;line-height:1.25;font-size:14px}.lc .pm{font-size:12px}.lc .pm b{font-size:14.5px}}
+
+/* phone layout check, 24 Dec */
+@media(max-width:640px){.cbar .btn{white-space:normal;letter-spacing:0;line-height:1.2;min-width:0;font-size:14px}
+.lc .pm{white-space:normal}.lc .pm b{white-space:nowrap}
+.dt .d,.dt .t,.dt .t select{align-self:stretch;min-height:56px}
+.filters .f:has(select){grid-column:1/-1}.filters .f select{font-size:16px;flex:1}
+body[data-page=credits] .tbl th:nth-child(n),body[data-page=credits] .tbl td:nth-child(n){display:table-cell;font-size:12px;padding:10px 8px;white-space:normal;overflow-wrap:anywhere}
+.foot li a{display:inline-block;padding:9px 0}.copy a{display:inline-block;padding:14px 6px}.fc a{padding:10px 0;margin:0}.done a.lnk{display:inline-block;padding:13px 0}.bd a.lnk{padding:10px 0}.btn-sm{min-height:44px}.hd .brand{min-height:44px;justify-content:center}label.chk{min-height:44px}}
+@media(max-width:430px){.tbl th,.tbl td{padding-inline:6px}.tbl th{letter-spacing:0;font-size:11px}}
+@media(max-width:359px){.mbar{gap:6px;padding-inline:6px}.mbar a{font-size:13px;gap:4px;padding:0 4px}.mbar .i{width:15px;height:15px}.boxes{grid-template-columns:minmax(0,1fr)}.bx{min-width:0;padding:22px 18px}.bx .big{font-size:20px;overflow-wrap:anywhere}.tbl th,.tbl td{padding-inline:4px;font-size:12px}.tbl th{font-size:10px}}
+h2 .n{flex:none}
+@media(min-width:981px){[dir=rtl] .hero h1{max-width:470px}}
+@media(hover:none){.btn-line:hover{background:#fff;color:var(--ink);transform:none}.btn-red:hover::after{left:-60%;transition:none}}
+.drawer .bg{cursor:pointer}.ff input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}
+@media(orientation:landscape) and (max-height:500px){.w{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}
+/* results on a phone: one compact card per car, price and button on the same line */
+@media(max-width:640px){
+.rw{margin:14px 0}.rw .info{padding:18px 0 0}.rw h2{font-size:23px}.rw .nm{gap:8px 10px}.rw .sim{font-size:12.5px}.rw .tag{display:none}.rw .info .specs{margin-top:10px;gap:6px 14px;font-size:14px}
+.rw .img{padding:2px 20px 8px}.rw .img img{max-width:290px}
+.rw .pbox{margin:0 0 18px;box-shadow:none;border-radius:0;overflow:visible}.rw .pbox .hd2,.rw .ticks{display:none}
+.rw .pbox .in{padding:14px 0 0;border-top:1px solid #F0E9E5;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.rw .pp{text-align:start}.rw .pp b{font-size:32px}.rw .pp em{font-size:14px}.rw .pp small{margin-top:4px;font-size:12.5px;line-height:1.35}
+.rw .pbox .btn{width:auto;min-height:50px;font-size:14px;letter-spacing:0;padding:0 18px}
+.lc .tickm{top:auto;bottom:46px;inset-inline-end:16px}.tiers .tier:last-child{grid-column:1/-1}}

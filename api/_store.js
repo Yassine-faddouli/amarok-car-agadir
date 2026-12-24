@@ -22,7 +22,8 @@ export const write = (p, o) => put(p, JSON.stringify(o), { ...opt, allowOverwrit
 export const putFile = (p, buf, type) => put(p, buf, { access: 'private', contentType: type, addRandomSuffix: false, allowOverwrite: true });
 export async function getFile(p) { try { const r = await get(p, { access: 'private' }); return r && r.statusCode === 200 ? r : null; } catch { return null; } }
 export async function delFile(p) { try { await del(p); } catch {} }
-export const clean = (v, n = 200) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
+// text only; a half emoji left by the cut is removed (it made the admin page crash)
+export const clean = (v, n = 200) => String(v === null || typeof v === 'object' ? '' : v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n).replace(/\p{Cs}/gu, '');
 export const isoOk = v => { const s = String(v || ''); if (!/^20\d{2}-\d{2}-\d{2}$/.test(s)) return ''; const d = new Date(s + 'T12:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s ? s : ''; };
 export const hmOk = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || '')) ? String(v) : '';
 export class Stop extends Error { constructor(code, body) { super(body.error || 'stop'); this.code = code; this.body = body; } }
@@ -126,7 +127,7 @@ export function holds(b, s, now = Date.now()) {
   const age = now - Date.parse(b.createdAt);
   // a card payment keeps the car until Manza answers that it was not paid (see settle), one day at most
   if (b.status === 'paiement en cours') return age < (b.sessionId ? 1440 : (s.holdCardMin || 30)) * 6e4;
-  if (b.status === 'en attente') return !b.long && age < (s.holdPendingH || 48) * 36e5;
+  if (b.status === 'en attente') return !b.long && !b.soft && age < (s.holdPendingH || 48) * 36e5;
   return false;
 }
 // units still free over the whole period, to the hour (a car back at 18:00 cannot leave at 09:00 the same day)
@@ -141,26 +142,33 @@ export function freeUnits(d, car, q, except) {
 }
 // Same rule as the site (assets/app.js priceOf): own week/month price if set, else day price with the duration discount.
 // A shorter stay never costs more than the next step (6 days ≤ 7 days, 29 days ≤ 30 days).
-function flat(car, n) {
+function flat(car, n, T) {
   if (n >= 30 && car.month) return Math.round(car.month * n / 30);
   if (n >= 7 && car.week) return Math.round(car.week * n / 7);
   if (!car.day) return null;
-  let f = 1; for (const [d, x] of TIERS) if (n >= d) f = x;
+  let f = 1; for (const [d, x] of T) if (n >= d) f = x;
   return Math.round(car.day * f / 5) * 5 * n;
 }
-export function price(car, n) {
+// his own discounts and option prices (admin, « Flotte & prix »); the examples from data.js until he saves them
+export const tiersOf = s => s.tiers || TIERS;
+export const optsOf = s => OPTS.map(o => { const v = s.opts && o.id in s.opts ? s.opts[o.id] : o.free ? 0 : o.once || o.day; return { id: o.id, once: !!o.once, v }; }).filter(o => o.v !== null);
+export function price(car, n, T = TIERS) {
   if (!car || !n) return null;
-  const a = [n, ...TIERS.map(t => t[0]).filter(d => d > n)].map(d => flat(car, d)).filter(Boolean); return a.length ? Math.min(...a) : null;
+  const a = [n, ...T.map(t => t[0]).filter(d => d > n)].map(d => flat(car, d, T)).filter(Boolean); return a.length ? Math.min(...a) : null;
 }
 export const far = b => FAR.includes(b.city) || FAR.includes(b.ret); // delivery outside Agadir: price on request, so no card payment online
 export const cleanOpts = a => (Array.isArray(a) ? OPTS.filter(o => a.includes(o.id)).map(o => o.id) : []);
-export const optsTotal = (ids, n) => OPTS.filter(o => ids.includes(o.id)).reduce((s, o) => s + (o.free ? 0 : o.once ? o.once : o.day * n), 0);
+export const optsTotal = (ids, n, s = {}) => optsOf(s).filter(o => ids.includes(o.id)).reduce((t, o) => t + (o.once ? o.v : o.v * n), 0);
 
 /* ---------- limits per visitor (memory of this server only: cheap, stops the obvious floods) ---------- */
 const HITS = new Map();
 export const ip = req => String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
 export function tooMany(key, max, ms) { const now = Date.now(), a = (HITS.get(key) || []).filter(t => now - t < ms); HITS.set(key, a); if (HITS.size > 5000) HITS.clear(); return a.length >= max; }
 export function hit(key) { HITS.set(key, [...(HITS.get(key) || []), Date.now()]); }
+// sign-in: 10 wrong passwords per 10 minutes and 40 per day for one visitor. Counted before the check, given back when it is right.
+const LK = req => ['lg' + ip(req), 'ld' + ip(req)];
+export const lockedOut = req => { const [a, b] = LK(req); if (tooMany(a, 10, 6e5) || tooMany(b, 40, 864e5)) return true; hit(a); hit(b); return false; };
+export const letIn = req => LK(req).forEach(k => (HITS.get(k) || []).pop());
 export const ipTag = req => createHash('sha256').update('amk' + ip(req)).digest('hex').slice(0, 10);
 
 /* ---------- Manza (same flow as Amarok Spa) ---------- */
@@ -214,7 +222,7 @@ export async function createCheckout(b, origin) {
 }
 export async function checkoutPaid(id) {
   const s = await mz('GET', 'api/checkout_sessions/' + encodeURIComponent(id));
-  const paid = ['clearing', 'complete', 'completed', 'paid', 'succeeded', 'settled'].includes(String(s.status)) || !!s.completed_at || !!(s.transaction && /succe|paid|complete|clear|settl/i.test(s.transaction.status || ''));
+  const paid = ['clearing', 'complete', 'completed', 'paid', 'succeeded', 'settled'].includes(String(s.status)) || !!s.completed_at || !!(s.transaction && /^(succeeded|successful|success|paid|completed?|cleared|clearing|settled)$/i.test(s.transaction.status || ''));
   return { paid, status: s.status, card: s.transaction && s.transaction.card_last_four ? `${s.transaction.card_brand || 'Carte'} •••• ${s.transaction.card_last_four}` : '' };
 }
 // Ask Manza about card bookings: paid ones become "payée", the ones left unpaid free the car.
