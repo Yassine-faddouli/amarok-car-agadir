@@ -237,7 +237,8 @@ function vehicules() {
   function grid() {
     const norm = v => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const s = norm(QTXT).trim();
-    const list = A.CARS.filter(c => (CAT === 'all' || c.cat === CAT) && (!s || norm([c.name, c.id, c.cat, c.fuel, t('cat_' + c.cat), gearT(c), fuelT(c), c.seats + ' ' + t('places'), c.gear === 'auto' ? 'auto bva automatic' : ''].join(' ')).includes(s)));
+    const hay = c => norm([c.name, c.id, c.cat, c.fuel, t('cat_' + c.cat), gearT(c), fuelT(c), c.seats + ' ' + t('places'), c.gear === 'auto' ? 'auto bva automatic' : ''].join(' ')), inCat = A.CARS.filter(c => CAT === 'all' || c.cat === CAT);
+    let list = inCat.filter(c => !s || hay(c).includes(s)); if (!list.length) list = inCat.filter(c => s.split(/\s+/).every(w => (' ' + hay(c)).includes(' ' + w))); // « duster automatique »
     $('#fleet-count').textContent = tf('n_cars', list.length);
     $('#fleet-grid').innerHTML = list.length ? list.map(c => card(c, { kind: 1, share: 1, badge: true })).join('') : `<p class="empty">${t('no_car')}</p>`;
     reveal();
@@ -276,7 +277,7 @@ function recherche() {
   list();
   function list() {
     let l = A.CARS.filter(c => (F.cat === 'all' || c.cat === F.cat) && (!F.auto || c.gear === 'auto') && (!F.big || c.seats > 5));
-    const sz = c => c.seats * 10 + c.bags;
+    const sz = c => c.seats * 10 + c.bags + (c.cat === 'van' ? 45 : 0); // a van has 2 seats but is not a small car
     l.sort(F.sort === 'price' ? (a, b) => a.day - b.day : F.sort === 'price-d' ? (a, b) => b.day - a.day : F.sort === 'small' ? (a, b) => sz(a) - sz(b) : (a, b) => sz(b) - sz(a));
     l.sort((a, b) => (free(b) > 0) - (free(a) > 0)); // booked-out cars go last
     $('[data-cnt]', root).textContent = `${tf('n_cars', l.length)} · ${tf('n_days', n)}`;
@@ -357,7 +358,7 @@ function reserver() {
     if (Date.parse(`${Q.d1}T${Q.t1}`) < Date.now()) { toast(t('err_past')); modalSearch(); return; }
     if (BK.step === 2) {
       const bad = []; ['fn', 'ln'].forEach(k => { if (!BK[k].trim()) bad.push(k); });
-      if (!mailOk(BK.mail)) bad.push('mail'); if (!sameMail(BK.mail2, BK.mail)) bad.push('mail2');
+      if (!mailOk(BK.mail)) bad.push('mail'); if (!BK.mail2.trim() || !sameMail(BK.mail2, BK.mail)) bad.push('mail2');
       if (!telOk(BK.cc, BK.tel)) bad.push('tel');
       if (hotel() && !BK.adr.trim()) bad.push('adr');
       const young = BK.bd && `${+BK.bd.slice(0, 4) + 21}${BK.bd.slice(4)}` > Q.d1; if (young) { bad.push('bd'); if (!BK.more) { BK.more = true; save(); reserver(); $('[data-next]').click(); return; } }
@@ -410,7 +411,8 @@ const recap = b => `<dl class="recap"><div><dt>${t('wa_ref')}</dt><dd dir="ltr">
 let MB = null, MT = 0;
 async function merci() {
   const root = $('#merci-root'); if (!root) return;
-  const u = new URLSearchParams(location.search), ref = u.get('ref') || '', sid = u.get('session_id'), off = u.get('annule') === '1' ;
+  const u = new URLSearchParams(location.search), ref = u.get('ref') || '', sid = u.get('session_id'), off = u.get('annule') === '1';
+  if (!ref) { location.replace(`${P}compte`); return; }
   const draw = () => { const paid = MB && MB.status === 'payée', wait = !paid && !off && MT < 8 && !!ref;
     root.innerHTML = `<div class="w"><div class="done"><div class="ok${paid || wait ? '' : ' no'}">${ic(paid ? 'check' : wait ? 'clock' : off ? 'x' : 'clock', 'l')}</div><h2>${t(paid ? 'm_paid' : wait ? 'm_wait' : off ? 'm_off' : 'm_late')}</h2><p>${t(paid ? 'm_paid_p' : wait ? 'm_wait_p' : off ? 'm_off_p' : 'm_late_p')}</p>${MB ? recap(MB) : ''}
       <div class="row">${off && MB ? `<a class="btn btn-red" href="${P}recherche">${t('m_retry')}</a>` : ''}<a class="btn btn-wa" href="${WA(`${t('acct_wa')}\n${t('wa_ref')}${COL()}${ref}`)}" target="_blank" rel="noopener">${ic('wa')} WhatsApp</a><a class="btn btn-line" href="tel:${A.PHONE}">${ic('phone')} ${t('call')}</a></div></div></div>`; };
@@ -487,6 +489,8 @@ const IO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.
 function reveal() { $$('.rv:not(.in):not([data-o])').forEach(e => { if (IO) { e.dataset.o = 1; IO.observe(e); } else e.classList.add('in'); }); }
 const RD = $('.road2'); if (RD && IO) new IntersectionObserver(es => es.forEach(e => RD.parentElement.classList.toggle('run', e.isIntersecting))).observe(RD);
 
+// already on the results: the bottom button goes to the first car instead of reloading the page
+if (PG === 'recherche') document.addEventListener('click', e => { const a = e.target.closest('.mbar .go'), r = $('.rw'); if (a && r) { e.preventDefault(); scrollTo({ top: r.getBoundingClientRect().top + scrollY - 84, behavior: 'smooth' }); } });
 // the phone's Back button on the last step returns to the previous step, not out of the booking
 addEventListener('popstate', () => { if (PG === 'reserver' && BK && BK.step === 3) { BK.step = 2; reserver(); scrollTo(0, 0); } });
 

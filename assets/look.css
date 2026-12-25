@@ -101,7 +101,7 @@
 .rw .img{position:relative;isolation:isolate;max-width:none;align-self:stretch;display:grid;align-content:center;padding:18px 4px}
 .rw .img::before{border-radius:0;clip-path:polygon(34% 0,100% 0,78% 100%,12% 100%);opacity:.1}
 .rw:hover .img::before{opacity:.95}
-.rw .img img{filter:none;aspect-ratio:auto;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.rw .img img{filter:none;aspect-ratio:auto 720/446;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .rw:hover .img img{transform:scale(1.04)}
 .rw .cap{display:none}
 .rw .pbox{margin:22px 0;border:0;border-radius:18px;box-shadow:0 1px 2px rgba(40,12,8,.08),0 16px 34px -16px rgba(40,12,8,.35)}
@@ -116,7 +116,7 @@
 .sum{background:#fff;border-radius:22px;box-shadow:var(--sh);padding:22px}
 .sum .img{position:relative;isolation:isolate;margin:0 -22px;padding:0 14px}
 .sum .img::before{border-radius:0;clip-path:polygon(40% 0,100% 0,74% 100%,14% 100%);opacity:.95}
-.sum .img img{aspect-ratio:auto;filter:none}
+.sum .img img{aspect-ratio:auto 720/446;filter:none}
 .final{background:var(--ink);color:#fff;border-radius:16px;box-shadow:0 16px 28px -16px rgba(20,8,4,.8)}
 .final .amt{border:0;background:var(--redg)}
 .panel,.inc,.opts,.done,.hours,.bx,.tier,.q,.tbl,.know li,.chart,.fc,.lc,.dur,.pt,.how li,.wy{border-color:transparent;box-shadow:var(--sh)}
@@ -251,7 +251,7 @@ img.raw{object-fit:cover!important;border-radius:14px;height:auto;aspect-ratio:1
 .hero h1{font-size:clamp(38px,11.4vw,48px);margin-top:10px}.hero .sub{font-size:15.5px;margin-top:10px;max-width:330px}
 .hero .big{display:none}.hero .stage::before{content:"AGADIR";position:absolute;z-index:-1;left:-4px;top:-6%;font-size:31vw;font-weight:900;line-height:.8;letter-spacing:-.045em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.26)}
 .hero .slab{width:46%}
-.hero .stage{position:relative;inset:auto;top:auto;width:calc(100% + 56px);margin-inline:-14px -42px;margin-top:-4px}
+.hero .stage{position:relative;inset:auto;top:auto;width:calc(100% + 56px);margin:-4px -30px 0 -26px}
 .hero .w{display:flex;flex-direction:column}.hero .txt{order:0}.hero .stage{order:1}.hero [data-search]{order:2;margin-top:-10px}
 .sw{padding:20px 16px 10px;border-radius:22px}.box,.sw-go{height:58px;min-height:58px}.sw-grid{gap:14px}
 .sw-row{justify-content:space-between}
@@ -302,7 +302,7 @@ h2 .n{flex:none}
 /* results on a phone: one compact card per car, price and button on the same line */
 @media(max-width:640px){
 .rw{margin:14px 0}.rw .info{padding:18px 0 0}.rw h2{font-size:23px}.rw .nm{gap:8px 10px}.rw .sim{font-size:12.5px}.rw .tag{display:none}.rw .info .specs{margin-top:10px;gap:6px 14px;font-size:14px}
-.rw .img{padding:2px 20px 8px}.rw .img img{max-width:290px}
+.rw .img{width:auto;padding:2px 20px 8px}.rw .img img{max-width:290px}
 .rw .pbox{margin:0 0 18px;box-shadow:none;border-radius:0;overflow:visible}.rw .pbox .hd2,.rw .ticks{display:none}
 .rw .pbox .in{padding:14px 0 0;border-top:1px solid #F0E9E5;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
 .rw .pp{text-align:start}.rw .pp b{font-size:32px}.rw .pp em{font-size:14px}.rw .pp small{margin-top:4px;font-size:12.5px;line-height:1.35}
@@ -320,7 +320,7 @@ html:has(.cbar){scroll-padding-bottom:110px}
 @media(min-width:641px) and (max-width:1100px){.tiers{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.tiers .tier{padding-inline:12px}}
 @media(max-width:359px){.card .btn-sm{padding:0 9px;font-size:13px;gap:4px}.price b{font-size:31px}}
 .tiers[hidden]{display:none}
-@media(max-width:640px){[dir=rtl] .hero .stage{inset:auto;margin-inline:-42px -14px}.copy .csep{display:none}.copy a{display:block}}
+@media(max-width:640px){[dir=rtl] .hero .stage{inset:auto}.copy .csep{display:none}.copy a{display:block}}
 @media(min-width:1061px) and (max-width:1199px){.nav,.pill.tel{display:none}.menu-btn{display:inline-flex}.tools{margin-inline-start:auto}}
 @media(min-width:1199px) and (max-width:1249px){[lang=es] .nav,[lang=es] .pill.tel{display:none}[lang=es] .menu-btn{display:inline-flex}[lang=es] .tools{margin-inline-start:auto}}
 @media(min-width:1061px){.dt{grid-template-columns:minmax(0,1fr) 68px}.dt .d{padding-inline:10px 2px;gap:6px;font-size:14.5px}.dt .t select{font-size:14.5px;padding:0 4px}.modal{padding-top:134px}}
@@ -328,3 +328,11 @@ html:has(.cbar){scroll-padding-bottom:110px}
 @media(min-width:641px) and (max-width:820px){.sw .chk{min-height:32px}}
 @media(max-width:640px){.filters{position:static}}
 @media(max-width:340px){.card .btn-sm .i{display:none}}
+/* Safari splits Arabic letters as soon as they are spaced: never space them */
+[dir=rtl] *,[dir=rtl] *::before,[dir=rtl] *::after{letter-spacing:0!important}[dir=rtl] .days div{grid-template-columns:130px minmax(0,1fr)}
+/* a photo uploaded by the owner fills its frame, whatever its shape */
+.card .ph img.raw{translate:none;top:0;bottom:auto;height:100%;max-height:none;object-position:50% 50%;border-radius:22px 22px 0 0}
+@media(min-width:641px) and (max-width:1060px){.hero .stage,[dir=rtl] .hero .stage{inset-inline-end:-13px;width:58vw}}
+@media(min-width:1061px) and (max-width:1320px){.hero .stage,[dir=rtl] .hero .stage{inset-inline-end:-23px;width:min(740px,58vw)}}
+@media(min-width:1321px) and (max-width:1439px){.hero .stage{inset-inline-end:-110px}}
+@media(min-width:1061px) and (max-width:1279px){.sw .fl .lb{gap:6px}.sw .chk{font-size:11.5px;gap:5px;letter-spacing:-.01em}.sw .chk input{width:16px;height:16px}}
