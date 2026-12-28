@@ -44,11 +44,16 @@ export async function db(maxAge = 0, opt = {}) {
   if (!opt.refs && MEM && Date.now() - MEM_AT < maxAge) return MEM;
   const { d } = await load(opt); if (!opt.refs) { MEM = d; MEM_AT = Date.now(); } return d;
 }
-// every booking, newest first, as stored (JSON text), without the visitor's tag
-export async function rawBookings() {
-  const { results: r } = await q('SELECT data FROM bookings ORDER BY created DESC, rowid').all();
-  return r.map(x => x.data.replace(/,"tag":"[0-9a-f]*"/, ''));
+// The bookings for the owner's page, newest first, as stored (JSON text), without the visitor's tag.
+// Each answer carries every open booking, the newest PAGE ones and the one he just changed; the page asks for the older ones by itself.
+export const PAGE = 400;
+const untag = r => r.map(x => x.data.replace(/,"tag":"[0-9a-f]*"/, ''));
+export async function newest(ref = '') {
+  const [v, c, l] = await env.DB.batch([q('SELECT n FROM ver WHERE id = 1'), q('SELECT count(*) n FROM bookings'),
+    q(`SELECT data FROM bookings WHERE active = 1 OR ref = ? OR ref IN (SELECT ref FROM bookings ORDER BY created DESC, rowid LIMIT ${PAGE}) ORDER BY created DESC, rowid`, ref)]);
+  return { list: untag(l.results), v: v.results[0].n, total: c.results[0].n };
 }
+export const older = async from => untag((await q(`SELECT data FROM bookings ORDER BY created DESC, rowid LIMIT ${PAGE} OFFSET ?`, from).all()).results);
 export const siteSettings = async () => shape(await readJSON('state') || {}).settings;
 export async function mutate(fn, opt = {}) {
   for (let i = 0; i < 6; i++) { // 50 queries per request at most on the free plan

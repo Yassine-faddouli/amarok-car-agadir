@@ -1,16 +1,16 @@
 import { randomBytes, createHash } from 'node:crypto';
 import { checkPass } from './auth.js';
 import { OPTS, TIERS } from './fleet.js';
-import { rawBookings, tiersOf, optsOf, readJSON, db, mutate, forget, Stop, cleanCar, STATUSES, HARD, clean, isoOk, hmOk, REF, newRef, log, phone, putFile, delFile, freeUnits, rentalDays, price, settle, open, manzaOn, manzaKey, setManzaKey, testManzaKey, casaNow } from './store.js';
+import { newest, older, PAGE, tiersOf, optsOf, readJSON, db, mutate, forget, Stop, cleanCar, STATUSES, HARD, clean, isoOk, hmOk, REF, newRef, log, phone, putFile, delFile, freeUnits, rentalDays, price, settle, open, manzaOn, manzaKey, setManzaKey, testManzaKey, casaNow } from './store.js';
 
-// The answer to every action: settings, cars, blocked dates and all bookings. The bookings are passed on as they are stored,
+// The answer to every action: settings, cars, blocked dates and bookings (see newest). The bookings are passed on as they are stored,
 // without opening them one by one: with thousands of them the page stays fast.
-async function answer(res, d, more) {
-  const [k, list] = await Promise.all([manzaKey(), rawBookings()]);
-  const o = { settings: d.settings, rates: { tiers: tiersOf(d.settings), opts: OPTS.map(o => ({ id: o.id, once: !!o.once, v: (optsOf(d.settings).find(x => x.id === o.id) || { v: null }).v })), exT: !d.settings.tiers, exO: !d.settings.opts }, fleet: [...d.fleet].sort((a, b) => a.order - b.order), blocks: d.blocks, statuses: STATUSES, today: casaNow(),
+const send = (res, list, o) => { res.setHeader('Content-Type', 'application/json; charset=utf-8'); return res.status(200).send(`{"bookings":[${list.join()}],${JSON.stringify(o).slice(1)}`); };
+async function answer(res, d, more, ref) {
+  const [k, { list, v, total }] = await Promise.all([manzaKey(), newest(ref)]);
+  const o = { v, total, next: PAGE, settings: d.settings, rates: { tiers: tiersOf(d.settings), opts: OPTS.map(o => ({ id: o.id, once: !!o.once, v: (optsOf(d.settings).find(x => x.id === o.id) || { v: null }).v })), exT: !d.settings.tiers, exO: !d.settings.opts }, fleet: [...d.fleet].sort((a, b) => a.order - b.order), blocks: d.blocks, statuses: STATUSES, today: casaNow(),
     manza: !!k, manzaInfo: k ? { end: k.slice(-4), live: !k.startsWith('sk_test'), env: false } : null, ...more };
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  return res.status(200).send(`{"bookings":[${list.join()}],${JSON.stringify(o).slice(1)}`);
+  return send(res, list, o);
 }
 const bad = (error, code = 400, more = {}) => { throw new Stop(code, { error, ...more }); };
 const carOf = (d, id) => d.fleet.find(c => c.id === id) || bad('Voiture introuvable.', 404);
@@ -92,6 +92,7 @@ export default async function handler(req, res) {
   try {
     if (!(await checkPass(req.headers['x-admin-key']))) return res.status(401).json({ error: 'auth' });
 
+    if (req.method === 'GET' && req.query.old) { const from = Math.min(Math.max(parseInt(req.query.old) || 0, 0), 1e6), list = await older(from); return send(res, list, { next: list.length < PAGE ? null : from + PAGE }); }
     if (req.method === 'GET') return await answer(res, await settle(await db(), open));
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
     const b = req.body || {};
@@ -126,7 +127,7 @@ export default async function handler(req, res) {
     }
     const { d, out } = await mutate(x => op(x, b), one);
     if (out && out.file) await delFile(out.file);
-    return await answer(res, d, { done: out ? { id: out.id, ref: out.ref } : null });
+    return await answer(res, d, { done: out ? { id: out.id, ref: out.ref } : null }, one.refs[0]);
   } catch (e) {
     if (e instanceof Stop) return res.status(e.code).json(e.body);
     console.error(e); forget(); return res.status(500).json({ error: 'Le serveur n’a pas répondu. Rien n’a été perdu : réessayez.' });
