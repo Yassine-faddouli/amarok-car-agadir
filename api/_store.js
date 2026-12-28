@@ -13,7 +13,7 @@ export async function readBlob(p) {
       const r = await get(p, { access: 'private', useCache: false });
       if (!r) return null;
       if (r.statusCode !== 200) throw new Error('blob ' + r.statusCode);
-      return { json: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag || '' };
+      return { json: JSON.parse(await new Response(r.stream).text()), etag: (r.blob.etag || '').replace(/^W\//, '') }; // a compressed file comes back with a W/ tag, which put() refuses
     } catch (e) { if (i >= 3) throw e; await sleep(120 * (i + 1) ** 2); }
   }
 }
