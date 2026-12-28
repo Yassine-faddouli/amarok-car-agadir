@@ -52,6 +52,7 @@ const OPS = {
       if (!name) bad('Nom du client requis.');
       const moved = x.carId !== k.carId || ['from', 'to', 'h1', 'h2'].some(p => q[p] !== k[p]);
       if (car && moved && !b.force && !['terminée', 'annulée'].includes(k.status) && freeUnits(d, car, q, k.ref) < 1) bad('Plus aucune ' + car.name + ' libre sur ces dates. Enregistrer quand même ?', 409, { conflict: true });
+      if (tel(x.tel) !== k.tel) delete k.telOk; // another number: the code no longer proves anything
       Object.assign(k, q, { name, tel: tel(x.tel), wa: k.wa && k.wa !== k.tel ? k.wa : tel(x.tel) }, car ? { carId: car.id, carName: car.name } : {});
       if (moved) log(k, k.status, 'admin · dates ou voiture modifiées');
     }

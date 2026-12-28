@@ -1,6 +1,7 @@
 import { blobReady, db, mutate, Stop, clean, isoOk, hmOk, REF, newRef, log, phone, freeUnits, rentalDays, price, far, manzaOn, createCheckout, settle, late, casaNow, cleanOpts, optsTotal, tiersOf, optsOf, tooMany, hit, ip, ipTag } from './_store.js';
 import { SEED_CARS, FAR } from './_fleet.js';
 import { DEPOSIT } from './_fleet.js';
+import { otpTel } from './_otp.js';
 
 const PLACES = ['air', 'agence', 'hotel', ...FAR], place = v => PLACES.includes(v) ? v : '';
 const LANGS = ['fr', 'en', 'es', 'ar'];
@@ -32,8 +33,14 @@ async function create(req, res, b) {
   // launch state: the amount is worked out here from the site's own prices. Long rentals: what the page sent, unless it is far too low.
   const sent = Math.round(Number(b.shown)), shown = !seed ? null : !long ? price(seed, days) : sent >= long * price(seed, 30) * 0.65 && sent < 1e6 ? sent : null;
 
+  // WhatsApp code: true = this number was proven, false = the client went on without it, absent = step off or card payment
+  const otp = process.env.OTP_API_KEY || '', telOk = otp ? (await otpTel(otp, b.vt)) === tel : null;
+
   const { out: bk } = await mutate(d => {
     const s = d.settings, live = !!s.showFleet && !long && b.live !== false, car = d.fleet.find(c => c.id === b.car);
+    // his page was opened before the owner switched his prices on: WhatsApp is already open, so the request is always kept,
+    // with the owner's price, and it holds the car only if one is really free
+    const old = !!s.showFleet && !long && b.live === false && !!car && car.visible && !!car.day, own = live || old;
     if (card && !(live && s.payOnline)) throw new Stop(400, { error: 'nopay' });
     // same client, same car, same dates sent twice: the new request replaces the old one
     for (const x of d.bookings) if (x.status === 'en attente' && x.tel === tel && x.from <= to && x.to >= from && !!x.long === !!long && x.carId === (car ? car.id : '')) { x.status = 'annulée'; log(x, 'annulée', 'remplacée par une nouvelle demande du client'); }
@@ -43,18 +50,20 @@ async function create(req, res, b) {
       if (!car || !car.visible || !car.day) throw new Stop(409, { error: 'full' });
       if (freeUnits(d, car, { from, to, h1, h2 }) < 1) throw new Stop(409, { error: 'full' });
     }
-    const base = live ? price(car, days, tiersOf(s)) : null, extra = live ? optsTotal(opts, days, s) : 0;
+    const base = own ? price(car, days, tiersOf(s)) : null, extra = own ? optsTotal(opts, days, s) : 0;
     // the owner changed a price while the client was booking: show him the new one before anything is charged
     if (live && b.live && sent !== base + extra) throw new Stop(409, { error: 'price', car: { day: car.day, week: car.week, month: car.month, deposit: car.deposit ?? DEPOSIT[car.cat] }, tiers: tiersOf(s), opts: optsOf(s) });
     const n = {
-      ref: REF.test(want) && !d.bookings.some(x => x.ref === want) ? want : newRef(d), createdAt: new Date().toISOString(), lang: LANGS.includes(b.lang) ? b.lang : 'fr', channel: card ? 'carte' : 'whatsapp', live,
+      ref: REF.test(want) && !d.bookings.some(x => x.ref === want) ? want : newRef(d), createdAt: new Date().toISOString(), lang: LANGS.includes(b.lang) ? b.lang : 'fr', channel: card ? 'carte' : 'whatsapp', live: own,
       status: card ? 'paiement en cours' : 'en attente',
       carId: car ? car.id : '', carName: car ? car.name : clean(b.carName || (b.car === 'other' ? 'Autre modèle' : 'Peu importe'), 60),
       from, to, h1, h2, days, city: place(b.city), ret: place(b.ret), flight: clean(b.fl, 30), addr: clean(b.addr, 160), age: b.age === '21' ? '21-25' : '', nat: clean(b.nat, 40), born: /^(19|20)\d{2}-\d{2}-\d{2}$/.test(born) ? born : '', long,
       name: (fn + ' ' + ln).trim(), tel, wa: b.same === false ? (phone(b.cc2, b.wa) || '') : tel, mail: clean(b.mail, 120), note: clean(b.note, 600),
-      opts, total: live ? base + extra : shown, deposit: live ? car.deposit ?? DEPOSIT[car.cat] : null, tag, history: []
+      opts, total: own ? base + extra : shown, deposit: own ? car.deposit ?? DEPOSIT[car.cat] : null, tag, history: []
     };
     if (live && !card && wait.filter(x => x.tag === tag && x.live && !x.soft).length >= 3) n.soft = true; // 4th unpaid request from one place: saved, but it no longer keeps a car busy
+    if (old && freeUnits(d, car, { from, to, h1, h2 }) < 1) n.soft = true;
+    if (telOk !== null && !card) n.telOk = telOk;
     log(n, n.status, 'client · ' + (long ? 'longue durée' : card ? 'carte' : 'WhatsApp'));
     d.bookings.push(n); return n;
   });
@@ -68,7 +77,7 @@ async function create(req, res, b) {
     return res.status(200).json({ ref: bk.ref, url: ck.url, total: bk.total });
   } catch (e) { // card page unavailable: the booking stays, to be paid at pickup
     console.error(e);
-    await mutate(d => { const x = d.bookings.find(y => y.ref === bk.ref); if (x) { x.status = 'en attente'; x.channel = 'whatsapp'; log(x, 'en attente', 'paiement indisponible'); } });
+    await mutate(d => { const x = d.bookings.find(y => y.ref === bk.ref); if (x) { x.status = 'en attente'; x.channel = 'whatsapp'; if (telOk !== null) x.telOk = telOk; log(x, 'en attente', 'paiement indisponible'); } });
     return res.status(502).json({ error: 'pay', ref: bk.ref });
   }
 }
