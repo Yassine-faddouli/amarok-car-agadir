@@ -365,3 +365,6 @@ body[data-page=reserver] .bk:has([name=pay]) .sum{order:2}
 .brk{flex-basis:100%;height:0}
 @media(min-width:1101px){.lc .kind{white-space:nowrap;font-size:11px;letter-spacing:.02em;padding-inline-end:26px}}
 @media(max-width:359px){.steps ol{gap:4px}.steps li,.steps li:not(.on){gap:6px}.steps li.on{font-size:12.5px}.steps li .n{width:26px;height:26px}.steps li+li::before{margin-inline-end:0;font-size:17px}.leg .pl{font-size:13px;line-height:1.2;padding-top:22px;padding-bottom:8px}.leg .dd2{min-width:66px;padding:0 6px}.leg .tt{padding:0 8px}.leg .dd2,.leg .tt{font-size:14px;height:auto;align-self:stretch}}
+/* small tablets and narrow windows: one trip line per row, and only the useful columns in the price table */
+@media(min-width:821px) and (max-width:980px){.trip .w{grid-template-columns:minmax(0,1fr);padding:0}.leg{border-inline-end:0;border-bottom:1px solid #333;padding-inline-start:6px}}
+@media(min-width:641px) and (max-width:780px){body:not([data-page=credits]) .tbl :is(th,td):is(:nth-child(2),:nth-child(3)){display:none}}
