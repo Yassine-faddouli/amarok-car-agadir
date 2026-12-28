@@ -11,15 +11,18 @@ const LANGS = { fr: ['Français', 'FR', 'fr-FR'], en: ['English', 'EN', 'en-GB']
 let L = LS('amk-lang'); if (!LANGS[L]) L = 'fr';
 let CUR = LS('amk-cur') === 'DH' ? 'DH' : 'EUR'; // euro unless the client chose dirhams
 const FR = {}; // original French text of every [data-i] element
-const t = k => { const x = !LIVE && ((A.EX || {})[L] || {})[k]; if (x) return x; const d = (A.S[L] || {})[k]; return d !== undefined ? d : A.S.fr[k] !== undefined ? A.S.fr[k] : k; };
-const tf = (k, ...a) => { const v = t(k); return typeof v === 'function' ? v(...a) : v; };
+const tidy = v => typeof v !== 'string' || v === 'WhatsApp' ? v : L === 'ar' ? v.replace(/WhatsApp/g, 'واتساب') : L === 'fr' ? v.replace(/ ([?!:;»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : v;
+const t = k => tidy(t0(k));
+const t0 = k => { const x = !LIVE && ((A.EX || {})[L] || {})[k]; if (x) return x; const d = (A.S[L] || {})[k]; return d !== undefined ? d : A.S.fr[k] !== undefined ? A.S.fr[k] : k; };
+const tf = (k, ...a) => { const v = t(k); return typeof v === 'function' ? tidy(v(...a)) : v; };
+const bagsT = n => L === 'ar' ? (n === 1 ? 'حقيبة واحدة' : n === 2 ? 'حقيبتان' : `${n} ${t('bags')}`) : `${n} ${n === 1 ? t('bags').replace(/s$/, '') : t('bags')}`;
 const loc = () => LANGS[L][2];
 const nf = n => Math.round(n).toLocaleString(L === 'ar' ? 'fr-FR' : loc(), { useGrouping: 'always' }).replace(/\u202f|\u00a0/g, ' ');
 const iso2 = v => L === 'ar' ? `\u2066${v}\u2069` : v;
 const money = (dh, unit) => iso2(CUR === 'EUR' ? `${nf(dh / A.EUR)} €` : `${nf(dh)} ${unit === false ? '' : 'DH'}`.trim());
 const moneyParts = dh => CUR === 'EUR' ? [nf(dh / A.EUR), '€'] : [nf(dh), 'DH'];
-const COL = () => L === 'fr' || L === 'ar' ? ' : ' : ': ';
-const other = dh => iso2(CUR === 'EUR' ? `${nf(dh)} DH` : `${nf(dh / A.EUR)} €`);
+const COL = () => L === 'fr' ? '\u00a0: ' : ': ';
+const other = (dh, pre = '') => iso2(pre + (CUR === 'EUR' ? `${nf(dh)} DH` : `${nf(dh / A.EUR)} €`));
 const car = id => A.CARS.find(c => c.id === id);
 const drvFree = () => LIVE && A.OPTS.some(o => o.id === 'driver' && o.free);
 const P = B.dataset.root || '';
@@ -115,7 +118,7 @@ function applyLang() {
   R.classList.toggle('est', READY && !LIVE); $$('.indic').forEach(e => e.textContent = t('indic'));
   const D = (A.I18N || {})[L] || {};
   R.lang = L; R.dir = L === 'ar' ? 'rtl' : 'ltr';
-  $$('[data-i]').forEach(e => { const k = e.dataset.i; e.textContent = L === 'fr' ? FR[k] : (D[k] ?? FR[k]); });
+  $$('[data-i]').forEach(e => { const k = e.dataset.i; e.textContent = tidy(L === 'fr' ? FR[k] : (D[k] ?? FR[k])); });
   $$('[data-ih]').forEach(e => { const k = e.dataset.ih; e.innerHTML = L === 'fr' ? FR['h:' + k] : (D[k] ?? FR['h:' + k]); });
   $$('[data-ip]').forEach(e => { const k = e.dataset.ip; e.setAttribute('placeholder', L === 'fr' ? FR['p:' + k] : (D[k] ?? FR['p:' + k])); });
   $$('[data-ia]').forEach(e => { const k = e.dataset.ia; e.setAttribute('aria-label', L === 'fr' ? FR['a:' + k] : (D[k] ?? FR['a:' + k])); });
@@ -293,10 +296,10 @@ function recherche() {
       <span class="tag">${ic(isAir(Q.pick) ? 'plane' : 'key', 's')}${isAir(Q.pick) ? t('at_terminal') : t('at_place')}</span>${low ? `<span class="left">${t('last_one')}</span>` : ''}
       <div class="specs"><span title="${t('doors')}">${ic('door')}${c.doors}</span><span title="${t('places')}">${ic('users')}${c.seats}</span><span title="${t('bags')}">${ic('bag')}${c.bags}</span><span>${ic('snow')}${t('ac')}</span>${c.gear ? `<span>${ic('gear')}${gearT(c)}</span>` : ''}${c.fuel ? `<span>${ic('fuel')}${fuelT(c)}</span>` : ''}</div></div>
       <div class="img"><img${raw(c)} src="${img(c)}" alt="${esc(c.name)}" loading="lazy" width="640" height="400"><p class="cap">${esc(c.name)} · ${t('similar')}</p></div>
-      <div class="pbox"><div class="hd2">${t(canCard() ? 'pay_at2' : 'pay_at')}</div><div class="in"><div class="pp"><b>${p}</b><em> ${u}/${t('day')}</em><small>${totS} · ${tf('n_days', n)} · ≈ ${other(tot)}${LIVE ? '' : `<br>${t('est_w')}`}</small></div>
+      <div class="pbox"><div class="hd2">${t(canCard() ? 'pay_at2' : 'pay_at')}</div><div class="in"><div class="pp"><b>${p}</b><em> ${u}/${t('day')}</em><small>${totS} · ${tf('n_days', n)} · ${other(tot, '≈ ')}${LIVE ? '' : `<br>${t('est_w')}`}</small></div>
       <ul class="ticks"><li>${t(drvFree() ? 'drv_free' : 'inc_driver')}</li><li>${t(canCard() ? 'inc_nopay2' : 'inc_nopay')}</li><li>${t('inc_cancel')}</li></ul>
       ${out ? `<span class="btn btn-off">${t('sold_out')}</span>` : `<a class="btn btn-red" href="${P}reserver?car=${c.id}&${qs()}">${t('select')}</a>`}</div></div>
-      <p class="note2">${far() ? t('dlv') + ' : ' + t('quote') : tf(LIVE ? 'all_in' : 'est_in', n)}</p></article>`;
+      <p class="note2">${far() ? t('dlv') + COL() + t('quote') : tf(LIVE ? 'all_in' : 'est_in', n)}</p></article>`;
   }
 }
 
@@ -319,14 +322,14 @@ function reserver() {
   const totalS = CUR === 'EUR' ? iso2(`${nf(eur(base) + A.OPTS.filter(o => BK.opts[o.id]).reduce((x, o) => x + eur(optPrice(o)), 0))} €`) : money(total);
   const save = () => { SS('amk-bk-' + c.id, BK); SS('amk-me', ME.reduce((o, k) => (o[k] = BK[k], o), {})); };
   const sum = `<aside class="sum"><span class="k">${t('rent_info')}</span><div class="img"><img${raw(c)} src="${img(c)}" alt="${esc(c.name)}" width="640" height="400"></div>
-    <h2>${esc(c.name)} <small>${t('similar')}</small></h2><p class="meta"><b>${t('cat_' + c.cat)}</b>${c.gear ? ' · ' + gearT(c) : ''} · ${c.seats} ${t('places')} · ${c.bags} ${t('bags')}</p>
+    <h2>${esc(c.name)} <small>${t('similar')}</small></h2><p class="meta"><b>${t('cat_' + c.cat)}</b>${c.gear ? ' · ' + gearT(c) : ''} · ${c.seats} ${t('places')} · ${bagsT(c.bags)}</p>
     <div class="lg"><b>${t('dep')}${COL().trimEnd()}</b> ${esc(placeName(Q.pick))}<br>${fmt(Q.d1, { day: 'numeric', month: 'short', year: 'numeric' })} · ${Q.t1}</div>
     <div class="lg"><b>${t('ret')}${COL().trimEnd()}</b> ${esc(placeName(Q.same ? Q.pick : Q.drop))}<br>${fmt(Q.d2, { day: 'numeric', month: 'short', year: 'numeric' })} · ${Q.t2}</div>
     <span class="k">${t('price_detail')}</span>
     <div><div class="prow"><span>${tf('rate_n', n)}</span><b>${money(base)}</b></div>${A.OPTS.filter(o => BK.opts[o.id]).map(o => `<div class="prow"><span>${t('o_' + o.id)}</span><b>${!LIVE ? t('quote') : o.free ? t('free') : money(optPrice(o))}</b></div>`).join('')}
     ${far() ? `<div class="prow"><span>${t('dlv')}</span><b>${t('quote')}</b></div>` : ''}
     <div class="prow dep"><span>${t('deposit')}</span><b>${money(dep)}</b></div></div>
-    <span class="k">${t('final')}</span><div class="final"><span>${t(BK.pay === 'card' ? 'pay_online' : 'pay_pickup')}</span><span class="amt">${totalS}</span></div><p class="eq">≈ ${other(total)}</p>${LIVE ? '' : `<p class="est">${t('indic')}</p>`}</aside>`;
+    <span class="k">${t('final')}</span><div class="final"><span>${t(BK.pay === 'card' ? 'pay_online' : 'pay_pickup')}</span><span class="amt">${totalS}</span></div><p class="eq">${other(total, '≈ ')}</p>${LIVE ? '' : `<p class="est">${t('indic')}</p>`}</aside>`;
   const fld = (k, lab, type = 'text', extra = '') => `<div class="ff" data-ff="${k}"><label for="b-${k}">${t(lab)}</label><input id="b-${k}" type="${type}" value="${esc(BK[k])}" data-b="${k}" ${extra}><p class="er">${t('req')}</p></div>`;
   let main;
   if (BK.step === 2) main = `<div style="display:grid;gap:16px">
@@ -463,17 +466,17 @@ function longue() {
     <h2 class="sth"><span class="n">1</span>${t('lt_s1')}</h2>
     <div class="ltc">${A.CARS.filter(x => x.cat !== 'premium' || x.id === 'touareg').sort((a, b) => a.day - b.day).map(x => `<button type="button" class="lc" data-car="${x.id}" aria-pressed="${x.id === LT.car}"><span class="tickm">${ic('check', 's')}</span><span class="kind">${kind(x)}</span><b>${esc(x.name)}</b><img src="${img(x)}" alt="" loading="lazy" width="320" height="200"><span class="pm">${t('from_s')} <b>${money(monthly(x, 12))}</b>/${t('month')}</span></button>`).join('')}</div>
     <h2 class="sth" style="margin-top:34px"><span class="n">2</span>${t('lt_s2')}</h2>
-    <div class="durs">${A.LT.durs.map(([d, x]) => `<button type="button" class="dur" data-dur="${d}" aria-pressed="${d === LT.dur}">${tf('n_months', d)}${x ? `<small dir="ltr">−${Math.round(x * 100)} %</small>` : `<small>&nbsp;</small>`}</button>`).join('')}</div>
+    <div class="durs">${A.LT.durs.map(([d, x]) => `<button type="button" class="dur" data-dur="${d}" aria-pressed="${d === LT.dur}">${tf('n_months', d)}${x ? `<small dir="ltr">−${Math.round(x * 100)} %</small>` : ''}</button>`).join('')}</div>
     <div class="chart"><span class="k">${t('lt_chart')}</span><div class="bars">${A.LT.durs.map(([d, x]) => { const v = monthly(c, d); return `<div class="bar${d === LT.dur ? ' on' : ''}"><b>${money(v)}</b><i style="height:${Math.round(v / max * 120)}px"></i><span>${tf('n_months', d)}</span></div>`; }).join('')}</div></div>
     <h2 class="sth" style="margin-top:34px"><span class="n">3</span>${t('lt_s3')}</h2>
-    <section class="panel"><div class="g2">${fld('start', 'lt_start', 'date', `min="${today()}"`)}<div></div>${fld('fn', 'fn')}${fld('ln', 'ln')}${fld('mail', 'mail', 'email')}<div class="ff" data-ff="tel"><label for="lt-tel">${t('tel')}</label><div class="telf"><select dir="ltr" data-l="cc" aria-label="${t('cc')}">${['+212', '+33', '+34', '+32', '+44', '+49', '+39', '+31', '+1'].map(x => `<option${x === LT.cc ? ' selected' : ''}>${x}</option>`).join('')}</select><input id="lt-tel" type="tel" inputmode="tel" value="${esc(LT.tel)}" data-l="tel"></div>${OT && OT.on ? OT.hint() : `<p class="hint" data-th>${t('tel_hint')}</p>`}<p class="er">${t('req_tel')}</p></div>
+    <section class="panel"><div class="g2">${fld('start', 'lt_start', 'date', `min="${today()}"`)}<div class="gap"></div>${fld('fn', 'fn')}${fld('ln', 'ln')}${fld('mail', 'mail', 'email')}<div class="ff" data-ff="tel"><label for="lt-tel">${t('tel')}</label><div class="telf"><select dir="ltr" data-l="cc" aria-label="${t('cc')}">${['+212', '+33', '+34', '+32', '+44', '+49', '+39', '+31', '+1'].map(x => `<option${x === LT.cc ? ' selected' : ''}>${x}</option>`).join('')}</select><input id="lt-tel" type="tel" inputmode="tel" value="${esc(LT.tel)}" data-l="tel"></div>${OT && OT.on ? OT.hint() : `<p class="hint" data-th>${t('tel_hint')}</p>`}<p class="er">${t('req_tel')}</p></div>
     <div class="ff" style="grid-column:1/-1"><label for="lt-note">${t('lt_note')}</label><textarea id="lt-note" data-l="note">${esc(LT.note)}</textarea></div></div>
     <button class="btn btn-red" type="button" data-lt-send style="margin-top:20px;width:100%">${t('lt_send')}</button><p class="hint" style="margin-top:10px;color:var(--mute);font-size:14px;text-align:center">${t('lt_send_s')}</p></section>
   </div>
-  <aside class="ltsum"><span class="k">${t('lt_your')}</span><h3>${esc(c.name)}</h3><p style="color:var(--mute)">${tf('n_months', LT.dur)} · ${iso2(nf(A.LT.kmYear) + (L === 'ar' ? ' كم' : ' km'))}/${t('year')}</p>
+  <aside class="ltsum"><span class="k">${t('lt_your')}</span><h3>${esc(c.name)}</h3><p style="color:var(--mute)">${tf('n_months', LT.dur)} · ${iso2(nf(A.LT.kmYear))}${L === 'ar' ? ' كم' : ' km'}/${t('year')}</p>
     <div class="big"><span>${t('lt_monthly')}</span><span><b>${money(m)}</b>/${t('month')}</span></div>
     ${LT.dur > 1 ? `<div class="save">${ic('check', 's')}${tf('lt_save', Math.round((1 - m / base1) * 100))}</div>` : ''}<hr>
-    <div class="prow"><span>${tf('lt_rents', LT.dur)}</span><b>${money(rent)}</b></div><div class="prow"><span>${t('deposit')}</span><b>${money(dep)}</b></div><small>${t('lt_dep_s')}</small><hr>
+    <div class="prow"><span>${tf('lt_rents', LT.dur)}</span><b>${money(rent)}</b></div><div class="prow"><span>${t('deposit')}</span><b>${money(dep)}</b></div><hr>
     <div class="tot"><span>${t('lt_total')}</span><span>${money(rent)}</span></div><small>${tf('lt_km', iso2(nf(A.LT.kmYear)))}</small></aside></div></div>`;
   const sv = () => SS('amk-lt', LT);
   $$('[data-car]', root).forEach(b => b.onclick = () => { LT.car = b.dataset.car; sv(); const y = scrollY; longue(); scrollTo(0, y); });

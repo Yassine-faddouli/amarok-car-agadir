@@ -270,7 +270,6 @@ h1,h2,h3,h4,p{margin:0}
 .steps li.on{color:var(--ink)}.steps li.on .n{background:var(--ink);color:#fff}
 .steps li.ok .n{background:var(--ok);color:#fff}
 .steps li+li::before{content:"›";color:var(--line2);font-size:20px;margin-inline-end:2px}
-[dir=rtl] .steps li+li::before{content:"‹"}
 .trip{background:var(--ink);color:#fff}
 .trip .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
 .leg{display:flex;align-items:center;min-height:60px;border-inline-end:1px solid #333}
