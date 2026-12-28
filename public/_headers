@@ -18,7 +18,7 @@
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=14400, stale-while-revalidate=604800
 /img/cars/*
   Cache-Control: public, max-age=31536000, immutable
 /img/life/*
