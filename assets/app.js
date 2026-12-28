@@ -381,7 +381,8 @@ function msg(c, n, total) {
     `${t('wa_days')}${COL()}${n}`, o ? `${t('wa_opts')}${COL()}${o}${LIVE ? '' : ` (${t('quote')})`}` : '', `${t('total')}${COL()}${total}${CUR === 'EUR' && BK.dh ? ` ≈ ${iso2(nf(BK.dh) + ' DH')}` : ''} (${LIVE ? '' : t('est_w') + ' · '}${t('pay_pickup')})`, far() ? `${t('dlv')}${COL()}${t('quote')}` : '',
     `${t('wa_name')}${COL()}${BK.fn} ${BK.ln}`, `${t('tel')}${COL()}${telShow(BK.cc, BK.tel)}`, `${t('mail')}${COL()}${BK.mail}`, BK.fl && isAir(Q.pick) ? `${t('flight_s')}${COL()}${BK.fl}` : '', hotel() && BK.adr ? `${t('adr')}${COL()}${BK.adr}` : '', `${t('wa_age')}${COL()}${iso2(Q.age === '21' ? '21-25' : '26+')}`, BK.bd ? `${t('bdate')}${COL()}${fmt(BK.bd)}` : '', BK.nat ? `${t('nat')}${COL()}${BK.nat}` : '', BK.note ? `${t('msg')}${COL()}${BK.note}` : ''].filter(Boolean).join('\n');
 }
-const newRef = () => 'AMK-' + [...crypto.getRandomValues(new Uint8Array(6))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+const last4 = tel => (String(tel || '').replace(/\D/g, '').match(/\d{4}$/) || [''])[0]; // the reference carries the end of the client's number: AMK-5678-K7PQ
+const newRef = tel => { const e = last4(tel); return 'AMK-' + (e && e + '-') + [...crypto.getRandomValues(new Uint8Array(e ? 4 : 6))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join(''); };
 const payload = (c, total, channel) => JSON.stringify({ action: 'create', ref: BK.ref, channel, car: c.id, carName: c.name, from: Q.d1, to: Q.d2, h1: Q.t1, h2: Q.t2, city: Q.pick, ret: Q.same ? Q.pick : Q.drop, opts: A.OPTS.filter(x => BK.opts[x.id]).map(x => x.id), shown: total, live: !!LIVE, age: Q.age, addr: hotel() ? BK.adr : '', nat: BK.nat, bd: BK.bd, drv: !!BK.opts.driver, seat: BK.opts.baby ? 'bebe' : BK.opts.booster ? 'enfant' : '', fl: isAir(Q.pick) ? BK.fl : '', fn: BK.fn, ln: BK.ln, cc: '', tel: telShow(BK.cc, BK.tel), mail: BK.mail.trim(), vt: BK.vt || '', note: [BK.note, Q.res && Q.res !== 'MA' && 'Réside en : ' + (A.S.fr['c_' + Q.res] || Q.res)].filter(Boolean).join(' · '), lang: L });
 const post = body => fetch('/api/booking', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body });
 function toWA(c, n, total) { const a = document.createElement('a'); a.href = WA(msg(c, n, total)); a.target = '_blank'; a.rel = 'noopener'; B.appendChild(a); a.click(); a.remove(); }
@@ -402,7 +403,7 @@ async function confirmBk(c, n, total, btn, save, shown) {
   } else { delete BK.vt; delete BK.vf; }
   const done = () => { BK.step = 4; save(); reserver(); scrollTo({ top: 0, behavior: 'smooth' }); };
   const fail = k => { const e = $('[data-berr]'); btn.disabled = false; btn.textContent = t(BK.pay === 'card' ? 'pay_now' : 'confirm'); if (e) { e.innerHTML = esc(t(k)) + (['err_net', 'err_many'].includes(k) ? ` <a class="lnk" href="${WA(msg(c, n, shown))}" target="_blank" rel="noopener">${t('open_wa')}</a>` : k === 'err_full' ? ` <a class="lnk" href="${P}recherche?${qs()}">${t('see_others')}</a>` : ''); e.hidden = false; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
-  BK.dh = total; BK.ref = BK.ref || newRef(); save(); saveQ();
+  BK.dh = total; { const e = last4(phoneE(BK.cc, BK.tel)), m = /^AMK-(\d{4})-/.exec(BK.ref || ''); if (!BK.ref || m && m[1] !== e) BK.ref = newRef(e); } save(); saveQ();
   if (!LIVE) { // request mode: WhatsApp first, a copy goes to the back office
     if (BK.vf !== undefined) { // saved first: the client taps the WhatsApp button on the next screen
       btn.disabled = true; btn.textContent = t('wait'); const r = await post(payload(c, total, 'whatsapp')).catch(() => null);
@@ -485,7 +486,7 @@ function longue() {
     if (bad.length) { $(`[data-ff=${bad[0]}]`, root).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const btn = e.currentTarget, lab = btn.innerHTML, V = {};
     if (OT && OT.on) { const r = await proveTel(LT.cc, LT.tel, V); if (r === 'edit') { const f = $('[data-ff=tel]', root); f.scrollIntoView({ block: 'center' }); setTimeout(() => $('input', f).focus({ preventScroll: true }), 80); } if (r !== true) return; }
-    const ref = newRef(), txt = [t('lt_wa'), `${t('wa_ref')}${COL()}${ref}`, `${t('wa_car')}${COL()}${c.name}`, `${t('lt_s2')}${COL()}${tf('n_months', LT.dur)}`, `${t('lt_start')}${COL()}${fmt(LT.start)}`, `${t('lt_monthly')}${COL()}${money(m)}/${t('month')}`, `${t('lt_total')}${COL()}${money(rent)}`, `${t('wa_name')}${COL()}${LT.fn} ${LT.ln}`, `${t('tel')}${COL()}${telShow(LT.cc, LT.tel)}`, `${t('mail')}${COL()}${LT.mail}`, LT.note ? `${t('msg')}${COL()}${LT.note}` : ''].filter(Boolean).join('\n');
+    const ref = newRef(phoneE(LT.cc, LT.tel)), txt = [t('lt_wa'), `${t('wa_ref')}${COL()}${ref}`, `${t('wa_car')}${COL()}${c.name}`, `${t('lt_s2')}${COL()}${tf('n_months', LT.dur)}`, `${t('lt_start')}${COL()}${fmt(LT.start)}`, `${t('lt_monthly')}${COL()}${money(m)}/${t('month')}`, `${t('lt_total')}${COL()}${money(rent)}`, `${t('wa_name')}${COL()}${LT.fn} ${LT.ln}`, `${t('tel')}${COL()}${telShow(LT.cc, LT.tel)}`, `${t('mail')}${COL()}${LT.mail}`, LT.note ? `${t('msg')}${COL()}${LT.note}` : ''].filter(Boolean).join('\n');
     const end = new Date(LT.start + 'T12:00:00'); end.setMonth(end.getMonth() + LT.dur); // a copy goes to the back office
     const body = JSON.stringify({ action: 'create', ref, vt: V.vt || '', long: LT.dur, car: c.id, carName: c.name, from: LT.start, to: iso(end), h1: '10:00', h2: '10:00', shown: rent, fn: LT.fn, ln: LT.ln, cc: '', tel: telShow(LT.cc, LT.tel), mail: LT.mail.trim(), note: LT.note, lang: L });
     if (V.vf !== undefined) { btn.disabled = true; btn.textContent = t('wait'); const r = await post(body).catch(() => null); btn.disabled = false; btn.innerHTML = lab; if (!r || !r.ok) delete V.vf; }
@@ -498,7 +499,7 @@ function longue() {
 function compte() {
   const f = $('#acct'); if (!f) return;
   f.onsubmit = async e => {
-    e.preventDefault(); const r0 = $('#ac-ref').value.trim().toUpperCase().replace(/^AMK\s*-?\s*/, ''), r = r0 && 'AMK-' + r0, n = $('#ac-name').value.trim(); if (!r || !n) { $('#ac-err').hidden = false; return; } $('#ac-err').hidden = true;
+    e.preventDefault(); const r0 = $('#ac-ref').value.trim().toUpperCase().replace(/^AMK\s*-?\s*/, '').replace(/^(\d{4})[\s-]*([A-Z0-9]{4})$/, '$1-$2'), r = r0 && 'AMK-' + r0, n = $('#ac-name').value.trim(); if (!r || !n) { $('#ac-err').hidden = false; return; } $('#ac-err').hidden = true;
     const link = WA(`${t('acct_wa')}\n${t('wa_ref')}${COL()}${r}\n${t('wa_name')}${COL()}${n}\n${t('acct_what')}${COL()}${$('#ac-act').selectedOptions[0].text}`), view = $('#ac-act').selectedIndex === 0, box = $('#ac-res');
     const b = await status(r, '', { name: n }), hit = !!b;
     box.innerHTML = `${hit ? recap(b) : ''}<p>${t(hit ? 'ac_hit' : 'ac_miss')}</p><a class="btn btn-wa" href="${link}" target="_blank" rel="noopener">${ic('wa')} ${t('open_wa')}</a>`; box.hidden = false; box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

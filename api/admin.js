@@ -71,7 +71,7 @@ const OPS = {
     const x = b.booking || {}, q = period(x), name = clean(x.name, 80); if (!x.carId) bad('Choisissez une voiture.'); const car = carOf(d, x.carId);
     if (!name) bad('Nom du client requis.');
     if (!b.force && freeUnits(d, car, q) < 1) bad('Plus aucune ' + car.name + ' libre sur ces dates. Enregistrer quand même ?', 409, { conflict: true });
-    const n = { ref: newRef(d), createdAt: new Date().toISOString(), channel: 'agence', live: true, lang: 'fr', status: HARD.includes(x.status) ? x.status : 'confirmée', carId: car.id, carName: car.name, ...q,
+    const n = { ref: newRef(d, x.tel), createdAt: new Date().toISOString(), channel: 'agence', live: true, lang: 'fr', status: HARD.includes(x.status) ? x.status : 'confirmée', carId: car.id, carName: car.name, ...q,
       city: clean(x.city, 40), name, tel: tel(x.tel), wa: tel(x.tel), mail: '', note: '', adminNote: clean(x.note, 600), total: amount(x.total) ?? price(car, q.days, tiersOf(d.settings)), deposit: car.deposit, history: [] };
     log(n, n.status, 'admin · réservation manuelle'); d.bookings.push(n); return { ref: n.ref };
   },

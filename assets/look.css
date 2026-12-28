@@ -229,7 +229,8 @@ img.raw{object-fit:cover!important;border-radius:14px;height:auto;aspect-ratio:1
 .lamp{animation:flash .95s ease-out 1.2s both}
 
 /* ---------- smaller screens ---------- */
-@media(max-width:1340px){.nav a{padding:8px 7px;font-size:15px}.nav a::after{left:7px;right:7px}.hd .w{gap:14px}}
+.nav a{padding:8px 7px;font-size:15px}.nav a::after{left:7px;right:7px}.hd .w{gap:14px}
+@media(min-width:1536px){.hd .w{max-width:1400px}} /* room for the full phone number */
 @media(max-width:1320px){.hero .stage{inset-inline-end:-90px;width:min(780px,62vw)}.hero .txt{min-height:360px}}
 @media(max-width:1060px){
 .pcar{display:none}.tr:nth-child(3){padding-inline-start:0}

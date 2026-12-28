@@ -1,4 +1,4 @@
-import { blobReady, db, mutate, Stop, clean, isoOk, hmOk, REF, newRef, log, phone, freeUnits, rentalDays, price, far, manzaOn, createCheckout, settle, late, casaNow, cleanOpts, optsTotal, tiersOf, optsOf, tooMany, hit, ip, ipTag } from './_store.js';
+import { blobReady, db, mutate, Stop, clean, isoOk, hmOk, REF, refFits, newRef, log, phone, freeUnits, rentalDays, price, far, manzaOn, createCheckout, settle, late, casaNow, cleanOpts, optsTotal, tiersOf, optsOf, tooMany, hit, ip, ipTag } from './_store.js';
 import { SEED_CARS, FAR } from './_fleet.js';
 import { DEPOSIT } from './_fleet.js';
 import { otpTel } from './_otp.js';
@@ -54,7 +54,7 @@ async function create(req, res, b) {
     // the owner changed a price while the client was booking: show him the new one before anything is charged
     if (live && b.live && sent !== base + extra) throw new Stop(409, { error: 'price', car: { day: car.day, week: car.week, month: car.month, deposit: car.deposit ?? DEPOSIT[car.cat] }, tiers: tiersOf(s), opts: optsOf(s) });
     const n = {
-      ref: REF.test(want) && !d.bookings.some(x => x.ref === want) ? want : newRef(d), createdAt: new Date().toISOString(), lang: LANGS.includes(b.lang) ? b.lang : 'fr', channel: card ? 'carte' : 'whatsapp', live: own,
+      ref: refFits(want, tel) && !d.bookings.some(x => x.ref === want) ? want : newRef(d, tel), createdAt: new Date().toISOString(), lang: LANGS.includes(b.lang) ? b.lang : 'fr', channel: card ? 'carte' : 'whatsapp', live: own,
       status: card ? 'paiement en cours' : 'en attente',
       carId: car ? car.id : '', carName: car ? car.name : clean(b.carName || (b.car === 'other' ? 'Autre modèle' : 'Peu importe'), 60),
       from, to, h1, h2, days, city: place(b.city), ret: place(b.ret), flight: clean(b.fl, 30), addr: clean(b.addr, 160), age: b.age === '21' ? '21-25' : '', nat: clean(b.nat, 40), born: /^(19|20)\d{2}-\d{2}-\d{2}$/.test(born) ? born : '', long,

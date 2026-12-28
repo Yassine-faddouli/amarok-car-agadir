@@ -103,9 +103,11 @@ export function cleanCar(c, cur = {}) {
 /* ---------- bookings ---------- */
 export const STATUSES = ['paiement en cours', 'en attente', 'confirmée', 'payée', 'en location', 'terminée', 'annulée'];
 export const HARD = ['confirmée', 'payée', 'en location'];
-export const REF = /^AMK-[A-Z0-9]{5,8}$/;
+export const REF = /^AMK-(\d{4}-[A-Z0-9]{4}|[A-Z0-9]{5,8})$/; // AMK-5678-K7PQ (5678 = end of the client's number), or the older AMK-X7K2PQ
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-export const newRef = d => { let r; do r = 'AMK-' + [...randomBytes(6)].map(b => ALPH[b % ALPH.length]).join(''); while (d && d.bookings.some(b => b.ref === r)); return r; };
+const last4 = tel => (String(tel || '').replace(/\D/g, '').match(/\d{4}$/) || [''])[0];
+export const refFits = (ref, tel) => REF.test(ref) && (!/^AMK-\d{4}-/.test(ref) || ref.slice(4, 8) === last4(tel));
+export const newRef = (d, tel) => { const e = last4(tel); let r; do r = 'AMK-' + (e && e + '-') + [...randomBytes(e ? 4 : 6)].map(b => ALPH[b % ALPH.length]).join(''); while (d && d.bookings.some(b => b.ref === r)); return r; };
 export const log = (b, status, by) => { b.history = [...(b.history || []), { at: new Date().toISOString(), status, by }].slice(-40); };
 export const phone = (cc, v) => { const p = parsePhoneNumberFromString((clean(cc, 6) + clean(v, 30)).replace(/[^\d+]/g, '').replace(/^00/, '+'), 'MA'); return p && p.isValid() ? p.number : null; };
 
