@@ -343,7 +343,7 @@ function reserver() {
     <p class="hint" style="margin-top:10px;color:var(--mute);font-size:14px">${t(canCard() ? 'opts_note2' : 'opts_note')}</p></section></div>`;
   else if (BK.step === 3) main = `<section class="panel"><h2>${t('pay_title')}</h2><div class="payc">${canCard() ? `<label class="pay${BK.pay === 'card' ? ' on' : ''}"><input type="radio" name="pay" value="card"${BK.pay === 'card' ? ' checked' : ''}><span><b>${t('pay_card')}</b><small>${t('pay_card_s')}</small></span></label>` : ''}<label class="pay${BK.pay !== 'card' ? ' on' : ''}"><input type="radio" name="pay" value="agency"${BK.pay !== 'card' ? ' checked' : ''}><span><b>${t('pay_agency')}</b><small>${t(canCard() ? 'pay_agency_s2' : 'pay_agency_s')}</small></span></label></div><p class="err2" data-berr role="alert" hidden></p>
     <div class="final" style="margin-top:18px"><span>${t('total')}</span><span class="amt">${totalS}</span></div>
-    <p style="color:var(--mute);font-size:14.5px;margin-top:14px">${t(BK.pay === 'card' ? 'card_note' : 'confirm_note')}</p>
+    <p style="color:var(--mute);font-size:14.5px;margin-top:14px">${BK.pay !== 'card' && OT && OT.on ? OT.t('cn') : t(BK.pay === 'card' ? 'card_note' : 'confirm_note')}</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><button class="btn btn-line" type="button" data-back>${ic('chev-r', 's flip-back')} ${t('back')}</button></div></section>`;
   else main = `${doneBox(BK.vf, BK.ref, WA(msg(c, n, totalS)))}
     <p style="margin-top:18px"><a class="lnk" href="/" data-reset>${t('new_bk')}</a></p></div>`;
@@ -394,7 +394,7 @@ async function proveTel(cc, tel, o) {
 if (OT) OT.ready.then(on => { if (on) $$('[data-th]').forEach(e => { e.outerHTML = OT.hint(); }); });
 const phoneE = (cc, tel) => telShow(cc, tel).replace(/[^\d+]/g, '');
 const doneBox = (vf, ref, wa) => `<div class="done"><div class="ok">${ic('check', 'l')}</div><h2>${t('done_t')}</h2>${vf === undefined ? '' : `<p style="margin:0 0 14px">${OT.badge(vf)}</p>`}<span class="ref">${ref}</span><p>${vf === undefined ? t('done_p') : OT.t(vf ? 'dv' : 'dn')}</p>
-    <div class="row">${vf === 0 ? '' : `<a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener">${ic('wa', 'waf')} ${vf ? OT.t('wa') : t('open_wa')}</a>`}<a class="btn btn-line" href="tel:${A.PHONE}">${ic('phone')} ${t('call')}</a></div>`;
+    <div class="row">${vf === 0 ? '' : `<a class="btn btn-wa"${vf ? ' style="background:#17703D;box-shadow:none"' : ''} href="${wa}" target="_blank" rel="noopener">${ic('wa', 'waf')} ${vf ? OT.t('wa') : t('open_wa')}</a>`}<a class="btn btn-line" href="tel:${A.PHONE}">${ic('phone')} ${t('call')}</a></div>`;
 async function confirmBk(c, n, total, btn, save, shown) {
   if (OT && OT.on && BK.pay !== 'card') {
     const r = await proveTel(BK.cc, BK.tel, BK); if (!r) return; save();
