@@ -107,7 +107,7 @@ const telFull = (cc, v) => {
   return d.length >= lo && d.length <= hi && (cc !== '+212' || /^[5-7]/.test(d)) ? '+' + c + d : '';
 };
 const telShow = (cc, v) => telFull(cc, v) || `${cc} ${v}`;
-const telOk = (cc, v) => !!telFull(cc, v), mailOk = v => /^\S+@\S+\.\S+$/.test(String(v).trim()), sameMail = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+const telOk = (cc, v) => !!telFull(cc, v);
 const placeName = id => { const p = A.PLACES.find(x => x[0] === id); return p ? (t('pl_' + id) !== 'pl_' + id ? t('pl_' + id) : p[1]) : id; };
 const isAir = id => (A.PLACES.find(x => x[0] === id) || [])[2] === 'air';
 
@@ -305,14 +305,14 @@ function recherche() {
 
 /* ---------- reserver (options + driver) ---------- */
 let BK = null;
-const ME = ['fn', 'ln', 'mail', 'mail2', 'cc', 'tel', 'bd', 'nat']; // the driver stays filled in when the client picks another car
+const ME = ['fn', 'ln', 'cc', 'tel', 'bd', 'nat']; // the driver stays filled in when the client picks another car
 function reserver() {
   const root = $('#book-root'); if (!root) return;
   const asked = new URLSearchParams(location.search).get('car'); if (asked && !car(asked)) { location.replace(`${P}recherche?${qs()}`); return; } // hidden or unknown car
   const id = asked || SS('amk-car'); const c = car(id) || A.CARS[0];
   const sv = SS('amk-bk-' + c.id) || {}, out = free(c) < 1 && !sv.ref; // his own unpaid attempt holds the car: the server decides
   if (sv.step === 4 && !['reload', 'back_forward'].includes((performance.getEntriesByType('navigation')[0] || {}).type) && !BK) { sv.step = 2; sv.ref = ''; sv.opts = LIVE && A.OPTS.some(o => o.id === 'driver' && o.free) ? { driver: 1 } : {}; }
-  if (!BK || BK.car !== c.id) BK = Object.assign({ car: c.id, opts: LIVE && A.OPTS.some(o => o.id === 'driver' && o.free) ? { driver: 1 } : {}, step: 2, more: false, fn: '', ln: '', mail: '', mail2: '', cc: '+212', tel: '', fl: '', adr: '', bd: '', nat: '', note: '', pay: 'agency', ref: '' }, SS('amk-me') || {}, sv);
+  if (!BK || BK.car !== c.id) BK = Object.assign({ car: c.id, opts: LIVE && A.OPTS.some(o => o.id === 'driver' && o.free) ? { driver: 1 } : {}, step: 2, more: false, fn: '', ln: '', cc: '+212', tel: '', fl: '', adr: '', bd: '', nat: '', note: '', pay: 'agency', ref: '' }, SS('amk-me') || {}, sv);
   const n = days(), base = priceOf(c, n);
   const optPrice = o => !LIVE || o.free ? 0 : o.once ? o.once : o.day * n;
   const extras = A.OPTS.filter(o => BK.opts[o.id]).reduce((s, o) => s + optPrice(o), 0);
@@ -336,7 +336,7 @@ function reserver() {
     ${out ? `<div class="promo full">${ic('cal')}<span>${t('err_full')} <a class="lnk" href="${P}recherche?${qs()}">${t('see_others')}</a></span></div>` : `<div class="promo">${ic('gift')}${t(drvFree() ? 'drv_free2' : 'promo')}</div>`}
     <details class="inc" open><summary>${ic('check')}${t('inc_title')}${ic('chev-d', 's chev')}</summary><ul class="ticks">${['b1', 'b2', 'b3', isAir(Q.pick) ? 'b4' : isFar(Q.pick) ? '' : Q.pick === 'agence' ? '' : 'b4b', Date.parse(`${addD(Q.d1, -1)}T${Q.t1}:00`) > Date.now() ? 'b5' : ''].filter(Boolean).map(k => `<li>${tf(k, fmt(addD(Q.d1, -1)) + ' · ' + Q.t1)}</li>`).join('')}</ul></details>
     ${far() ? `<div class="promo soft">${ic('route')}<span>${t('far_note')}</span></div>` : ''}${Q.age === '21' ? `<div class="promo soft">${ic('id')}<span>${t('age_note')}</span></div>` : ''}
-    <section class="panel" aria-label="${t('driver')}"><div class="g2">${fld('fn', 'fn', 'text', 'autocomplete="given-name"')}${fld('ln', 'ln', 'text', 'autocomplete="family-name"')}${fld('mail', 'mail', 'email', 'autocomplete="email"')}${fld('mail2', 'mail2', 'email')}
+    <section class="panel" aria-label="${t('driver')}"><div class="g2">${fld('fn', 'fn', 'text', 'autocomplete="given-name"')}${fld('ln', 'ln', 'text', 'autocomplete="family-name"')}
       <div class="ff" data-ff="tel"><label for="b-tel">${t('tel')}</label><div class="telf"><select dir="ltr" data-b="cc" aria-label="${t('cc')}">${['+212', '+33', '+34', '+32', '+44', '+49', '+39', '+31', '+1'].map(x => `<option${x === BK.cc ? ' selected' : ''}>${x}</option>`).join('')}</select><input id="b-tel" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(BK.tel)}" data-b="tel"></div>${OT && OT.on ? OT.hint() : `<p class="hint" data-th>${t('tel_hint')}</p>`}<p class="er">${t('req_tel')}</p></div>
       ${isAir(Q.pick) ? fld('fl', 'flight') : ''}${hotel() ? fld('adr', 'adr', 'text', 'autocomplete="street-address" maxlength="160"') : ''}</div>
       <button class="more-btn" type="button" data-more>${BK.more ? '−' : '+'} ${t('more')}<small>${t('more_s')}</small></button>
@@ -363,12 +363,12 @@ function reserver() {
     if (Date.parse(`${Q.d1}T${Q.t1}`) < Date.now()) { toast(t('err_past')); modalSearch(); return; }
     if (BK.step === 2) {
       const bad = []; ['fn', 'ln'].forEach(k => { if (!BK[k].trim()) bad.push(k); });
-      if (!mailOk(BK.mail)) bad.push('mail'); if (!BK.mail2.trim() || !sameMail(BK.mail2, BK.mail)) bad.push('mail2');
+      
       if (!telOk(BK.cc, BK.tel)) bad.push('tel');
       if (hotel() && !BK.adr.trim()) bad.push('adr');
       const young = BK.bd && `${+BK.bd.slice(0, 4) + 21}${BK.bd.slice(4)}` > Q.d1; if (young) { bad.push('bd'); if (!BK.more) { BK.more = true; save(); reserver(); $('[data-next]').click(); return; } }
       $$('.ff', root).forEach(f => f.classList.toggle('bad', bad.includes(f.dataset.ff)));
-      const m2 = $('[data-ff=mail2] .er', root); if (m2) m2.textContent = BK.mail2 && !sameMail(BK.mail2, BK.mail) ? t('mail_mismatch') : t('req'); const m1 = $('[data-ff=mail] .er', root); if (m1) m1.textContent = t(BK.mail.trim() ? 'req_mail' : 'req');
+      
       const b2 = $('[data-ff=bd] .er', root); if (b2) b2.textContent = t('age_min');
       if (bad.length) { const f = $(`[data-ff=${bad[0]}]`, root); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { const i = $('input', f); i && i.focus({ preventScroll: true }); }, 400); return; }
       BK.step = 3; save(); try { history.pushState({ st: 3 }, ''); } catch (e) { } reserver(); scrollTo({ top: 0, behavior: 'smooth' });
@@ -382,11 +382,11 @@ function msg(c, n, total) {
   return [tf('wa_hi'), `${t('wa_ref')}${COL()}${BK.ref}`, `${t('wa_car')}${COL()}${c.name} (${[t('cat_' + c.cat), gearT(c)].filter(Boolean).join(L === 'ar' ? '، ' : ', ')})`,
     `${t('dep')}${COL()}${placeName(Q.pick)} · ${fmt(Q.d1)} ${Q.t1}`, `${t('ret')}${COL()}${placeName(Q.same ? Q.pick : Q.drop)} · ${fmt(Q.d2)} ${Q.t2}`,
     `${t('wa_days')}${COL()}${n}`, o ? `${t('wa_opts')}${COL()}${o}${LIVE ? '' : ` (${t('quote')})`}` : '', `${t('total')}${COL()}${total}${CUR === 'EUR' && BK.dh ? ` ≈ ${iso2(nf(BK.dh) + ' DH')}` : ''} (${LIVE ? '' : t('est_w') + ' · '}${t('pay_pickup')})`, far() ? `${t('dlv')}${COL()}${t('quote')}` : '',
-    `${t('wa_name')}${COL()}${BK.fn} ${BK.ln}`, `${t('tel')}${COL()}${telShow(BK.cc, BK.tel)}`, `${t('mail')}${COL()}${BK.mail}`, BK.fl && isAir(Q.pick) ? `${t('flight_s')}${COL()}${BK.fl}` : '', hotel() && BK.adr ? `${t('adr')}${COL()}${BK.adr}` : '', `${t('wa_age')}${COL()}${iso2(Q.age === '21' ? '21-25' : '26+')}`, BK.bd ? `${t('bdate')}${COL()}${fmt(BK.bd)}` : '', BK.nat ? `${t('nat')}${COL()}${BK.nat}` : '', BK.note ? `${t('msg')}${COL()}${BK.note}` : ''].filter(Boolean).join('\n');
+    `${t('wa_name')}${COL()}${BK.fn} ${BK.ln}`, `${t('tel')}${COL()}${telShow(BK.cc, BK.tel)}`, BK.fl && isAir(Q.pick) ? `${t('flight_s')}${COL()}${BK.fl}` : '', hotel() && BK.adr ? `${t('adr')}${COL()}${BK.adr}` : '', `${t('wa_age')}${COL()}${iso2(Q.age === '21' ? '21-25' : '26+')}`, BK.bd ? `${t('bdate')}${COL()}${fmt(BK.bd)}` : '', BK.nat ? `${t('nat')}${COL()}${BK.nat}` : '', BK.note ? `${t('msg')}${COL()}${BK.note}` : ''].filter(Boolean).join('\n');
 }
 const last4 = tel => (String(tel || '').replace(/\D/g, '').match(/\d{4}$/) || [''])[0]; // the reference carries the end of the client's number: AMK-5678-K7PQ
 const newRef = tel => { const e = last4(tel); return 'AMK-' + (e && e + '-') + [...crypto.getRandomValues(new Uint8Array(e ? 4 : 6))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join(''); };
-const payload = (c, total, channel) => JSON.stringify({ action: 'create', ref: BK.ref, channel, car: c.id, carName: c.name, from: Q.d1, to: Q.d2, h1: Q.t1, h2: Q.t2, city: Q.pick, ret: Q.same ? Q.pick : Q.drop, opts: A.OPTS.filter(x => BK.opts[x.id]).map(x => x.id), shown: total, live: !!LIVE, age: Q.age, addr: hotel() ? BK.adr : '', nat: BK.nat, bd: BK.bd, drv: !!BK.opts.driver, seat: BK.opts.baby ? 'bebe' : BK.opts.child || BK.opts.booster ? 'enfant' : '', fl: isAir(Q.pick) ? BK.fl : '', fn: BK.fn, ln: BK.ln, cc: '', tel: telShow(BK.cc, BK.tel), mail: BK.mail.trim(), vt: BK.vt || '', note: [BK.note, Q.res && Q.res !== 'MA' && 'Réside en : ' + (A.S.fr['c_' + Q.res] || Q.res)].filter(Boolean).join(' · '), lang: L });
+const payload = (c, total, channel) => JSON.stringify({ action: 'create', ref: BK.ref, channel, car: c.id, carName: c.name, from: Q.d1, to: Q.d2, h1: Q.t1, h2: Q.t2, city: Q.pick, ret: Q.same ? Q.pick : Q.drop, opts: A.OPTS.filter(x => BK.opts[x.id]).map(x => x.id), shown: total, live: !!LIVE, age: Q.age, addr: hotel() ? BK.adr : '', nat: BK.nat, bd: BK.bd, drv: !!BK.opts.driver, seat: BK.opts.baby ? 'bebe' : BK.opts.child || BK.opts.booster ? 'enfant' : '', fl: isAir(Q.pick) ? BK.fl : '', fn: BK.fn, ln: BK.ln, cc: '', tel: telShow(BK.cc, BK.tel), vt: BK.vt || '', note: [BK.note, Q.res && Q.res !== 'MA' && 'Réside en : ' + (A.S.fr['c_' + Q.res] || Q.res)].filter(Boolean).join(' · '), lang: L });
 const post = body => fetch('/api/booking', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body });
 function toWA(c, n, total) { const a = document.createElement('a'); a.href = WA(msg(c, n, total)); a.target = '_blank'; a.rel = 'noopener'; B.appendChild(a); a.click(); a.remove(); }
 // WhatsApp code before the request leaves. Off (no key) = nothing changes. Returns false when the client must stay on the page.
@@ -454,7 +454,7 @@ function tarifs() {
 }
 
 /* ---------- longue durée ---------- */
-const LT = { car: 'sandero', dur: 3, fn: '', ln: '', mail: '', cc: '+212', tel: '', start: '', note: '' };
+const LT = { car: 'sandero', dur: 3, fn: '', ln: '', cc: '+212', tel: '', start: '', note: '' };
 function longue() {
   const root = $('#lt-root'); if (!root) return;
   Object.assign(LT, SS('amk-lt') || {}); if (!LT.start || LT.start < today()) LT.start = addD(today(), 7);
@@ -469,7 +469,7 @@ function longue() {
     <div class="durs">${A.LT.durs.map(([d, x]) => `<button type="button" class="dur" data-dur="${d}" aria-pressed="${d === LT.dur}">${tf('n_months', d)}${x ? `<small dir="ltr">−${Math.round(x * 100)} %</small>` : ''}</button>`).join('')}</div>
     <div class="chart"><span class="k">${t('lt_chart')}</span><div class="bars">${A.LT.durs.map(([d, x]) => { const v = monthly(c, d); return `<div class="bar${d === LT.dur ? ' on' : ''}"><b>${money(v)}</b><i style="height:${Math.round(v / max * 120)}px"></i><span>${tf('n_months', d)}</span></div>`; }).join('')}</div></div>
     <h2 class="sth" style="margin-top:34px"><span class="n">3</span>${t('lt_s3')}</h2>
-    <section class="panel"><div class="g2">${fld('start', 'lt_start', 'date', `min="${today()}"`)}<div class="gap"></div>${fld('fn', 'fn')}${fld('ln', 'ln')}${fld('mail', 'mail', 'email')}<div class="ff" data-ff="tel"><label for="lt-tel">${t('tel')}</label><div class="telf"><select dir="ltr" data-l="cc" aria-label="${t('cc')}">${['+212', '+33', '+34', '+32', '+44', '+49', '+39', '+31', '+1'].map(x => `<option${x === LT.cc ? ' selected' : ''}>${x}</option>`).join('')}</select><input id="lt-tel" type="tel" inputmode="tel" value="${esc(LT.tel)}" data-l="tel"></div>${OT && OT.on ? OT.hint() : `<p class="hint" data-th>${t('tel_hint')}</p>`}<p class="er">${t('req_tel')}</p></div>
+    <section class="panel"><div class="g2">${fld('fn', 'fn')}${fld('ln', 'ln')}<div class="ff" data-ff="tel"><label for="lt-tel">${t('tel')}</label><div class="telf"><select dir="ltr" data-l="cc" aria-label="${t('cc')}">${['+212', '+33', '+34', '+32', '+44', '+49', '+39', '+31', '+1'].map(x => `<option${x === LT.cc ? ' selected' : ''}>${x}</option>`).join('')}</select><input id="lt-tel" type="tel" inputmode="tel" value="${esc(LT.tel)}" data-l="tel"></div>${OT && OT.on ? OT.hint() : `<p class="hint" data-th>${t('tel_hint')}</p>`}<p class="er">${t('req_tel')}</p></div>${fld('start', 'lt_start', 'date', `min="${today()}"`)}
     <div class="ff" style="grid-column:1/-1"><label for="lt-note">${t('lt_note')}</label><textarea id="lt-note" data-l="note">${esc(LT.note)}</textarea></div></div>
     <button class="btn btn-red" type="button" data-lt-send style="margin-top:20px;width:100%">${t('lt_send')}</button><p class="hint" style="margin-top:10px;color:var(--mute);font-size:14px;text-align:center">${t('lt_send_s')}</p></section>
   </div>
@@ -483,15 +483,15 @@ function longue() {
   $$('[data-dur]', root).forEach(b => b.onclick = () => { LT.dur = +b.dataset.dur; sv(); const y = scrollY; longue(); scrollTo(0, y); });
   $$('[data-l]', root).forEach(i => i.oninput = () => { LT[i.dataset.l] = i.value; i.closest('.ff') && i.closest('.ff').classList.remove('bad'); sv(); });
   $('[data-lt-send]', root).onclick = async e => {
-    const bad = []; ['fn', 'ln', 'start'].forEach(k => { if (!String(LT[k]).trim()) bad.push(k); }); if (LT.start && LT.start < today()) bad.push('start'); if (!mailOk(LT.mail)) bad.push('mail'); if (!telOk(LT.cc, LT.tel)) bad.push('tel');
-    [['mail', LT.mail.trim() ? 'req_mail' : 'req'], ['start', LT.start ? 'req_date' : 'req']].forEach(([k, s]) => { const e = $(`[data-ff=${k}] .er`, root); if (e) e.textContent = t(s); });
+    const bad = []; ['fn', 'ln', 'start'].forEach(k => { if (!String(LT[k]).trim()) bad.push(k); }); if (LT.start && LT.start < today()) bad.push('start'); if (!telOk(LT.cc, LT.tel)) bad.push('tel');
+    [['start', LT.start ? 'req_date' : 'req']].forEach(([k, s]) => { const e = $(`[data-ff=${k}] .er`, root); if (e) e.textContent = t(s); });
     $$('.ff', root).forEach(f => f.classList.toggle('bad', bad.includes(f.dataset.ff)));
     if (bad.length) { $(`[data-ff=${bad[0]}]`, root).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const btn = e.currentTarget, lab = btn.innerHTML, V = {};
     if (OT && OT.on) { const r = await proveTel(LT.cc, LT.tel, V); if (r === 'edit') { const f = $('[data-ff=tel]', root); f.scrollIntoView({ block: 'center' }); setTimeout(() => $('input', f).focus({ preventScroll: true }), 80); } if (r !== true) return; }
-    const ref = newRef(phoneE(LT.cc, LT.tel)), txt = [t('lt_wa'), `${t('wa_ref')}${COL()}${ref}`, `${t('wa_car')}${COL()}${c.name}`, `${t('lt_s2')}${COL()}${tf('n_months', LT.dur)}`, `${t('lt_start')}${COL()}${fmt(LT.start)}`, `${t('lt_monthly')}${COL()}${money(m)}/${t('month')}`, `${t('lt_total')}${COL()}${money(rent)}`, `${t('wa_name')}${COL()}${LT.fn} ${LT.ln}`, `${t('tel')}${COL()}${telShow(LT.cc, LT.tel)}`, `${t('mail')}${COL()}${LT.mail}`, LT.note ? `${t('msg')}${COL()}${LT.note}` : ''].filter(Boolean).join('\n');
+    const ref = newRef(phoneE(LT.cc, LT.tel)), txt = [t('lt_wa'), `${t('wa_ref')}${COL()}${ref}`, `${t('wa_car')}${COL()}${c.name}`, `${t('lt_s2')}${COL()}${tf('n_months', LT.dur)}`, `${t('lt_start')}${COL()}${fmt(LT.start)}`, `${t('lt_monthly')}${COL()}${money(m)}/${t('month')}`, `${t('lt_total')}${COL()}${money(rent)}`, `${t('wa_name')}${COL()}${LT.fn} ${LT.ln}`, `${t('tel')}${COL()}${telShow(LT.cc, LT.tel)}`, LT.note ? `${t('msg')}${COL()}${LT.note}` : ''].filter(Boolean).join('\n');
     const end = new Date(LT.start + 'T12:00:00'); end.setMonth(end.getMonth() + LT.dur); // a copy goes to the back office
-    const body = JSON.stringify({ action: 'create', ref, vt: V.vt || '', long: LT.dur, car: c.id, carName: c.name, from: LT.start, to: iso(end), h1: '10:00', h2: '10:00', shown: rent, fn: LT.fn, ln: LT.ln, cc: '', tel: telShow(LT.cc, LT.tel), mail: LT.mail.trim(), note: LT.note, lang: L });
+    const body = JSON.stringify({ action: 'create', ref, vt: V.vt || '', long: LT.dur, car: c.id, carName: c.name, from: LT.start, to: iso(end), h1: '10:00', h2: '10:00', shown: rent, fn: LT.fn, ln: LT.ln, cc: '', tel: telShow(LT.cc, LT.tel), note: LT.note, lang: L });
     if (V.vf !== undefined) { btn.disabled = true; btn.textContent = t('wait'); const r = await post(body).catch(() => null); btn.disabled = false; btn.innerHTML = lab; if (!r || !r.ok) delete V.vf; }
     else { if (/^https?:/.test(location.protocol)) post(body).catch(() => { }); const w = document.createElement('a'); w.href = WA(txt); w.target = '_blank'; w.rel = 'noopener'; B.appendChild(w); w.click(); w.remove(); }
     root.innerHTML = `<div class="w">${doneBox(V.vf, ref, WA(txt))}</div></div>`; root.scrollIntoView({ behavior: 'smooth', block: 'start' });

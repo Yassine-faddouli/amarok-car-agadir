@@ -368,3 +368,5 @@ body[data-page=reserver] .bk:has([name=pay]) .sum{order:2}
 /* small tablets and narrow windows: one trip line per row, and only the useful columns in the price table */
 @media(min-width:821px) and (max-width:980px){.trip .w{grid-template-columns:minmax(0,1fr);padding:0}.leg{border-inline-end:0;border-bottom:1px solid #333;padding-inline-start:6px}}
 @media(min-width:641px) and (max-width:780px){body:not([data-page=credits]) .tbl :is(th,td):is(:nth-child(2),:nth-child(3)){display:none}}
+/* the phone field alone on its row takes the whole width */
+.g2>.ff:last-child:nth-child(odd){grid-column:1/-1}

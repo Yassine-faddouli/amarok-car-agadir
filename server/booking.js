@@ -59,7 +59,7 @@ async function create(req, res, b) {
       status: card ? 'paiement en cours' : 'en attente',
       carId: car ? car.id : '', carName: car ? car.name : clean(b.carName || (b.car === 'other' ? 'Autre modèle' : 'Peu importe'), 60),
       from, to, h1, h2, days, city: place(b.city), ret: place(b.ret), flight: clean(b.fl, 30), addr: clean(b.addr, 160), age: b.age === '21' ? '21-25' : '', nat: clean(b.nat, 40), born: /^(19|20)\d{2}-\d{2}-\d{2}$/.test(born) ? born : '', long,
-      name: (fn + ' ' + ln).trim(), tel, wa: b.same === false ? (phone(b.cc2, b.wa) || '') : tel, mail: clean(b.mail, 120), note: clean(b.note, 600),
+      name: (fn + ' ' + ln).trim(), tel, wa: b.same === false ? (phone(b.cc2, b.wa) || '') : tel, note: clean(b.note, 600),
       opts, total: own ? base + extra : shown, deposit: own ? car.deposit ?? DEPOSIT[car.cat] : null, tag, history: []
     };
     if (live && !card && wait.filter(x => x.tag === tag && x.live && !x.soft).length >= 3) n.soft = true; // 4th unpaid request from one place: saved, but it no longer keeps a car busy

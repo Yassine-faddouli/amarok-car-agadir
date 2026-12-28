@@ -28,8 +28,8 @@ free: 'Offert', free_up: 'OFFERT', deposit: 'Caution (bloquée, rendue au retour
 promo: 'Deuxième pilote offert sur toutes les réservations',
 inc_title: 'Votre réservation comprend',
 b1: 'Kilométrage illimité', b2: 'Assurance responsabilité civile', b3: 'Voiture propre, contrôlée avant chaque remise', b4: 'Accueil à l’aéroport, panneau à votre nom', b4b: 'Livraison au lieu choisi', b5: d => `Annulation gratuite jusqu’au ${d}`,
-driver: 'Conducteur principal', fn: 'Prénom', ln: 'Nom', mail: 'Email', mail2: 'Confirmer l’email', tel: 'Téléphone / WhatsApp', cc: 'Indicatif',
-tel_hint: 'Nous vous envoyons la confirmation sur WhatsApp.', req: 'Champ obligatoire', req_tel: 'Numéro incomplet', mail_mismatch: 'Les deux emails ne sont pas identiques',
+driver: 'Conducteur principal', fn: 'Prénom', ln: 'Nom', tel: 'Téléphone / WhatsApp', cc: 'Indicatif',
+tel_hint: 'Nous vous envoyons la confirmation sur WhatsApp.', req: 'Champ obligatoire', req_tel: 'Numéro incomplet',
 flight: 'Numéro de vol (facultatif)', more: 'Extra', more_s: '(facultatif)', bdate: 'Date de naissance', nat: 'Nationalité', msg: 'Message',
 opts: 'Configurez vos options', once: 'Une fois pour toute la location', per_day: (d, t) => `${d} / jour · ${t} au total`,
 opts_note: 'Les options se règlent à la remise du véhicule, avec la location.',
@@ -74,8 +74,8 @@ free: 'Free', free_up: 'FREE', deposit: 'Deposit (held, released on return)', fi
 promo: 'Free additional driver on every booking',
 inc_title: 'Your booking includes',
 b1: 'Unlimited mileage', b2: 'Third-party liability insurance', b3: 'Clean car, checked before every handover', b4: 'Airport meet & greet, sign with your name', b4b: 'Delivery to your chosen place', b5: d => `Free cancellation until ${d}`,
-driver: 'Main driver', fn: 'First name', ln: 'Last name', mail: 'Email', mail2: 'Confirm email', tel: 'Phone / WhatsApp', cc: 'Country code',
-tel_hint: 'We send your confirmation on WhatsApp.', req: 'Required field', req_tel: 'Incomplete number', mail_mismatch: 'The two emails don’t match',
+driver: 'Main driver', fn: 'First name', ln: 'Last name', tel: 'Phone / WhatsApp', cc: 'Country code',
+tel_hint: 'We send your confirmation on WhatsApp.', req: 'Required field', req_tel: 'Incomplete number',
 flight: 'Flight number (optional)', more: 'Extra', more_s: '(optional)', bdate: 'Date of birth', nat: 'Nationality', msg: 'Message',
 opts: 'Choose your extras', once: 'Once for the whole rental', per_day: (d, t) => `${d} / day · ${t} total`,
 opts_note: 'Extras are paid at pickup, together with the rental.',
@@ -120,8 +120,8 @@ free: 'Gratis', free_up: 'GRATIS', deposit: 'Fianza (bloqueada, devuelta al fina
 promo: 'Conductor adicional gratis en todas las reservas',
 inc_title: 'Tu reserva incluye',
 b1: 'Kilometraje ilimitado', b2: 'Seguro de responsabilidad civil', b3: 'Coche limpio, revisado antes de cada entrega', b4: 'Recepción en el aeropuerto, cartel con tu nombre', b4b: 'Entrega en el lugar elegido', b5: d => `Cancelación gratuita hasta el ${d}`,
-driver: 'Conductor principal', fn: 'Nombre', ln: 'Apellidos', mail: 'Email', mail2: 'Confirmar email', tel: 'Teléfono / WhatsApp', cc: 'Prefijo',
-tel_hint: 'Te enviamos la confirmación por WhatsApp.', req: 'Campo obligatorio', req_tel: 'Número incompleto', mail_mismatch: 'Los dos emails no coinciden',
+driver: 'Conductor principal', fn: 'Nombre', ln: 'Apellidos', tel: 'Teléfono / WhatsApp', cc: 'Prefijo',
+tel_hint: 'Te enviamos la confirmación por WhatsApp.', req: 'Campo obligatorio', req_tel: 'Número incompleto',
 flight: 'Número de vuelo (opcional)', more: 'Extra', more_s: '(opcional)', bdate: 'Fecha de nacimiento', nat: 'Nacionalidad', msg: 'Mensaje',
 opts: 'Configura tus extras', once: 'Una vez para todo el alquiler', per_day: (d, t) => `${d} / día · ${t} en total`,
 opts_note: 'Los extras se pagan en la entrega del vehículo, junto con el alquiler.',
@@ -170,8 +170,8 @@ free: 'مجانًا', free_up: 'مجانًا', deposit: 'الضمانة (محج�
 promo: 'سائق إضافي مجانًا في كل الحجوزات',
 inc_title: 'حجزك يشمل',
 b1: 'كيلومترات غير محدودة', b2: 'تأمين المسؤولية المدنية', b3: 'سيارة نظيفة، مفحوصة قبل كل تسليم', b4: 'استقبال في المطار بلوحة تحمل اسمك', b4b: 'التوصيل إلى المكان الذي تختاره', b5: d => `إلغاء مجاني حتى ${d}`,
-driver: 'السائق الرئيسي', fn: 'الاسم الشخصي', ln: 'الاسم العائلي', mail: 'البريد الإلكتروني', mail2: 'تأكيد البريد الإلكتروني', tel: 'الهاتف / WhatsApp', cc: 'الرمز الدولي',
-tel_hint: 'نرسل لك التأكيد على WhatsApp.', req: 'حقل إلزامي', req_tel: 'رقم غير مكتمل', mail_mismatch: 'البريدان الإلكترونيان غير متطابقين',
+driver: 'السائق الرئيسي', fn: 'الاسم الشخصي', ln: 'الاسم العائلي', tel: 'الهاتف / WhatsApp', cc: 'الرمز الدولي',
+tel_hint: 'نرسل لك التأكيد على WhatsApp.', req: 'حقل إلزامي', req_tel: 'رقم غير مكتمل',
 flight: 'رقم الرحلة (اختياري)', more: 'إضافي', more_s: '(اختياري)', bdate: 'تاريخ الازدياد', nat: 'الجنسية', msg: 'رسالة',
 opts: 'اختر خياراتك', once: 'مرة واحدة لكامل مدة الكراء', per_day: (d, t) => `${d} / يوم · ${t} في المجموع`,
 opts_note: 'تُدفع الخيارات عند تسليم السيارة، مع الكراء.',
@@ -211,10 +211,10 @@ Object.assign(AMK.S.fr,{"sw_same": "Retour au même endroit", "pay_at2": "En lig
 Object.assign(AMK.S.en,{"pay_at2": "Online or at pickup", "inc_nopay2": "Pay online or at pickup", "opts_note2": "Extras are paid together with the rental.", "pay_online": "Pay online", "dlv": "Delivery outside Agadir", "quote": "on request", "far_note": "Delivery outside Agadir: the price depends on the distance. We tell you on WhatsApp before confirming.", "age_note": "Driver aged 21 to 25: a supplement may apply depending on the car. We tell you before confirming.", "age_min": "The driver must be 21 or older.", "adr": "Hotel name or address", "flight_s": "Flight", "wa_age": "Driver’s age", "ov_ts3": "Pay the way you want", "ov_hw3p": "At the airport, our office or your hotel. You pay online or at that moment.", "ov_cta_p": "Book in 2 minutes, pay online or at pickup. Replies on WhatsApp at any hour.", "ov_ts3s": "Online or at pickup"});
 Object.assign(AMK.S.es,{"sw_same": "Devolver en el mismo lugar", "pay_at2": "Online o en la entrega", "inc_nopay2": "Paga online o en la entrega", "opts_note2": "Los extras se pagan junto con el alquiler.", "pay_online": "Se paga online", "dlv": "Entrega fuera de Agadir", "quote": "a consultar", "far_note": "Entrega fuera de Agadir: el precio depende de la distancia. Te lo decimos por WhatsApp antes de confirmar.", "age_note": "Conductor de 21 a 25 años: puede aplicarse un suplemento según el coche. Te lo decimos antes de confirmar.", "age_min": "El conductor debe tener 21 años o más.", "adr": "Nombre del hotel o dirección", "flight_s": "Vuelo", "wa_age": "Edad del conductor", "ov_ts3": "Paga como quieras", "ov_hw3p": "En el aeropuerto, en la agencia o en tu hotel. Pagas en línea o en ese momento.", "ov_cta_p": "Reserva en 2 minutos y paga online o en la entrega. Respuesta por WhatsApp a cualquier hora.", "ov_ts3s": "Online o en la entrega"});
 Object.assign(AMK.S.ar,{"sw_same": "الإرجاع في نفس المكان", "sw_age": "عمري", "pay_at2": "عبر الإنترنت أو عند التسليم", "inc_nopay2": "ادفع عبر الإنترنت أو عند التسليم", "opts_note2": "تُدفع الخيارات مع الكراء.", "pay_online": "الدفع عبر الإنترنت", "dlv": "التوصيل خارج أكادير", "quote": "السعر عند الطلب", "far_note": "التوصيل خارج أكادير: السعر حسب المسافة. نخبرك به على واتساب قبل التأكيد.", "age_note": "سائق بين 21 و25 سنة: قد يُطبَّق مبلغ إضافي حسب السيارة. نخبرك به قبل التأكيد.", "age_min": "يجب أن يكون عمر السائق 21 سنة أو أكثر.", "adr": "اسم الفندق أو العنوان", "flight_s": "الرحلة", "wa_age": "عمر السائق", "ov_ts3": "ادفع بالطريقة التي تناسبك", "ov_hw3p": "في المطار أو الوكالة أو فندقك. تدفع عبر الإنترنت أو في تلك اللحظة.", "ov_cta_p": "احجز في دقيقتين وادفع عبر الإنترنت أو عند الاستلام. رد عبر واتساب في أي وقت.", "ov_ts3s": "عبر الإنترنت أو عند الاستلام"});
-Object.assign(AMK.S.fr,{req_mail:'Email incorrect',req_date:'Cette date est déjà passée',req_tel:'Numéro incomplet ou indicatif incorrect',est_w:'prix indicatif'});
-Object.assign(AMK.S.en,{req_mail:'This email looks wrong',req_date:'This date has already passed',req_tel:'Incomplete number or wrong country code',est_w:'indicative price'});
-Object.assign(AMK.S.es,{req_mail:'Email incorrecto',req_date:'Esta fecha ya ha pasado',req_tel:'Número incompleto o prefijo incorrecto',est_w:'precio orientativo'});
-Object.assign(AMK.S.ar,{req_mail:'البريد الإلكتروني غير صحيح',req_date:'هذا التاريخ قد مضى',req_tel:'الرقم غير مكتمل أو رمز البلد غير صحيح',est_w:'سعر تقريبي'});
+Object.assign(AMK.S.fr,{req_date:'Cette date est déjà passée',req_tel:'Numéro incomplet ou indicatif incorrect',est_w:'prix indicatif'});
+Object.assign(AMK.S.en,{req_date:'This date has already passed',req_tel:'Incomplete number or wrong country code',est_w:'indicative price'});
+Object.assign(AMK.S.es,{req_date:'Esta fecha ya ha pasado',req_tel:'Número incompleto o prefijo incorrecto',est_w:'precio orientativo'});
+Object.assign(AMK.S.ar,{req_date:'هذا التاريخ قد مضى',req_tel:'الرقم غير مكتمل أو رمز البلد غير صحيح',est_w:'سعر تقريبي'});
 (AMK.EX=AMK.EX||{}).fr={"deposit": "Caution indicative, rendue au retour", "final": "Total estimé", "total": "Total estimé", "opts_note": "Le prix des options vous est confirmé sur WhatsApp. Vous les réglez à la remise, avec la location."};
 Object.assign(AMK.S.fr,{"confirm_note": "Votre demande part sur notre WhatsApp. La réservation est ferme quand nous l’avons confirmée par message.", "confirm": "Envoyer ma demande", "inc_title": "Avec votre réservation", "b4": "Remise à l’aéroport, point de rendez-vous fixé sur WhatsApp", "inc_cancel": "Annulation simple par WhatsApp", "b5": "Changement ou annulation par WhatsApp", "b1": "Kilométrage précisé dans votre confirmation", "inc_driver": "Deuxième pilote possible", "promo": "Un deuxième pilote ? Cochez l’option, nous vous confirmons les conditions.", "pay_agency_s": "Au moment où vous récupérez la voiture. Rien à payer en ligne.", "o_cover": "Rachat de franchise", "o_wifi": "Wifi 4G", "top3": "Notre sélection", "lt_monthly": "Loyer indicatif", "ac_miss": "Nous ne trouvons pas cette réservation en ligne. Envoyez-nous votre référence sur WhatsApp, nous la vérifions avec vous.", "opts": "Choisissez vos options", "b4b": "Livraison à votre adresse, à confirmer sur WhatsApp", "top1": "Notre sélection",lt_save:p=>`Remise durée indicative : ${p} %`,lt_km:k=>`${k} km/an à titre indicatif · entretien et assurance précisés dans votre offre`});
 (AMK.EX=AMK.EX||{}).en={"deposit": "Indicative deposit, released on return", "final": "Estimated total", "total": "Estimated total", "opts_note": "We confirm the price of extras on WhatsApp. You pay for them at pickup, with the rental."};
