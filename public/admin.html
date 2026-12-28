@@ -178,8 +178,8 @@ const fd=(s,o={day:'numeric',month:'short'})=>s?D(s).toLocaleDateString('fr-FR',
 const carImg=c=>c.img?'/api/img?k='+encodeURIComponent(c.img):(c.builtin?'/img/cars/'+c.id+'.webp?v=5985fb':'');
 const thumb=c=>c?(c.img?carImg(c):c.builtin?'/img/cars/'+c.id+'-m.webp?v=5985fb':'/img/cars/none.svg'):'/img/cars/none.svg';
 const carOf=id=>ST.fleet.find(c=>c.id==id);
-async function api(method,body){let r;try{r=await fetch('/api/admin',{method,headers:{'Content-Type':'application/json','x-admin-key':encodeURIComponent(KEY)},body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Pas de connexion internet. Réessayez.')}let j={};try{j=await r.json()}catch(e){}
-if(r.status==401){logout('Mot de passe incorrect.');throw new Error('auth')}if(!r.ok){const e=new Error(j.error||'Erreur');e.j=j;e.status=r.status;throw e}return j}
+async function api(method,body){let r;try{r=await fetch('/api/admin',{method,headers:{'Content-Type':'application/json','x-admin-key':KEY},body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Pas de connexion internet. Réessayez.')}let j={};try{j=await r.json()}catch(e){}
+if(r.status==401){logout('Votre session a expiré. Reconnectez-vous.');throw new Error('auth')}if(!r.ok){const e=new Error(j.error||'Erreur');e.j=j;e.status=r.status;throw e}return j}
 async function load(){document.body.classList.add('load');try{ST=await api('GET');AT=Date.now();$('#login').hidden=true;$('#app').hidden=false;render()}catch(e){if(e.message!='auth'){$('#login').hidden=false;$('#app').hidden=true;$('#le').textContent=e.message}}finally{document.body.classList.remove('load')}}
 // our own yes/no window, clearer than the browser's
 function ask(title,text,yes='Oui',red){return new Promise(ok=>{const d=$('#ask');let r=false;$('#askc').innerHTML=`<h2>${esc(title)}</h2>${text?`<p style="white-space:pre-line">${esc(text)}</p>`:''}<div class="do"><button class="btn o" data-n>Retour</button><button class="btn${red?' ':''}" data-y>${esc(yes)}</button></div>`;
@@ -192,9 +192,22 @@ async function send(body,msg){try{ST=await api('POST',body);AT=Date.now();render
 let AT=0;async function fresh(){if(!KEY||!ST||document.hidden||$('#dl').open||$('#ask').open||$('#view').contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const had=new Set(ST.bookings.map(b=>b.ref));try{ST=await api('GET');AT=Date.now();render();const n=ST.bookings.filter(b=>!had.has(b.ref)).length;if(n)toast(n>1?n+' nouvelles demandes':'1 nouvelle demande')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-AT>45000)fresh()});setInterval(()=>{if(Date.now()-AT>890000)fresh()},30000);
 function logout(m){KEY='';ST=null;TAB='home';$('#lk').value='';try{localStorage.removeItem('amk-admin')}catch(e){}$('#dl').close();$('#app').hidden=true;$('#login').hidden=false;$('#le').textContent=m||''}
-$('#lf').onsubmit=e=>{e.preventDefault();KEY=$('#lk').value.normalize('NFC').trim();load().then(()=>{if(ST)keepPass(acc({op:'login'},KEY))})};
+const tidy=v=>v.normalize('NFC').trim();
+$('#lf').onsubmit=async e=>{e.preventDefault();const b=$('#lf button'),m=$('#le'),pw=tidy($('#lk').value);if(!pw||b.disabled)return;b.disabled=true;m.textContent='';b.textContent='Connexion…';
+try{const a=await acc();if(!a.ready)throw new Error('Le mot de passe n’est pas encore créé. Contactez Aura Acquisition.');keepPass(await acc({op:'login',proof:await proof(pw,a.salt)}));await load()}catch(x){m.textContent=x.message}finally{b.disabled=false;b.textContent='Se connecter'}};
 // this phone keeps a signed pass, never the password
-const keepPass=p=>p.then(j=>{if(j.pass){KEY=j.pass;try{localStorage.setItem('amk-admin',KEY)}catch(e){}}}).catch(()=>{});
+const keepPass=j=>{KEY=j.pass;try{localStorage.setItem('amk-admin',KEY)}catch(e){}};
+// the password never leaves this page: only a proof made from it is sent (scrypt, N 16384, r 8, p 1)
+const newSalt=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function proof(pw,salt){await new Promise(r=>setTimeout(r,30));const E=new TextEncoder(),N=16384,r=8,W=32*r;
+const pb=async(s,len)=>new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:s,iterations:1},K,len*8)),K=await crypto.subtle.importKey('raw',E.encode(pw),'PBKDF2',false,['deriveBits']);
+const X=new Uint32Array((await pb(E.encode(salt),128*r)).buffer),V=new Uint32Array(N*W),Y=new Uint32Array(W),B=new Uint32Array(16),Z=new Uint32Array(16),R=(a,b)=>a<<b|a>>>32-b;
+const mix=()=>{B.set(X.subarray(W-16));for(let i=0;i<2*r;i++){for(let k=0;k<16;k++)B[k]^=X[i*16+k];let[a,b,c,d,e,f,g,h,j,l,m,n,o,p,q,t]=B;
+for(let k=0;k<4;k++){e^=R(a+o|0,7);j^=R(e+a|0,9);o^=R(j+e|0,13);a^=R(o+j|0,18);l^=R(f+b|0,7);p^=R(l+f|0,9);b^=R(p+l|0,13);f^=R(b+p|0,18);q^=R(m+g|0,7);c^=R(q+m|0,9);g^=R(c+q|0,13);m^=R(g+c|0,18);d^=R(t+n|0,7);h^=R(d+t|0,9);n^=R(h+d|0,13);t^=R(n+h|0,18);
+b^=R(a+d|0,7);c^=R(b+a|0,9);d^=R(c+b|0,13);a^=R(d+c|0,18);g^=R(f+e|0,7);h^=R(g+f|0,9);e^=R(h+g|0,13);f^=R(e+h|0,18);n^=R(m+l|0,7);j^=R(n+m|0,9);l^=R(j+n|0,13);m^=R(l+j|0,18);o^=R(t+q|0,7);p^=R(o+t|0,9);q^=R(p+o|0,13);t^=R(q+p|0,18)}
+Z.set([a,b,c,d,e,f,g,h,j,l,m,n,o,p,q,t]);for(let k=0;k<16;k++)B[k]=B[k]+Z[k]|0;Y.set(B,((i&1?r:0)+(i>>1))*16)}X.set(Y)};
+for(let i=0;i<N;i++){V.set(X,i*W);mix()}for(let i=0;i<N;i++){const j=(X[W-16]&N-1)*W;for(let k=0;k<W;k++)X[k]^=V[j+k];mix()}
+return[...await pb(new Uint8Array(X.buffer),32)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 const isTodo=b=>['en attente','paiement en cours'].includes(b.status)||b.paidLate,todo=()=>ST.bookings.filter(isTodo).length,lab=b=>b.unpaid?'Paiement non abouti':LABEL[b.status]||b.status;
 const PC={'paiement en cours':'p-am','en attente':'p-am','confirmée':'p-bl','payée':'p-ok','en location':'p-ok','annulée':'p-rd'},pill=b=>`<span class="pill ${PC[b.status]||''}">${lab(b)}</span>`;
 const add1=(id,l,s,i='plus')=>`<button class="btn" id="${id}" aria-label="${l}">${i?ico(i):''}<span class="lo">${l}</span><span class="sh">${s}</span></button>`;
@@ -412,7 +425,7 @@ for(const[k,v]of Object.entries(F)){const N=new TextEncoder().encode(k),D=new Te
 const z=dir.reduce((t,b)=>t+b.length,0);return new Blob([...out,...dir,h(0x06054b50,[[0,2],[0,2],[n,2],[n,2],[z,4],[at,4],[0,2]])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 
 /* ---------- settings ---------- */
-const acc=(body,key)=>fetch('/api/account',{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(key?{'x-admin-key':encodeURIComponent(key)}:{})},body:body?JSON.stringify(body):undefined}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur, réessayez.');return j});
+const acc=(body,key)=>fetch('/api/account',{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(key?{'x-admin-key':key}:{})},body:body?JSON.stringify(body):undefined}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur, réessayez.');return j});
 function set(){const s=ST.settings,i=ST.manzaInfo,need=!ST.manza||(i&&!i.live&&!i.env);
 const sw=(k,t,d,dis)=>`<div class="row"><div><h3>${t}</h3><p class="mu">${d}</p></div><button class="tg" role="switch" aria-checked="${!!s[k]}" data-sw="${k}" aria-label="${t}"${dis?' disabled':''}></button></div>`;
 $('#view').innerHTML=head('Réglages')+`<div class="sets"><section class="card"><h2 style="margin-bottom:16px">Sur votre site</h2>
@@ -429,17 +442,17 @@ const mc=$('#mc');if(mc){const go=()=>{const k=$('#mk').value.trim();if(!k)retur
 const n=m=>{const e=$('#amn');if(e){e.hidden=!m;e.textContent=m||''}},OFF='L’envoi des emails n’est pas encore activé. Gardez bien votre mot de passe.';
 acc(null,KEY).then(j=>{if($('#am')){$('#am').value=j.email;n(j.email&&!j.mailer?OFF:'')}}).catch(()=>{});
 $('#ams').onclick=async()=>{try{const j=await acc({op:'email',email:$('#am').value.trim()},KEY);$('#am').value=j.email;toast('Email enregistré');acc(null,KEY).then(k=>n(k.mailer?'':OFF)).catch(()=>{})}catch(e){toast(e.message,1)}};
-$('#aps').onclick=async()=>{const p=$('#ap').value.normalize('NFC').trim();if(p.length<8)return toast('8 caractères minimum.',1);if(p!==$('#ap2').value.normalize('NFC').trim())return toast('Les deux mots de passe ne sont pas identiques.',1);
+$('#aps').onclick=async()=>{const p=tidy($('#ap').value);if(p.length<8)return toast('8 caractères minimum.',1);if(p!==tidy($('#ap2').value))return toast('Les deux mots de passe ne sont pas identiques.',1);
 if(!await ask('Changer le mot de passe ?','L’ancien ne fonctionnera plus.','Oui, changer'))return;
-try{const j=await acc({op:'password',password:p},KEY);KEY=p;await keepPass(Promise.resolve(j));$('#ap').value=$('#ap2').value='';toast('Mot de passe changé')}catch(e){toast(e.message,1)}}}
+try{const salt=newSalt();keepPass(await acc({op:'password',salt,proof:await proof(p,salt)},KEY));$('#ap').value=$('#ap2').value='';toast('Mot de passe changé')}catch(e){toast(e.message,1)}}}
 const RT=new URLSearchParams(location.search).get('reset');
 const showF=id=>['lf','ff','rs'].forEach(x=>$('#'+x).hidden=x!==id);
 $('#fg').onclick=e=>{e.preventDefault();showF('ff');$('#fe').focus()};$('#fb').onclick=e=>{e.preventDefault();showF('lf')};
 $('#ff').onsubmit=async e=>{e.preventDefault();const m=$('#fe-m');m.className='err';m.textContent='Envoi…';
 try{await acc({op:'forgot',email:$('#fe').value.trim()});m.className='err ok';m.textContent='Si cet email est celui du gérant, un lien vient d’être envoyé. Regardez aussi dans les spams.'}catch(x){m.textContent=x.message}};
-$('#rs').onsubmit=async e=>{e.preventDefault();const p=$('#rp').value.normalize('NFC').trim(),m=$('#rs-m');m.textContent='';
-if(p.length<8)return m.textContent='8 caractères minimum.';if(p!==$('#rp2').value.normalize('NFC').trim())return m.textContent='Les deux mots de passe ne sont pas identiques.';
-try{const j=await acc({op:'reset',token:RT,password:p});history.replaceState(null,'','/admin');KEY=p;await keepPass(Promise.resolve(j));showF('lf');load()}catch(x){m.textContent=x.message}};
+$('#rs').onsubmit=async e=>{e.preventDefault();const p=tidy($('#rp').value),m=$('#rs-m');m.textContent='';
+if(p.length<8)return m.textContent='8 caractères minimum.';if(p!==tidy($('#rp2').value))return m.textContent='Les deux mots de passe ne sont pas identiques.';
+try{const salt=newSalt();keepPass(await acc({op:'reset',token:RT,salt,proof:await proof(p,salt)}));history.replaceState(null,'','/admin');showF('lf');load()}catch(x){m.textContent=x.message}};
 
 
 /* ---------- windows ---------- */
@@ -449,7 +462,7 @@ const ok=m.querySelector('[data-ok]');if(ok&&onOk)ok.onclick=async e=>{e.prevent
 if(init)init(m)}
 $('#dl').onclick=e=>{if(e.target==$('#dl')&&!$('#dlc input'))$('#dl').close()};
 
-if(RT){$('#login').hidden=false;showF('rs')}else if(KEY)load().then(()=>{if(ST&&!KEY.startsWith('s.'))keepPass(acc({op:'login'},KEY))});else $('#login').hidden=false;
+if(RT){$('#login').hidden=false;showF('rs')}else if(KEY)load();else $('#login').hidden=false;
 })();
 </script>
 </body>

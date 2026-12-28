@@ -1,7 +1,8 @@
-import { blobReady, db, mutate, Stop, clean, isoOk, hmOk, REF, refFits, newRef, log, phone, freeUnits, rentalDays, price, far, manzaOn, createCheckout, settle, late, casaNow, cleanOpts, optsTotal, tiersOf, optsOf, tooMany, hit, ip, ipTag } from './_store.js';
-import { SEED_CARS, FAR } from './_fleet.js';
-import { DEPOSIT } from './_fleet.js';
-import { otpTel } from './_otp.js';
+import { env } from 'cloudflare:workers';
+import { db, mutate, Stop, clean, isoOk, hmOk, REF, refFits, newRef, log, phone, freeUnits, rentalDays, price, far, manzaOn, createCheckout, settle, late, casaNow, cleanOpts, optsTotal, tiersOf, optsOf, tooMany, hit, ip, ipTag } from './store.js';
+import { SEED_CARS, FAR } from './fleet.js';
+import { DEPOSIT } from './fleet.js';
+import { otpTel } from './otp.js';
 
 const PLACES = ['air', 'agence', 'hotel', ...FAR], place = v => PLACES.includes(v) ? v : '';
 const LANGS = ['fr', 'en', 'es', 'ar'];
@@ -13,14 +14,14 @@ const rough = (cc, v) => { const d = (clean(cc, 6) + clean(v, 30)).replace(/\D/g
 
 async function create(req, res, b) {
   if (b.website) return res.status(200).json({ ref: 'AMK-OK' }); // honeypot
-  const key = 'bk' + ip(req); if (tooMany(key, 40, 36e5) || tooMany(key + 'd', 60, 864e5)) throw new Stop(429, { error: 'many' });
+  const key = 'bk' + ip(req); if (await tooMany(key, 40) || await tooMany(key + 'd', 60)) throw new Stop(429, { error: 'many' });
   const fn = clean(b.fn, 40), ln = clean(b.ln, 40), tel = phone(b.cc, b.tel) || rough(b.cc, b.tel);
   if (!fn || !ln) throw new Stop(400, { error: 'name' });
   if (!tel) throw new Stop(400, { error: 'tel' });
   const from = isoOk(b.from), to = isoOk(b.to), h1 = hmOk(b.h1) || '10:00', h2 = hmOk(b.h2) || '10:00', days = rentalDays(from, to, h1, h2);
   if (!days || days > 366 || from < casaNow()) throw new Stop(400, { error: 'dates' });
-  hit(key); hit(key + 'd');
-  let d = await db(6e4); if (d.settings.showFleet) d = await db();
+  await Promise.all([hit(key, 3600), hit(key + 'd', 86400)]);
+  let d = await db();
   const long = Math.min(Math.max(parseInt(b.long) || 0, 0), 12), card = !long && !!d.settings.showFleet && b.channel === 'carte';
   if (card && (far(b) || [b.city, b.ret].some(v => v && !place(v)))) throw new Stop(400, { error: 'nopay' });
   if (card && !(d.settings.payOnline && await manzaOn())) throw new Stop(400, { error: 'nopay' });
@@ -34,7 +35,7 @@ async function create(req, res, b) {
   const sent = Math.round(Number(b.shown)), shown = !seed ? null : !long ? price(seed, days) : sent >= long * price(seed, 30) * 0.65 && sent < 1e6 ? sent : null;
 
   // WhatsApp code: true = this number was proven, false = the client went on without it, absent = step off or card payment
-  const otp = process.env.OTP_API_KEY || '', telOk = otp ? (await otpTel(otp, b.vt)) === tel : null;
+  const otp = env.OTP_API_KEY || '', telOk = otp ? (await otpTel(otp, b.vt)) === tel : null;
 
   const { out: bk } = await mutate(d => {
     const s = d.settings, live = !!s.showFleet && !long && b.live !== false, car = d.fleet.find(c => c.id === b.car);
@@ -66,18 +67,17 @@ async function create(req, res, b) {
     if (telOk !== null && !card) n.telOk = telOk;
     log(n, n.status, 'client · ' + (long ? 'longue durée' : card ? 'carte' : 'WhatsApp'));
     d.bookings.push(n); return n;
-  });
+  }, want ? { refs: [want] } : {});
   if (!card) return res.status(200).json({ ref: bk.ref, total: bk.total });
 
-  const host = req.headers['x-forwarded-host'] || req.headers.host || '';
-  const origin = (req.headers['x-forwarded-proto'] || (/^localhost/.test(host) ? 'http' : 'https')) + '://' + host;
+  const origin = req.origin;
   try {
     const ck = await createCheckout(bk, origin);
-    await mutate(d => { const x = d.bookings.find(y => y.ref === bk.ref); if (x) x.sessionId = ck.id; });
+    await mutate(d => { const x = d.bookings.find(y => y.ref === bk.ref); if (x) x.sessionId = ck.id; }, { refs: [bk.ref] });
     return res.status(200).json({ ref: bk.ref, url: ck.url, total: bk.total });
   } catch (e) { // card page unavailable: the booking stays, to be paid at pickup
     console.error(e);
-    await mutate(d => { const x = d.bookings.find(y => y.ref === bk.ref); if (x) { x.status = 'en attente'; x.channel = 'whatsapp'; if (telOk !== null) x.telOk = telOk; log(x, 'en attente', 'paiement indisponible'); } });
+    await mutate(d => { const x = d.bookings.find(y => y.ref === bk.ref); if (x) { x.status = 'en attente'; x.channel = 'whatsapp'; if (telOk !== null) x.telOk = telOk; log(x, 'en attente', 'paiement indisponible'); } }, { refs: [bk.ref] });
     return res.status(502).json({ error: 'pay', ref: bk.ref });
   }
 }
@@ -85,16 +85,14 @@ async function create(req, res, b) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
-  if (!blobReady()) return res.status(503).json({ error: 'off' });
   const b = req.body || {};
   try {
     if (b.action === 'create') return await create(req, res, b);
     if (b.action === 'status') {
-      const key = 'st' + ip(req); if (tooMany(key, 40, 6e5) || tooMany(key + 'd', 200, 864e5) || tooMany(key + 'x', 15, 864e5)) throw new Stop(429, { error: 'many' }); hit(key); hit(key + 'd');
+      const key = 'st' + ip(req); if ((await Promise.all([tooMany(key, 40), tooMany(key + 'd', 200), tooMany(key + 'x', 15)])).some(Boolean)) throw new Stop(429, { error: 'many' }); await Promise.all([hit(key, 600), hit(key + 'd', 86400)]);
       const ref = clean(b.ref, 20).toUpperCase(); if (!REF.test(ref)) throw new Stop(404, { error: 'notfound' });
-      let d = await db(15000); const find = () => d.bookings.find(x => x.ref === ref);
-      if (!find() || (find().sessionId && !find().paidAt)) d = await db();
-      if (!find()) hit(key + 'x');
+      let d = await db(0, { refs: [ref] }); const find = () => d.bookings.find(x => x.ref === ref);
+      if (!find()) await hit(key + 'x', 86400);
       if (!find() || (b.name !== undefined && !words(find().name).some(w => words(b.name).includes(w)))) throw new Stop(404, { error: 'notfound' });
       // back from the card page: paid, or cancelled there (then the car is free again at once)
       if (find().sessionId && !find().paidAt) d = await settle(d, x => x.ref === ref && ['paiement en cours', 'annulée'].includes(x.status), b.off === true && b.session_id === undefined, 'paiement abandonné par le client');

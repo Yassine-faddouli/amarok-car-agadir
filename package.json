@@ -4,7 +4,6 @@
   "type": "module",
   "dependencies": {
     "@vercel/blob": "^2.9.0",
-    "libphonenumber-js": "^1.12.0",
-    "nodemailer": "^6.9.16"
+    "libphonenumber-js": "^1.12.0"
   }
 }

@@ -1,4 +1,4 @@
-// WhatsApp code check through OTP.com. Shared by Amarok Car (Vercel) and Amarok Spa (Cloudflare). No key set = the step is off.
+// WhatsApp code check through OTP.com. Shared by Amarok Car and Amarok Spa. No key set = the step is off.
 const enc = new TextEncoder(), b64 = s => btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), unb = s => atob(s.replace(/-/g, '+').replace(/_/g, '/'));
 const mac = async (key, s) => { const k = await crypto.subtle.importKey('raw', enc.encode('amk-otp:' + key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return b64(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(s))))); };
 const seal = async (key, o, min) => { const s = b64(JSON.stringify({ ...o, x: Date.now() + min * 6e4 })); return s + '.' + await mac(key, s); };

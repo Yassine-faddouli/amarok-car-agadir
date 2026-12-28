@@ -1,68 +1,70 @@
-import { put, get, list, del, BlobPreconditionFailedError } from '@vercel/blob';
+import { env, waitUntil } from 'cloudflare:workers';
 import { randomBytes, createHash } from 'node:crypto';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
-import { SEED_CARS, DEPOSIT, TIERS, OPTS, FAR } from './_fleet.js'; // generated from assets/data.js: one source for cars, prices and options
+import { SEED_CARS, DEPOSIT, TIERS, OPTS, FAR } from './fleet.js'; // generated from assets/data.js: one source for cars, prices and options
 
-/* ---------- blob helpers (private store) ---------- */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const opt = { access: 'private', contentType: 'application/json', addRandomSuffix: false };
-// null only when the file does not exist. Any other trouble is retried, then thrown: a failed read must never look like "empty".
-export async function readBlob(p) {
-  for (let i = 0; ; i++) {
-    try {
-      const r = await get(p, { access: 'private', useCache: false });
-      if (!r) return null;
-      if (r.statusCode !== 200) throw new Error('blob ' + r.statusCode);
-      return { json: JSON.parse(await new Response(r.stream).text()), etag: (r.blob.etag || '').replace(/^W\//, '') }; // a compressed file comes back with a W/ tag, which put() refuses
-    } catch (e) { if (i >= 3) throw e; await sleep(120 * (i + 1) ** 2); }
-  }
+const q = (sql, ...a) => { const s = env.DB.prepare(sql); return a.length ? s.bind(...a) : s; };
+
+/* ---------- small records (login, Manza key) and photos ---------- */
+export async function readJSON(k) { const r = await q('SELECT v FROM kv WHERE k = ?', k).first(); return r ? JSON.parse(r.v) : null; }
+export const write = (k, o) => q('INSERT INTO kv (k, v) VALUES (?1, ?2) ON CONFLICT (k) DO UPDATE SET v = ?2', k, JSON.stringify(o)).run();
+const PIECE = 9e5; // characters per row (a multiple of 4): D1 takes 2 MB per value at most
+export async function putFile(p, b64, type) {
+  const a = [q('DELETE FROM files WHERE p = ?', p)];
+  for (let i = 0; i * PIECE < b64.length; i++) a.push(q('INSERT INTO files (p, n, type, b) VALUES (?, ?, ?, ?)', p, i, type, b64.slice(i * PIECE, (i + 1) * PIECE)));
+  await env.DB.batch(a);
 }
-export const readJSON = async p => (await readBlob(p))?.json ?? null;
-export const write = (p, o) => put(p, JSON.stringify(o), { ...opt, allowOverwrite: true });
-export const putFile = (p, buf, type) => put(p, buf, { access: 'private', contentType: type, addRandomSuffix: false, allowOverwrite: true });
-export async function getFile(p) { try { const r = await get(p, { access: 'private' }); return r && r.statusCode === 200 ? r : null; } catch { return null; } }
-export async function delFile(p) { try { await del(p); } catch {} }
+export async function getFile(p) {
+  const { results: r } = await q('SELECT type, b FROM files WHERE p = ? ORDER BY n', p).all();
+  return r.length ? { type: r[0].type, body: Buffer.concat(r.map(x => Buffer.from(x.b, 'base64'))) } : null;
+}
+export async function delFile(p) { try { await q('DELETE FROM files WHERE p = ?', p).run(); } catch (e) { console.error(e); } }
 // text only; a half emoji left by the cut is removed (it made the admin page crash)
 export const clean = (v, n = 200) => String(v === null || typeof v === 'object' ? '' : v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n).replace(/\p{Cs}/gu, '');
 export const isoOk = v => { const s = String(v || ''); if (!/^20\d{2}-\d{2}-\d{2}$/.test(s)) return ''; const d = new Date(s + 'T12:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s ? s : ''; };
 export const hmOk = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || '')) ? String(v) : '';
 export class Stop extends Error { constructor(code, body) { super(body.error || 'stop'); this.code = code; this.body = body; } }
 
-/* ---------- one file for everything: settings, fleet, blocked dates, bookings ----------
-   One read per request (the free plan counts reads), and every change is "write only if nobody changed it since I read it",
-   so two clients can never take the same last car and no change is lost. */
-const DB = 'db/state.json';
+/* ---------- the site's data ----------
+   settings + fleet + blocked dates in one record, one row per booking. Every change is "write only if nobody changed anything
+   since I read it" (table ver), so two clients can never take the same last car and no change is lost. */
 export const DEFAULT_SETTINGS = { showFleet: false, payOnline: false, holdPendingH: 48, holdCardMin: 30 };
 let MEM = null, MEM_AT = 0;
-const shape = d => ({ rev: 0, ...d, settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) }, fleet: Array.isArray(d.fleet) ? d.fleet : SEED.map(c => ({ ...c })), blocks: d.blocks || [], bookings: d.bookings || [] });
-// first run after the update: bring in what the previous version had saved
-async function legacy() {
-  const [settings, fleet, blocks] = await Promise.all(['config/settings.json', 'fleet/cars-v2.json', 'fleet/blocks.json'].map(readJSON));
-  const files = []; let cursor, more = true;
-  while (more) { const p = await list({ prefix: 'bookings/', cursor, limit: 1000 }); files.push(...p.blobs); cursor = p.cursor; more = p.hasMore; }
-  const bookings = (await Promise.all(files.map(x => readJSON(x.pathname)))).filter(b => b && b.ref);
-  return shape({ settings, fleet, blocks, bookings: bookings.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '')) });
+const shape = d => ({ ...d, settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) }, fleet: Array.isArray(d.fleet) ? d.fleet : SEED.map(c => ({ ...c })), blocks: d.blocks || [] });
+const over = b => ['terminée', 'annulée'].includes(b.status) ? 0 : 1;
+// only what can still matter: open bookings, the last 8 days, and the ones asked for
+async function load({ refs = [] } = {}) {
+  const list = q(`SELECT ref, data FROM bookings WHERE active = 1 OR created > ? ${refs.length ? `OR ref IN (${refs.map(() => '?').join()})` : ''} ORDER BY created, rowid`, new Date(Date.now() - 8 * 864e5).toISOString(), ...refs);
+  const [v, s, b] = await env.DB.batch([q('SELECT n FROM ver WHERE id = 1'), q("SELECT v FROM kv WHERE k = 'state'"), list]);
+  const raw = s.results.length ? s.results[0].v : '{}', d = shape(JSON.parse(raw)); d.bookings = b.results.map(x => JSON.parse(x.data));
+  return { d, n: v.results[0].n, raw, had: new Map(b.results.map(x => [x.ref, x.data])) };
 }
-async function load() {
-  const r = await readBlob(DB);
-  if (r) return { d: shape(r.json), etag: r.etag };
-  const d = await legacy();
-  try { const w = await put(DB, JSON.stringify(d), { ...opt, allowOverwrite: false }); return { d, etag: w.etag }; }
-  catch (e) { const again = await readBlob(DB); if (again) return { d: shape(again.json), etag: again.etag }; throw e; }
+export async function db(maxAge = 0, opt = {}) {
+  if (!opt.refs && MEM && Date.now() - MEM_AT < maxAge) return MEM;
+  const { d } = await load(opt); if (!opt.refs) { MEM = d; MEM_AT = Date.now(); } return d;
 }
-const keep = (d, now = Date.now()) => { MEM = d; MEM_AT = now; return d; };
-export async function db(maxAge = 0) { if (MEM && Date.now() - MEM_AT < maxAge) return MEM; return keep((await load()).d); }
-const raced = e => e instanceof BlobPreconditionFailedError || /precondition|etag/i.test(e.message || '');
-export async function mutate(fn) {
-  for (let i = 0; i < 8; i++) {
-    const { d, etag } = await load(); const out = await fn(d);
-    d.rev++; d.at = new Date().toISOString();
-    if (d.bookings.length > 2000) { // keep the file light: the oldest finished ones go to an archive file
-      const old = d.bookings.filter(b => ['terminée', 'annulée'].includes(b.status)).slice(0, 800), ids = new Set(old.map(b => b.ref));
-      await write(`archive/${Date.now()}.json`, old); d.bookings = d.bookings.filter(b => !ids.has(b.ref));
+// every booking, newest first, as stored (JSON text), without the visitor's tag
+export async function rawBookings() {
+  const { results: r } = await q('SELECT data FROM bookings ORDER BY created DESC, rowid').all();
+  return r.map(x => x.data.replace(/,"tag":"[0-9a-f]*"/, ''));
+}
+export const siteSettings = async () => shape(await readJSON('state') || {}).settings;
+export async function mutate(fn, opt = {}) {
+  for (let i = 0; i < 6; i++) { // 50 queries per request at most on the free plan
+    const { d, n, raw, had } = await load(opt), out = await fn(d), w = [], seen = new Set();
+    const { bookings, ...rest } = d, state = JSON.stringify(rest);
+    if (state !== raw) w.push(q("INSERT INTO kv (k, v) VALUES ('state', ?1) ON CONFLICT (k) DO UPDATE SET v = ?1", state));
+    for (const b of bookings) {
+      const s = JSON.stringify(b); seen.add(b.ref);
+      if (!had.has(b.ref)) w.push(q('INSERT INTO bookings (ref, created, active, data) VALUES (?, ?, ?, ?)', b.ref, b.createdAt || '', over(b), s));
+      else if (had.get(b.ref) !== s) w.push(q('UPDATE bookings SET active = ?, data = ? WHERE ref = ?', over(b), s, b.ref));
     }
-    try { await put(DB, JSON.stringify(d), { ...opt, allowOverwrite: true, ifMatch: etag }); keep(d); return { d, out }; }
-    catch (e) { if (!raced(e)) throw e; await sleep(40 + Math.random() * 160 * (i + 1)); }
+    for (const r of had.keys()) if (!seen.has(r)) w.push(q('DELETE FROM bookings WHERE ref = ?', r));
+    if (!w.length) return { d, out };
+    // someone wrote in between: n becomes NULL, which the table refuses, and the whole batch is cancelled
+    try { await env.DB.batch([q('UPDATE ver SET n = CASE WHEN n = ? THEN n + 1 ELSE NULL END WHERE id = 1', n), ...w]); MEM = null; return { d, out }; }
+    catch (e) { if (!/NOT NULL|UNIQUE/i.test(e.message || '')) throw e; await sleep(20 + Math.random() * 120 * (i + 1)); }
   }
   throw new Stop(503, { error: 'Beaucoup de demandes en même temps. Réessayez.' });
 }
@@ -162,27 +164,28 @@ export const far = b => FAR.includes(b.city) || FAR.includes(b.ret); // delivery
 export const cleanOpts = a => (Array.isArray(a) ? OPTS.filter(o => a.includes(o.id)).map(o => o.id) : []);
 export const optsTotal = (ids, n, s = {}) => optsOf(s).filter(o => ids.includes(o.id)).reduce((t, o) => t + (o.once ? o.v : o.v * n), 0);
 
-/* ---------- limits per visitor (memory of this server only: cheap, stops the obvious floods) ---------- */
-const HITS = new Map();
-export const ip = req => String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
-export function tooMany(key, max, ms) { const now = Date.now(), a = (HITS.get(key) || []).filter(t => now - t < ms); HITS.set(key, a); if (HITS.size > 5000) HITS.clear(); return a.length >= max; }
-export function hit(key) { HITS.set(key, [...(HITS.get(key) || []), Date.now()]); }
-// sign-in: 10 wrong passwords per 10 minutes and 40 per day for one visitor. Counted before the check, given back when it is right.
-const LK = req => ['lg' + ip(req), 'ld' + ip(req)];
-export const lockedOut = req => { const [a, b] = LK(req); if (tooMany(a, 10, 6e5) || tooMany(b, 40, 864e5)) return true; hit(a); hit(b); return false; };
-export const letIn = req => LK(req).forEach(k => (HITS.get(k) || []).pop());
+/* ---------- limits per visitor (kept in the database, the same everywhere) ---------- */
+export const ip = req => String(req.headers['x-real-ip'] || '').trim() || 'x';
+const now = () => Math.floor(Date.now() / 1000);
+// one more try: true when there were already max of them in the last sec seconds
+export async function limited(key, max, sec) {
+  const t = now(); if (Math.random() < .03) waitUntil(q('DELETE FROM rl WHERE exp < ?', t).run().catch(() => {}));
+  const r = await q('INSERT INTO rl (k, n, exp) VALUES (?1, 1, ?2) ON CONFLICT (k) DO UPDATE SET n = CASE WHEN exp <= ?3 THEN 1 ELSE n + 1 END, exp = CASE WHEN exp <= ?3 THEN ?2 ELSE exp END RETURNING n', key, t + sec, t).first();
+  return r.n > max;
+}
+export async function tooMany(key, max) { const r = await q('SELECT n FROM rl WHERE k = ? AND exp > ?', key, now()).first(); return !!r && r.n >= max; }
+export const hit = (key, sec) => limited(key, 1e9, sec);
+export const forgive = (...keys) => env.DB.batch(keys.map(k => q('DELETE FROM rl WHERE k = ?', k)));
 export const ipTag = req => createHash('sha256').update('amk' + ip(req)).digest('hex').slice(0, 10);
 
 /* ---------- Manza (same flow as Amarok Spa) ---------- */
-const MZ = () => (process.env.MANZA_BASE_URL || 'https://ma.manza.finance').replace(/\/$/, '');
+const MZ = () => (env.MANZA_BASE_URL || 'https://ma.manza.finance').replace(/\/$/, '');
 let KEY = null, KEY_AT = 0;
 export async function manzaKey(fresh) {
-  if (process.env.MANZA_API_KEY) return process.env.MANZA_API_KEY;
   if (!fresh && KEY && Date.now() - KEY_AT < 60000) return KEY; // "no key" is never remembered: connecting works at once everywhere
-  const c = await readJSON('secret/manza.json'); KEY = c && c.key || null; KEY_AT = Date.now(); return KEY;
+  const c = await readJSON('manza'); KEY = c && c.key || null; KEY_AT = Date.now(); return KEY;
 }
-export async function setManzaKey(key) { await write('secret/manza.json', { key: key || null, at: new Date().toISOString() }); KEY = key || null; KEY_AT = Date.now(); ACC = null; }
-export const manzaFromEnv = () => !!process.env.MANZA_API_KEY;
+export async function setManzaKey(key) { await write('manza', { key: key || null, at: new Date().toISOString() }); KEY = key || null; KEY_AT = Date.now(); ACC = null; }
 export const manzaOn = async () => !!(await manzaKey());
 export async function testManzaKey(key) {
   try {
@@ -204,7 +207,6 @@ async function mz(method, p, body) {
 // the account is found from the key itself, so the owner has nothing else to enter
 let ACC = null, ACC_KEY = null;
 async function accountId() {
-  if (process.env.MANZA_ACCOUNT_ID) return process.env.MANZA_ACCOUNT_ID;
   const key = await manzaKey(); if (ACC && ACC_KEY === key) return ACC;
   const j = await mz('GET', 'api/accounts');
   const arr = Array.isArray(j) ? j : (j.data || j.accounts || j.items || []);
@@ -247,8 +249,7 @@ export async function settle(d, pick, freeNow, by) {
   if (!todo.length || !(await manzaOn())) return d;
   const res = (await Promise.all(todo.map(async b => { try { return { ref: b.ref, by, free: freeNow || old(b, s), ...(await checkoutPaid(b.sessionId)) }; } catch (e) { console.error(e); return null; } })))
     .filter(r => r && (r.paid || (r.free && todo.find(b => b.ref === r.ref).status === 'paiement en cours')));
-  return res.length ? (await mutate(x => { res.forEach(r => applyPay(x, r)); })).d : d;
+  return res.length ? (await mutate(x => { res.forEach(r => applyPay(x, r)); }, { refs: res.map(r => r.ref) })).d : d;
 }
 export const late = s => b => b.status === 'paiement en cours' && old(b, s); // public pages: only the ones about to free a car
 export const open = b => b.status === 'paiement en cours' || (b.status === 'annulée' && Date.now() - Date.parse(b.createdAt) < 7 * 864e5); // admin: also late payers
-export const blobReady = () => !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_MOCK_DIR);

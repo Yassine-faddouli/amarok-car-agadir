@@ -1,5 +1,13 @@
 # Amarok Car, Agadir
 
-Static site plus `/api` functions. Prices, options and cars: `assets/data.js` (used by the site and by `api/_fleet.js`). Owner space: `/admin`.
+Runs on Cloudflare: Worker `amarok-car-agadir` (account Aura Acquisition) with the D1 database `amarok-car`.
 
-Env: `ADMIN_KEY`, `OWNER_KEY`, and a private Vercel Blob store. Google is asked to wait (`noindex`, set by `assets/app.js`) as long as the owner has not switched his own prices on in /admin.
+- `public/` the pages, served as static files. `_headers` and `_redirects` are read by Cloudflare.
+- `server/` the code behind `/api/*` (`worker.js` is the entry). `server/fleet.js` holds the cars, prices and options, same content as `public/assets/data.js`.
+- `schema.sql` the database tables. `wrangler.jsonc` the settings.
+- `python3 tools/address.py https://www.example.com` changes the site's address everywhere (pages, robots, sitemap) and refreshes the `?v=` marks.
+- Owner space: `/admin`. Google is asked to wait (`noindex`, set by `assets/app.js`) as long as the owner has not switched his own prices on in /admin.
+
+Secrets in the Worker: `OTP_API_KEY` (WhatsApp code, OTP.com). Optional: `RESEND_API_KEY` + `MAIL_FROM` (forgotten password by email), `SITE_URL`. Never set `TEST_IP`: local tests only.
+
+`api/pack.js` moved the site and its data from Vercel to Cloudflare. It never answers in production.

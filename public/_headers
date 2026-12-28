@@ -1,0 +1,39 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=63072000
+/admin
+  X-Frame-Options: DENY
+  X-Robots-Tag: noindex
+/merci
+  X-Robots-Tag: noindex
+/compte
+  X-Robots-Tag: noindex
+/reserver
+  X-Robots-Tag: noindex
+/recherche
+  X-Robots-Tag: noindex
+/credits
+  X-Robots-Tag: noindex
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/img/cars/*
+  Cache-Control: public, max-age=31536000, immutable
+/img/life/*
+  Cache-Control: public, max-age=31536000, immutable
+/img/hero-car.webp
+  Cache-Control: public, max-age=31536000, immutable
+/img/hero-car-m.webp
+  Cache-Control: public, max-age=31536000, immutable
+/img/logo.svg
+  Cache-Control: public, max-age=86400
+/img/logo-box.svg
+  Cache-Control: public, max-age=86400
+/img/favicon.svg
+  Cache-Control: public, max-age=86400
+/img/apple-touch-icon.png
+  Cache-Control: public, max-age=86400
+/img/og.jpg
+  Cache-Control: public, max-age=86400

@@ -1,12 +1,16 @@
-import { randomBytes } from 'node:crypto';
-import { checkKey, configured } from './_auth.js';
-import { OPTS, TIERS } from './_fleet.js';
-import { tiersOf, optsOf, blobReady, db, mutate, forget, Stop, cleanCar, STATUSES, HARD, clean, isoOk, hmOk, REF, newRef, log, phone, putFile, delFile, freeUnits, rentalDays, price, settle, open, manzaOn, manzaKey, manzaFromEnv, setManzaKey, testManzaKey, casaNow, lockedOut, letIn } from './_store.js';
+import { randomBytes, createHash } from 'node:crypto';
+import { checkPass } from './auth.js';
+import { OPTS, TIERS } from './fleet.js';
+import { rawBookings, tiersOf, optsOf, readJSON, db, mutate, forget, Stop, cleanCar, STATUSES, HARD, clean, isoOk, hmOk, REF, newRef, log, phone, putFile, delFile, freeUnits, rentalDays, price, settle, open, manzaOn, manzaKey, setManzaKey, testManzaKey, casaNow } from './store.js';
 
-async function state(d) {
-  const k = await manzaKey();
-  return { settings: d.settings, rates: { tiers: tiersOf(d.settings), opts: OPTS.map(o => ({ id: o.id, once: !!o.once, v: (optsOf(d.settings).find(x => x.id === o.id) || { v: null }).v })), exT: !d.settings.tiers, exO: !d.settings.opts }, fleet: [...d.fleet].sort((a, b) => a.order - b.order), bookings: d.bookings.map(({ tag, ...b }) => b).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')), blocks: d.blocks, statuses: STATUSES, today: casaNow(),
-    manza: !!k, manzaInfo: k ? { end: k.slice(-4), live: !k.startsWith('sk_test'), env: manzaFromEnv() } : null };
+// The answer to every action: settings, cars, blocked dates and all bookings. The bookings are passed on as they are stored,
+// without opening them one by one: with thousands of them the page stays fast.
+async function answer(res, d, more) {
+  const [k, list] = await Promise.all([manzaKey(), rawBookings()]);
+  const o = { settings: d.settings, rates: { tiers: tiersOf(d.settings), opts: OPTS.map(o => ({ id: o.id, once: !!o.once, v: (optsOf(d.settings).find(x => x.id === o.id) || { v: null }).v })), exT: !d.settings.tiers, exO: !d.settings.opts }, fleet: [...d.fleet].sort((a, b) => a.order - b.order), blocks: d.blocks, statuses: STATUSES, today: casaNow(),
+    manza: !!k, manzaInfo: k ? { end: k.slice(-4), live: !k.startsWith('sk_test'), env: false } : null, ...more };
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  return res.status(200).send(`{"bookings":[${list.join()}],${JSON.stringify(o).slice(1)}`);
 }
 const bad = (error, code = 400, more = {}) => { throw new Stop(code, { error, ...more }); };
 const carOf = (d, id) => d.fleet.find(c => c.id === id) || bad('Voiture introuvable.', 404);
@@ -86,47 +90,43 @@ const OPS = {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   try {
-    if (!blobReady()) return res.status(503).json({ error: 'Stockage pas encore connecté (Vercel Blob).' });
-    if (!req.headers['x-admin-key']) return res.status(401).json({ error: 'auth' }); // no storage read for a stranger
-    if (!(await configured())) return res.status(503).json({ error: 'Admin pas encore configuré (ADMIN_KEY manquante sur Vercel).' });
-    if (lockedOut(req)) return res.status(429).json({ error: 'Trop d’essais. Réessayez dans 10 minutes.' });
-    if (!(await checkKey(req.headers['x-admin-key']))) return res.status(401).json({ error: 'auth' });
-    letIn(req);
+    if (!(await checkPass(req.headers['x-admin-key']))) return res.status(401).json({ error: 'auth' });
 
-    if (req.method === 'GET') return res.status(200).json(await state(await settle(await db(), open)));
+    if (req.method === 'GET') return await answer(res, await settle(await db(), open));
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
     const b = req.body || {};
 
     if (b.manzaKey !== undefined) {
-      const owner = process.env.OWNER_KEY && req.headers['x-owner-key'] === process.env.OWNER_KEY;
+      const ow = await readJSON('owner'), owner = !!ow && !!req.headers['x-owner-key'] && createHash('sha256').update('amk-owner:' + req.headers['x-owner-key']).digest('hex') === ow.h; // Aura's key, kept as a fingerprint
       const cur = await manzaKey(true), test = cur && cur.startsWith('sk_test'); // a test key can be replaced by the real one
       if (cur && !owner && !test) bad('Le paiement est déjà connecté et verrouillé. Pour toute modification, contactez Aura Acquisition.', 409);
       const key = clean(b.manzaKey, 400).replace(/[\s"'«»“”]/g, '');
-      if (!key) { await setManzaKey(null); return res.status(200).json(await state((await mutate(d => { d.settings.payOnline = false; })).d)); }
+      if (!key) { await setManzaKey(null); return await answer(res, (await mutate(d => { d.settings.payOnline = false; })).d); }
       if (/^pk_/.test(key)) bad('Ceci est la clé publique (pk_). Copiez la clé secrète : elle commence par sk_live_.');
       if (!/^sk_[A-Za-z0-9_-]{12,}$/.test(key)) bad('Cette clé ne ressemble pas à une clé Manza. Copiez-la en entier : elle commence par sk_live_.');
       const t = await testManzaKey(key);
       if (!t.ok) bad(t.status === 401 || t.status === 403 ? 'Manza refuse cette clé : vérifiez qu’elle est copiée en entier et qu’elle a la permission Comptes (lecture).' : 'Manza ne répond pas (' + t.status + '). Réessayez.');
       if (!t.accounts) bad('Cette clé fonctionne, mais aucun compte Manza n’y est rattaché. Ouvrez d’abord votre compte dans Manza.');
       if (!t.pay) bad('Cette clé ne peut pas encaisser. Dans Manza, créez une clé avec les permissions Comptes (lecture) et Sessions de paiement.');
-      await setManzaKey(key); return res.status(200).json(await state(await db()));
+      await setManzaKey(key); return await answer(res, await db());
     }
 
     const op = OPS[b.op]; if (!op || !Object.hasOwn(OPS, b.op)) return res.status(400).json({ error: 'op' });
+    const one = { refs: [clean(b.ref, 20)] }; // the open bookings and the one he is working on, even an old one
     if (b.op === 'settings' && b.settings && b.settings.payOnline && !(await manzaOn())) bad('Connectez d’abord Manza (onglet Paiement) pour activer le paiement en ligne.');
     if (b.op === 'photo') {
       const m = /^data:(image\/(jpeg|webp|png));base64,([A-Za-z0-9+/=]+)$/.exec(String(b.data || '')); if (!m) bad('Cette image n’est pas valide. Utilisez un JPG ou un PNG.');
-      const buf = Buffer.from(m[3], 'base64'); if (buf.length > 3e6) bad('Image trop lourde (3 Mo max).');
+      if (m[3].length > 4e6) bad('Image trop lourde (3 Mo max).');
       carOf(await db(), b.id);
-      b.path = `cars/${clean(b.id, 70)}-${Date.now().toString(36)}.${m[2] === 'jpeg' ? 'jpg' : m[2]}`; await putFile(b.path, buf, m[1]);
+      b.path = `cars/${clean(b.id, 70)}-${Date.now().toString(36)}.${m[2] === 'jpeg' ? 'jpg' : m[2]}`; await putFile(b.path, m[3], m[1]);
     }
     if (b.op === 'booking' && b.status === 'annulée' && !b.force) { // did he pay in the meantime?
-      const d = await db(), k = bkOf(d, b.ref);
+      const d = await db(0, one), k = bkOf(d, b.ref);
       if (k.status === 'paiement en cours' && k.sessionId && (await settle(d, x => x.ref === k.ref)).bookings.find(x => x.ref === k.ref).status === 'payée') bad('Ce client vient de payer par carte. Annuler quand même ?', 409, { conflict: true });
     }
-    const { d, out } = await mutate(x => op(x, b));
+    const { d, out } = await mutate(x => op(x, b), one);
     if (out && out.file) await delFile(out.file);
-    return res.status(200).json({ ...(await state(d)), done: out ? { id: out.id, ref: out.ref } : null });
+    return await answer(res, d, { done: out ? { id: out.id, ref: out.ref } : null });
   } catch (e) {
     if (e instanceof Stop) return res.status(e.code).json(e.body);
     console.error(e); forget(); return res.status(500).json({ error: 'Le serveur n’a pas répondu. Rien n’a été perdu : réessayez.' });
