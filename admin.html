@@ -140,22 +140,22 @@ main{padding:20px 16px calc(104px + env(safe-area-inset-bottom))}
 
 <section id="login" hidden>
 <div class="side" aria-hidden="true"><p>Vos réservations, vos voitures et vos prix, au même endroit.</p><img src="/img/hero-car.webp" alt=""></div><div class="fm">
-<form id="lf"><a href="/"><img src="/img/logo-box.svg" alt="Amarok Car"></a>
+<form id="lf"><a href="/"><img src="/img/logo-box.svg?v=2" alt="Amarok Car"></a>
 <h1>Espace gérant</h1>
 <label class="f" style="text-align:start">Mot de passe<input id="lk" type="password" autocomplete="current-password" required></label>
 <p class="err" id="le" role="alert"></p><button class="btn" type="submit">Se connecter</button>
 <a href="#" class="fgl" id="fg">Mot de passe oublié ?</a></form>
-<form id="ff" hidden><img src="/img/logo-box.svg" alt="Amarok Car"><h1>Mot de passe oublié</h1><p class="mu">Entrez l’email du gérant. Vous recevrez un lien pour choisir un nouveau mot de passe.</p>
+<form id="ff" hidden><img src="/img/logo-box.svg?v=2" alt="Amarok Car"><h1>Mot de passe oublié</h1><p class="mu">Entrez l’email du gérant. Vous recevrez un lien pour choisir un nouveau mot de passe.</p>
 <label class="f" style="text-align:start">Email du gérant<input id="fe" type="email" autocomplete="email" required></label>
 <p class="err" id="fe-m" role="alert"></p><button class="btn" type="submit">Envoyer le lien</button><a href="#" class="fgl" id="fb">Retour à la connexion</a></form>
-<form id="rs" hidden><img src="/img/logo-box.svg" alt="Amarok Car"><h1>Nouveau mot de passe</h1>
+<form id="rs" hidden><img src="/img/logo-box.svg?v=2" alt="Amarok Car"><h1>Nouveau mot de passe</h1>
 <label class="f" style="text-align:start">Nouveau mot de passe <small>8 caractères minimum</small><input id="rp" type="password" autocomplete="new-password" minlength="8" required></label>
 <label class="f" style="text-align:start">Encore une fois<input id="rp2" type="password" autocomplete="new-password" minlength="8" required></label>
 <p class="err" id="rs-m" role="alert"></p><button class="btn" type="submit">Enregistrer</button><a href="/admin" class="fgl">Retour à la connexion</a></form>
 </div></section>
 
 <div id="app" hidden>
-<div id="top"><img src="/img/logo-box.svg" alt="Amarok Car"><a class="ic" href="/" target="_blank" rel="noopener" aria-label="Voir le site"><svg class="i"><use href="#ext"/></svg></a></div>
+<div id="top"><img src="/img/logo-box.svg?v=2" alt="Amarok Car"><a class="ic" href="/" target="_blank" rel="noopener" aria-label="Voir le site"><svg class="i"><use href="#ext"/></svg></a></div>
 <nav id="nav" aria-label="Menu"></nav>
 <main><div id="view"></div></main>
 </div>
@@ -169,7 +169,7 @@ const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>
 const ico=(n,c='i')=>`<svg class="${c}" aria-hidden="true"><use href="#${n}"/></svg>`;
 let KEY='';try{KEY=localStorage.getItem('amk-admin')||''}catch(e){}
 let ST=null,TAB='home',F={st:'todo',q:''},FL={v:'cars',f:'all',q:''},CAL={from:'',n:14};
-const CATS={eco:'Économique',city:'Citadine',suv:'SUV',family:'Familiale',van:'Utilitaire',premium:'Premium'},PLACE={air:'Aéroport Al Massira',agence:'Agence',hotel:'Hôtel / adresse à Agadir',taghazout:'Taghazout / Tamraght',tiznit:'Tiznit',mirleft:'Mirleft',essaouira:'Essaouira',marrakech:'Marrakech',casablanca:'Casablanca',eljadida:'El Jadida',rabat:'Rabat'},pl=x=>PLACE[x]||x,FAR=['taghazout','tiznit','mirleft','essaouira','marrakech','casablanca','eljadida','rabat'],OPT={driver:'Conducteur supplémentaire',baby:'Siège bébé',booster:'Rehausseur enfant',assist:'Assistance 24h/24',cover:'Protection complémentaire',wifi:'Wifi 4G',fuel:'Plein de carburant'},GEAR={auto:'Automatique',man:'Manuelle','':'Boîte à confirmer'},FUEL={diesel:'Diesel',essence:'Essence',hybride:'Hybride',electrique:'Électrique','':'—'};
+const CATS={eco:'Économique',city:'Citadine',suv:'SUV',family:'Familiale',van:'Utilitaire',premium:'Premium'},PLACE={air:'Aéroport Al Massira',agence:'Agence',hotel:'Hôtel / adresse à Agadir',taghazout:'Taghazout / Tamraght',tiznit:'Tiznit',mirleft:'Mirleft',essaouira:'Essaouira',marrakech:'Marrakech',casablanca:'Casablanca',eljadida:'El Jadida',rabat:'Rabat'},pl=x=>PLACE[x]||x,FAR=['taghazout','tiznit','mirleft','essaouira','marrakech','casablanca','eljadida','rabat'],OPT={driver:'Deuxième pilote',baby:'Siège bébé',child:'Siège enfant',booster:'Rehausseur',assist:'Assistance 24h/24',cover:'Rachat de franchise',wifi:'Wifi 4G',fuel:'Plein de carburant'},GEAR={auto:'Automatique',man:'Manuelle','':'Boîte à confirmer'},FUEL={diesel:'Diesel',essence:'Essence',hybride:'Hybride',electrique:'Électrique','':'—'};
 const LABEL={'paiement en cours':'Paiement en cours','en attente':'À confirmer','confirmée':'Confirmée','payée':'Payée','en location':'En location','terminée':'Terminée','annulée':'Annulée'};
 const toast=(m,bad)=>{const t=$('#toast');t.textContent=m;if(t.showPopover)try{if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}catch(e){}t.className='on'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',bad?4200:2200)};
 const dh=n=>n==null?'—':Number(n).toLocaleString('fr-FR')+' DH';
@@ -202,7 +202,7 @@ const head=(t,s,btn='')=>`<div class="hd"><div><h1>${t}</h1>${s?`<p class="mu">$
 
 const PAGES=[['home','Accueil'],['list','Réservations'],['car','Voitures'],['cal','Calendrier'],['set','Réglages']];
 function render(){const T=todo();document.title=(T?`(${T}) `:'')+'Espace gérant · Amarok Car';
-$('#nav').innerHTML=`<div class="lg"><img src="/img/logo-box.svg" alt="Amarok Car"></div>${PAGES.map(([k,l])=>`<button data-t="${k}"${TAB==k?' aria-current="page"':''}>${ico(k)}<span>${l}</span>${k=='list'&&T?`<span class="n" aria-label="${T} à traiter">${T}</span>`:''}</button>`).join('')}<a class="site" href="/" target="_blank" rel="noopener">${ico('ext')}Voir le site</a>`;
+$('#nav').innerHTML=`<div class="lg"><img src="/img/logo-box.svg?v=2" alt="Amarok Car"></div>${PAGES.map(([k,l])=>`<button data-t="${k}"${TAB==k?' aria-current="page"':''}>${ico(k)}<span>${l}</span>${k=='list'&&T?`<span class="n" aria-label="${T} à traiter">${T}</span>`:''}</button>`).join('')}<a class="site" href="/" target="_blank" rel="noopener">${ico('ext')}Voir le site</a>`;
 ({home,list,car:cars,cal,set})[TAB]()}
 const goTo=t=>{TAB=t;render();scrollTo(0,0)};
 $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)goTo(b.dataset.t)};
@@ -339,7 +339,7 @@ if(p){p.onkeydown=e=>{if(e.key=='Enter')p.blur()};p.onchange=()=>{const n=Math.r
 el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>post({op:'car',car:{id,du:+b.dataset.u}}).then(ok=>{if(ok)toast(`${c.name} : ${carOf(id).units}`)}));
 el.querySelector('[data-ed]').onclick=()=>editCar(carOf(id));el.querySelector('[data-vis]').onclick=()=>post({op:'car',car:{id,visible:!c.visible}},c.visible?c.name+' : masquée du site':c.name+' : visible sur le site');
 const s=el.querySelector('[data-same]');if(s)s.onclick=()=>post({op:'car',car:{id,exOk:true}},'Prix confirmé')})}
-const ON={driver:'Deuxième conducteur',baby:'Siège bébé',booster:'Rehausseur',cover:'Protection complémentaire',wifi:'Wifi 4G',fuel:'Plein de carburant'};
+const ON={driver:'Deuxième pilote',baby:'Siège bébé',child:'Siège enfant',booster:'Rehausseur',cover:'Rachat de franchise',wifi:'Wifi 4G',fuel:'Plein de carburant'};
 function rates(){const r=ST.rates;if(!r)return;const T=['3 à 6 jours','7 à 14 jours','15 à 29 jours','30 jours et plus'],el=document.createElement('section');el.className='card stack';el.style.maxWidth='680px';
 el.innerHTML=`${r.exT||r.exO?'<p class="nt">Ce sont encore des exemples. Mettez vos chiffres, puis enregistrez.</p>':''}<div><h2>Remises pour les longues locations</h2><p class="mu">Baisse du prix par jour. 0 = pas de remise.</p></div><div class="g2">${T.map((l,i)=>`<label class="f">${l}<span class="pi"><input type="number" inputmode="numeric" min="0" max="80" data-tr value="${Math.round(100-r.tiers[i+1][1]*100)}"><i>%</i></span></label>`).join('')}</div>
 <div style="margin-top:12px"><h2>Prix des options</h2><p class="mu">0 = offert. Vide = pas proposé sur le site.</p></div><div class="g2">${r.opts.map(o=>`<label class="f">${ON[o.id]||o.id}<small>${o.once?'une seule fois':'par jour'}</small><span class="pi"><input type="number" inputmode="numeric" min="0" data-op="${o.id}" value="${o.v===null?'':o.v}"><i>DH</i></span></label>`).join('')}</div><button class="btn" data-rs>Enregistrer</button>`;

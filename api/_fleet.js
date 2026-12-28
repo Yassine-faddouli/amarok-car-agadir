@@ -2,7 +2,7 @@
 export const TIERS = [[1,1],[3,0.92],[7,0.85],[15,0.78],[30,0.6]];
 export const FAR = ["taghazout","tiznit","mirleft","essaouira","marrakech","casablanca","eljadida","rabat"];
 export const DEPOSIT = {"eco":5000,"city":5000,"suv":8000,"family":6000,"van":8000,"premium":20000};
-export const OPTS = [{"id":"driver","day":50,"free":1},{"id":"baby","day":30},{"id":"booster","day":20},{"id":"cover","day":80},{"id":"wifi","day":40},{"id":"fuel","once":600}];
+export const OPTS = [{"id":"driver","day":50,"free":1},{"id":"baby","day":30},{"id":"child","day":30},{"id":"booster","day":20},{"id":"cover","day":80},{"id":"wifi","day":40},{"id":"fuel","once":600}];
 export const SEED_CARS = [
  {
   "id": "clio",

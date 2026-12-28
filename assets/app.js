@@ -9,7 +9,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const ic = (n, c = '') => `<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const LANGS = { fr: ['Français', 'FR', 'fr-FR'], en: ['English', 'EN', 'en-GB'], es: ['Español', 'ES', 'es-ES'], ar: ['العربية', 'AR', 'ar-MA'] };
 let L = LS('amk-lang'); if (!LANGS[L]) L = 'fr';
-let CUR = LS('amk-cur') === 'EUR' ? 'EUR' : 'DH';
+let CUR = LS('amk-cur') === 'DH' ? 'DH' : 'EUR'; // euro unless the client chose dirhams
 const FR = {}; // original French text of every [data-i] element
 const t = k => { const x = !LIVE && ((A.EX || {})[L] || {})[k]; if (x) return x; const d = (A.S[L] || {})[k]; return d !== undefined ? d : A.S.fr[k] !== undefined ? A.S.fr[k] : k; };
 const tf = (k, ...a) => { const v = t(k); return typeof v === 'function' ? v(...a) : v; };
@@ -333,7 +333,7 @@ function reserver() {
     ${out ? `<div class="promo full">${ic('cal')}<span>${t('err_full')} <a class="lnk" href="${P}recherche?${qs()}">${t('see_others')}</a></span></div>` : `<div class="promo">${ic('gift')}${t(drvFree() ? 'drv_free2' : 'promo')}</div>`}
     <details class="inc" open><summary>${ic('check')}${t('inc_title')}${ic('chev-d', 's chev')}</summary><ul class="ticks">${['b1', 'b2', 'b3', isAir(Q.pick) ? 'b4' : isFar(Q.pick) ? '' : Q.pick === 'agence' ? '' : 'b4b', Date.parse(`${addD(Q.d1, -1)}T${Q.t1}:00`) > Date.now() ? 'b5' : ''].filter(Boolean).map(k => `<li>${tf(k, fmt(addD(Q.d1, -1)) + ' · ' + Q.t1)}</li>`).join('')}</ul></details>
     ${far() ? `<div class="promo soft">${ic('route')}<span>${t('far_note')}</span></div>` : ''}${Q.age === '21' ? `<div class="promo soft">${ic('id')}<span>${t('age_note')}</span></div>` : ''}
-    <section class="panel"><h2>${t('driver')}</h2><div class="g2">${fld('fn', 'fn', 'text', 'autocomplete="given-name"')}${fld('ln', 'ln', 'text', 'autocomplete="family-name"')}${fld('mail', 'mail', 'email', 'autocomplete="email"')}${fld('mail2', 'mail2', 'email')}
+    <section class="panel" aria-label="${t('driver')}"><div class="g2">${fld('fn', 'fn', 'text', 'autocomplete="given-name"')}${fld('ln', 'ln', 'text', 'autocomplete="family-name"')}${fld('mail', 'mail', 'email', 'autocomplete="email"')}${fld('mail2', 'mail2', 'email')}
       <div class="ff" data-ff="tel"><label for="b-tel">${t('tel')}</label><div class="telf"><select dir="ltr" data-b="cc" aria-label="${t('cc')}">${['+212', '+33', '+34', '+32', '+44', '+49', '+39', '+31', '+1'].map(x => `<option${x === BK.cc ? ' selected' : ''}>${x}</option>`).join('')}</select><input id="b-tel" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(BK.tel)}" data-b="tel"></div>${OT && OT.on ? OT.hint() : `<p class="hint" data-th>${t('tel_hint')}</p>`}<p class="er">${t('req_tel')}</p></div>
       ${isAir(Q.pick) ? fld('fl', 'flight') : ''}${hotel() ? fld('adr', 'adr', 'text', 'autocomplete="street-address" maxlength="160"') : ''}</div>
       <button class="more-btn" type="button" data-more>${BK.more ? '−' : '+'} ${t('more')}<small>${t('more_s')}</small></button>
@@ -383,7 +383,7 @@ function msg(c, n, total) {
 }
 const last4 = tel => (String(tel || '').replace(/\D/g, '').match(/\d{4}$/) || [''])[0]; // the reference carries the end of the client's number: AMK-5678-K7PQ
 const newRef = tel => { const e = last4(tel); return 'AMK-' + (e && e + '-') + [...crypto.getRandomValues(new Uint8Array(e ? 4 : 6))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join(''); };
-const payload = (c, total, channel) => JSON.stringify({ action: 'create', ref: BK.ref, channel, car: c.id, carName: c.name, from: Q.d1, to: Q.d2, h1: Q.t1, h2: Q.t2, city: Q.pick, ret: Q.same ? Q.pick : Q.drop, opts: A.OPTS.filter(x => BK.opts[x.id]).map(x => x.id), shown: total, live: !!LIVE, age: Q.age, addr: hotel() ? BK.adr : '', nat: BK.nat, bd: BK.bd, drv: !!BK.opts.driver, seat: BK.opts.baby ? 'bebe' : BK.opts.booster ? 'enfant' : '', fl: isAir(Q.pick) ? BK.fl : '', fn: BK.fn, ln: BK.ln, cc: '', tel: telShow(BK.cc, BK.tel), mail: BK.mail.trim(), vt: BK.vt || '', note: [BK.note, Q.res && Q.res !== 'MA' && 'Réside en : ' + (A.S.fr['c_' + Q.res] || Q.res)].filter(Boolean).join(' · '), lang: L });
+const payload = (c, total, channel) => JSON.stringify({ action: 'create', ref: BK.ref, channel, car: c.id, carName: c.name, from: Q.d1, to: Q.d2, h1: Q.t1, h2: Q.t2, city: Q.pick, ret: Q.same ? Q.pick : Q.drop, opts: A.OPTS.filter(x => BK.opts[x.id]).map(x => x.id), shown: total, live: !!LIVE, age: Q.age, addr: hotel() ? BK.adr : '', nat: BK.nat, bd: BK.bd, drv: !!BK.opts.driver, seat: BK.opts.baby ? 'bebe' : BK.opts.child || BK.opts.booster ? 'enfant' : '', fl: isAir(Q.pick) ? BK.fl : '', fn: BK.fn, ln: BK.ln, cc: '', tel: telShow(BK.cc, BK.tel), mail: BK.mail.trim(), vt: BK.vt || '', note: [BK.note, Q.res && Q.res !== 'MA' && 'Réside en : ' + (A.S.fr['c_' + Q.res] || Q.res)].filter(Boolean).join(' · '), lang: L });
 const post = body => fetch('/api/booking', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body });
 function toWA(c, n, total) { const a = document.createElement('a'); a.href = WA(msg(c, n, total)); a.target = '_blank'; a.rel = 'noopener'; B.appendChild(a); a.click(); a.remove(); }
 // WhatsApp code before the request leaves. Off (no key) = nothing changes. Returns false when the client must stay on the page.
@@ -520,7 +520,7 @@ addEventListener('popstate', () => { if (PG === 'reserver' && BK && BK.step === 
 
 /* ---------- boot ---------- */
 addEventListener('pageshow', e => { if (!e.persisted) return; // phone "Back": the page returns frozen as it was
-  closeDrawer(); closeModal(); const l = LS('amk-lang'), m = LS('amk-cur'); if (LANGS[l]) L = l; if (m) CUR = m === 'EUR' ? 'EUR' : 'DH';
+  closeDrawer(); closeModal(); const l = LS('amk-lang'), m = LS('amk-cur'); if (LANGS[l]) L = l; if (m) CUR = m === 'DH' ? 'DH' : 'EUR';
   Q = getQ(); render(); reveal(); loadLive().then(() => { render(); reveal(); }); });
 capture(); header(); render(); reveal(); loadLive().then(() => { render(); reveal(); });
 })();

@@ -53,7 +53,8 @@ AMK.PLACES = [
 AMK.OPTS = [
   { id: 'driver', ic: 'users', day: 50, free: 1 },
   { id: 'baby', ic: 'baby', day: 30 },
-  { id: 'booster', ic: 'seat', day: 20 },
+  { id: 'child', ic: 'seat', day: 30 },
+  { id: 'booster', ic: 'boost', day: 20 },
   { id: 'cover', ic: 'shield', day: 80 },
   { id: 'wifi', ic: 'wifi', day: 40 },
   { id: 'fuel', ic: 'fuel', once: 600 }
