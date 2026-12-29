@@ -6,12 +6,16 @@ import booking from './booking.js';
 import img from './img.js';
 import pub from './public.js';
 import verif from './verif.js';
+import alert from './alert.js';
+import { db, settle, open, manzaOn, ring } from './store.js';
 
-const API = { admin, account, booking, img, public: pub, verif };
+const API = { admin, account, booking, img, public: pub, verif, alert };
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Strict-Transport-Security': 'max-age=63072000' };
 const json = (o, status) => new Response(JSON.stringify(o), { status, headers: { ...SAFE, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 export default {
+  // every 5 minutes: a client who paid and closed the page is seen without anybody opening the site
+  async scheduled(event, env, ctx) { ctx.waitUntil((async () => { if (await manzaOn()) await settle(await db(), open); if (Math.random() < .004) await ring.clean(); })().catch(e => console.error(e))); },
   async fetch(request) {
     const url = new URL(request.url), name = /^\/api\/([a-z]+)\/?$/.exec(url.pathname)?.[1];
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);

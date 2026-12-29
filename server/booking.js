@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers';
-import { db, mutate, Stop, clean, isoOk, hmOk, REF, refFits, newRef, log, phone, freeUnits, rentalDays, price, far, manzaOn, createCheckout, settle, late, casaNow, cleanOpts, optsTotal, tiersOf, optsOf, tooMany, hit, ip, ipTag } from './store.js';
+import { db, mutate, Stop, clean, isoOk, hmOk, REF, refFits, newRef, log, phone, freeUnits, rentalDays, price, far, manzaOn, createCheckout, settle, late, casaNow, tell, cleanOpts, optsTotal, tiersOf, optsOf, tooMany, hit, ip, ipTag } from './store.js';
 import { SEED_CARS, FAR } from './fleet.js';
 import { DEPOSIT } from './fleet.js';
 import { otpTel } from './otp.js';
@@ -68,7 +68,7 @@ async function create(req, res, b) {
     log(n, n.status, 'client · ' + (long ? 'longue durée' : card ? 'carte' : 'WhatsApp'));
     d.bookings.push(n); return n;
   }, want ? { refs: [want] } : {});
-  if (!card) return res.status(200).json({ ref: bk.ref, total: bk.total });
+  if (!card) { tell(bk, req.origin); return res.status(200).json({ ref: bk.ref, total: bk.total }); }
 
   const origin = req.origin;
   try {
@@ -78,7 +78,7 @@ async function create(req, res, b) {
   } catch (e) { // card page unavailable: the booking stays, to be paid at pickup
     console.error(e);
     await mutate(d => { const x = d.bookings.find(y => y.ref === bk.ref); if (x) { x.status = 'en attente'; x.channel = 'whatsapp'; if (telOk !== null) x.telOk = telOk; log(x, 'en attente', 'paiement indisponible'); } }, { refs: [bk.ref] });
-    return res.status(502).json({ error: 'pay', ref: bk.ref });
+    tell({ ...bk, status: 'en attente' }, req.origin); return res.status(502).json({ error: 'pay', ref: bk.ref });
   }
 }
 

@@ -12,3 +12,6 @@ Runs on Cloudflare: Worker `amarok-car-agadir` (account Aura Acquisition) with t
 Secrets in the Worker: `OTP_API_KEY` (WhatsApp code, OTP.com). Optional: `RESEND_API_KEY` + `MAIL_FROM` (forgotten password by email), `SITE_URL`. Never set `TEST_IP`: local tests only.
 
 `api/pack.js` moved the site and its data from Vercel to Cloudflare. It never answers in production.
+
+## Phone alerts
+`server/alerts.js` (shared with Amarok Spa) sends web push to the owner's phones: tables `push` and `told`, signing key made by itself in `kv` (`push-key`). He switches it on in the admin page (`public/assets/alertes.js`, `public/alerte.js`). A check runs every 5 minutes (cron) for clients who paid and closed the page.

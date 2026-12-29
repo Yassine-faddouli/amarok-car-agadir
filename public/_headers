@@ -37,3 +37,5 @@
   Cache-Control: public, max-age=86400
 /img/og.jpg
   Cache-Control: public, max-age=86400
+/alerte.js
+  Cache-Control: no-cache

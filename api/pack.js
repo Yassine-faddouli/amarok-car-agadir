@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 const TOKEN = '8007f38bf5cf78c568bef851b1e43dffce726e92d6c7ad79d80fb70c546efec7', UNTIL = Date.parse('2027-01-08T00:00:00Z');
 const sha = t => createHash('sha256').update(t).digest('hex'), ROOT = process.cwd();
-const TYPE = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', xml: 'application/xml', ico: 'image/x-icon' };
+const TYPE = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', xml: 'application/xml', ico: 'image/x-icon', webmanifest: 'application/manifest+json' };
 const walk = (d, o = []) => { for (const f of readdirSync(join(ROOT, 'public', d))) { const p = d + '/' + f; statSync(join(ROOT, 'public', p)).isDirectory() ? walk(p, o) : o.push(p); } return o; };
 const files = () => walk('').filter(p => !/^\/_(headers|redirects)$/.test(p)).map(p => { const b = readFileSync(join(ROOT, 'public', p)), e = extname(p).slice(1); return { p, b, type: TYPE[e] || 'application/octet-stream', size: b.length, hash: sha(b.toString('base64') + e).slice(0, 32) }; });
 

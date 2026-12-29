@@ -14,7 +14,7 @@
   const css = `.ot{--b:#fff;--f:#fff;--i:#141414;--m:#5F5A57;--l:#D8D0CB;--a:#DA251C;--at:#fff;--k:#B91D15;--gb:#E6F5EC;--g:#125A31;--rb:#FBECEA;--r:#A01810;--yb:#FFF0D2;--y:#7A4A00;--o:#141414;}
 .ot.spa{--b:#262019;--f:#1A1613;--i:#F3ECE0;--m:#C3B9AA;--l:#5A4A30;--a:#C6A264;--at:#201A12;--k:#E3CD9E;--gb:#1F3323;--g:#A5DDA9;--rb:#3B211C;--r:#F2B0A3;--yb:#38290F;--y:#F1C27D;--o:#8A7246}
 dialog.ot{box-sizing:border-box;width:100%;max-width:440px;max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:14px 20px 26px;border:1px solid transparent;border-radius:26px;background:var(--b);color:var(--i);font-family:inherit;text-align:start}
-dialog.ot.spa{border-color:var(--l)}dialog.ot::backdrop{background:rgba(12,10,8,.62)}
+dialog.ot.spa{border-color:var(--l)}dialog.ot:focus{outline:0}dialog.ot::backdrop{background:rgba(12,10,8,.62)}
 @media(max-width:600px){dialog.ot{max-width:none;margin:auto 0 0;border-radius:26px 26px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
 .ot *{box-sizing:border-box}.ot .tp{display:flex;justify-content:space-between;align-items:center;margin-inline-end:-10px}.ot .tp i{width:44px;height:44px;border-radius:50%;background:var(--gb);color:var(--g);display:grid;place-items:center}.ot svg{width:22px;height:22px;flex:none}
 .ot .cx{width:44px;height:44px;padding:0;border:0;background:none;color:var(--i);display:grid;place-items:center;cursor:pointer}

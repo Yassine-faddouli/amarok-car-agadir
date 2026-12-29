@@ -3,6 +3,8 @@ import { randomBytes, createHash } from 'node:crypto';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
 import { SEED_CARS, DEPOSIT, TIERS, OPTS, FAR } from './fleet.js'; // generated from assets/data.js: one source for cars, prices and options
 
+import { alerts } from './alerts.js';
+
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const q = (sql, ...a) => { const s = env.DB.prepare(sql); return a.length ? s.bind(...a) : s; };
 
@@ -123,6 +125,11 @@ export function casaNow() {
   const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   const g = t => p.find(x => x.type === t).value; return `${g('year')}-${g('month')}-${g('day')}`;
 }
+// the clock on the wall in Agadir, on the same scale as at() below
+export function casaMs() {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const g = t => p.find(x => x.type === t).value; return Date.parse(`${g('year')}-${g('month')}-${g('day')}T${g('hour')}:${g('minute')}:00Z`);
+}
 const at = (d, h) => Date.parse(`${d}T${hmOk(h) || '10:00'}:00Z`);
 // rental days, same rule as the site: each started 24 h counts as a day. 0 = the return is not after the pickup.
 export function rentalDays(from, to, h1, h2) {
@@ -139,11 +146,19 @@ export function holds(b, s, now = Date.now()) {
   if (b.status === 'en attente') return !b.long && !b.soft && age < (s.holdPendingH || 48) * 36e5;
   return false;
 }
+// Until when a booking keeps its car. A car that should be back but is still marked "en location" is not on the parking:
+// it stays busy for the next 24 hours, again and again until « Voiture rendue » (after a week it was surely forgotten).
+const LATE = 7 * 864e5;
+function backAt(b, now) {
+  const z = Math.max(at(b.to, b.h2), at(b.from, b.h1) + 36e5);
+  return b.status === 'en location' && now > z && now - z < LATE ? now + 864e5 : z;
+}
 // units still free over the whole period, to the hour (a car back at 18:00 cannot leave at 09:00 the same day)
-export function freeUnits(d, car, q, except) {
-  const A = at(q.from, q.h1), Z = Math.max(at(q.to, q.h2), A + 36e5), ev = [];
+// firm: only what is really booked (the owner's own actions). A simple request does not take a car away from him.
+export function freeUnits(d, car, q, except, firm) {
+  const A = at(q.from, q.h1), Z = Math.max(at(q.to, q.h2), A + 36e5), now = casaMs(), ev = [];
   const add = (a, z, n) => { a = Math.max(a, A); z = Math.min(z, Z); if (z > a) ev.push([a, n], [z, -n]); };
-  for (const b of d.bookings) if (b.carId === car.id && b.ref !== except && holds(b, d.settings)) add(at(b.from, b.h1), Math.max(at(b.to, b.h2), at(b.from, b.h1) + 36e5), 1);
+  for (const b of d.bookings) if (b.carId === car.id && b.ref !== except && !(firm && b.status === 'en attente') && holds(b, d.settings)) add(at(b.from, b.h1), backAt(b, now), 1);
   for (const k of d.blocks) if (k.carId === car.id && isoOk(k.from) && isoOk(k.to)) add(at(k.from, '00:00'), at(k.to, '00:00') + 864e5, Math.max(1, k.units || 1));
   ev.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
   let n = 0, max = 0; for (const e of ev) max = Math.max(max, n += e[1]);
@@ -184,6 +199,7 @@ export const forgive = (...keys) => env.DB.batch(keys.map(k => q('DELETE FROM rl
 export const ipTag = req => createHash('sha256').update('amk' + ip(req)).digest('hex').slice(0, 10);
 
 /* ---------- Manza (same flow as Amarok Spa) ---------- */
+const SITE = () => env.SITE_URL || 'https://amarok-car-agadir.aura-acquisition.workers.dev'; // who signs the alerts
 const MZ = () => (env.MANZA_BASE_URL || 'https://ma.manza.finance').replace(/\/$/, '');
 let KEY = null, KEY_AT = 0;
 export async function manzaKey(fresh) {
@@ -237,6 +253,15 @@ export async function checkoutPaid(id) {
   const paid = ['clearing', 'complete', 'completed', 'paid', 'succeeded', 'settled'].includes(String(s.status)) || !!s.completed_at || !!(s.transaction && /^(succeeded|successful|success|paid|completed?|cleared|clearing|settled)$/i.test(s.transaction.status || ''));
   return { paid, status: s.status, card: s.transaction && s.transaction.card_last_four ? `${s.transaction.card_brand || 'Carte'} •••• ${s.transaction.card_last_four}` : '' };
 }
+/* ---------- phone alerts for the owner ---------- */
+export const ring = alerts({ db: () => env.DB, any: () => !!env.PUSH_TEST });
+const when = (d, h) => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) + (h ? ' ' + h : '');
+// after the answer to the client, so nobody waits for it
+export function tell(b, site, kind = b.status === 'payée' ? 'paid' : 'new') {
+  const head = { new: 'Nouvelle demande', paid: 'Réservation payée', late: 'Payée après annulation' }[kind];
+  waitUntil(ring.tell(b.ref + ':' + kind, { t: head + ' : ' + (b.carName || 'voiture au choix'), g: b.ref,
+    b: `${b.name}, ${when(b.from, b.h1)} → ${b.long ? b.long + ' mois' : when(b.to, b.h2)}${b.total ? '. ' + b.total + ' DH' : ''}${kind === 'late' ? '. Remboursez ce client ou remettez sa réservation.' : b.telOk === false ? '. Numéro non vérifié.' : ''}` }, site));
+}
 // Ask Manza about card bookings: paid ones become "payée", the ones left unpaid free the car.
 // Someone can still pay after we freed it: then the booking comes back if the car is free, or the owner gets an alert (paidLate).
 export function applyPay(d, r) {
@@ -257,7 +282,10 @@ export async function settle(d, pick, freeNow, by) {
   if (!todo.length || !(await manzaOn())) return d;
   const res = (await Promise.all(todo.map(async b => { try { return { ref: b.ref, by, free: freeNow || old(b, s), ...(await checkoutPaid(b.sessionId)) }; } catch (e) { console.error(e); return null; } })))
     .filter(r => r && (r.paid || (r.free && todo.find(b => b.ref === r.ref).status === 'paiement en cours')));
-  return res.length ? (await mutate(x => { res.forEach(r => applyPay(x, r)); }, { refs: res.map(r => r.ref) })).d : d;
+  if (!res.length) return d;
+  const { d: n, out } = await mutate(x => { const had = new Set(x.bookings.filter(b => b.paidAt).map(b => b.ref)); res.forEach(r => applyPay(x, r)); return x.bookings.filter(b => b.paidAt && !had.has(b.ref)); }, { refs: res.map(r => r.ref) });
+  for (const b of out) tell(b, SITE(), b.paidLate ? 'late' : 'paid');
+  return n;
 }
 export const late = s => b => b.status === 'paiement en cours' && old(b, s); // public pages: only the ones about to free a car
 export const open = b => b.status === 'paiement en cours' || (b.status === 'annulée' && Date.now() - Date.parse(b.createdAt) < 7 * 864e5); // admin: also late payers

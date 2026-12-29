@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <title>Espace gérant · Amarok Car</title>
+<link rel="manifest" href="/admin.webmanifest"><link rel="apple-touch-icon" href="/img/icon-192.png"><meta name="apple-mobile-web-app-title" content="Amarok Car"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23DA251C'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Archivo;src:url(/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -111,7 +112,7 @@ main{padding:20px 16px calc(104px + env(safe-area-inset-bottom))}
 #dl{margin:auto 0 0;max-width:100vw}#dl .md{border-radius:20px 20px 0 0;max-height:92dvh;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 .cal th.c{min-width:118px;max-width:124px;font-size:13px;padding:0 10px}}
 @media(max-width:350px){.cr{grid-template-columns:66px minmax(0,1fr) auto;gap:10px}.cr .th{width:66px;height:46px}.cr h3{overflow-wrap:anywhere}}
-@media(max-width:480px){.kpis{gap:10px}.kpi{padding:13px 14px}.kpi b{font-size:23px}.kpi small{font-size:13.5px;padding-right:32px}.kpi .mu{font-size:13px}.ki{width:32px;height:32px;right:10px;top:10px}.tools{flex-direction:column}.tools .sr{max-width:none}.tools select{width:100%}.do.two .btn{flex:1 1 100%!important}.seg.four{display:grid;grid-template-columns:1fr 1fr}.seg.four button{padding:0 8px}.mo{order:-1;width:100%;margin:0}h1{font-size:24px}.hd{flex-wrap:nowrap}.hd .btn{padding:0 14px;min-height:44px}.lo{display:none}.sh{display:inline}.card{padding:16px}.go li{flex-wrap:wrap}.go li .btn{width:100%}.bk .a .th{width:78px;height:54px}.dts{grid-template-columns:1fr 1fr}.dts>div:last-child{grid-column:1/-1;text-align:start;border-top:1px solid var(--ln);padding-top:9px;display:flex;justify-content:space-between;align-items:baseline}.do .btn:not(.lk){flex:1 1 40%}.g2.k1{grid-template-columns:1fr}}
+@media(max-width:480px){.bk .do .btn.w1{flex-basis:100%}.bk .do .btn.lk{flex:1 1 auto}.kpis{gap:10px}.kpi{padding:13px 14px}.kpi b{font-size:23px}.kpi small{font-size:13.5px;padding-right:32px}.kpi .mu{font-size:13px}.ki{width:32px;height:32px;right:10px;top:10px}.tools{flex-direction:column}.tools .sr{max-width:none}.tools select{width:100%}.do.two .btn{flex:1 1 100%!important}.seg.four{display:grid;grid-template-columns:1fr 1fr}.seg.four button{padding:0 8px}.mo{order:-1;width:100%;margin:0}h1{font-size:24px}.hd{flex-wrap:nowrap}.hd .btn{padding:0 14px;min-height:44px}.lo{display:none}.sh{display:inline}.card{padding:16px}.go li{flex-wrap:wrap}.go li .btn{width:100%}.bk .a .th{width:78px;height:54px}.dts{grid-template-columns:1fr 1fr}.dts>div:last-child{grid-column:1/-1;text-align:start;border-top:1px solid var(--ln);padding-top:9px;display:flex;justify-content:space-between;align-items:baseline}.do .btn:not(.lk){flex:1 1 40%}.g2.k1{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -163,6 +164,7 @@ main{padding:20px 16px calc(104px + env(safe-area-inset-bottom))}
 <dialog id="ask"><div class="md" id="askc"></div></dialog>
 <div id="toast" popover="manual" role="status"></div>
 
+<script src="/assets/alertes.js?v=3328c097"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -187,7 +189,7 @@ j.bookings=first.concat(ST?ST.bookings.filter(b=>!has.has(b.ref)&&b.ref!=mine):[
 async function older(first,from,run){const m=new Map(first.map(b=>[b.ref,b]));try{while(from!=null){const p=await api('GET',null,'?old='+from);if(run!=RUN||!ST)return;p.bookings.forEach(b=>m.has(b.ref)||m.set(b.ref,b));from=p.next}
 ST.bookings=[...m.values()].sort(newest);FULL=true;const show=()=>{if(run!=RUN||!ST)return;busy()?setTimeout(show,2000):render()};show()}catch(e){}}
 const busy=()=>$('#dl').open||$('#ask').open||$('#view').contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-async function load(){document.body.classList.add('load');try{ST=await api('GET');AT=Date.now();$('#login').hidden=true;$('#app').hidden=false;render()}catch(e){if(e.message!='auth'){$('#login').hidden=false;$('#app').hidden=true;$('#le').textContent=e.message}}finally{document.body.classList.remove('load')}}
+async function load(){document.body.classList.add('load');try{ST=await api('GET');AT=Date.now();$('#login').hidden=true;$('#app').hidden=false;render();alCheck()}catch(e){if(e.message!='auth'){$('#login').hidden=false;$('#app').hidden=true;$('#le').textContent=e.message}}finally{document.body.classList.remove('load')}}
 // our own yes/no window, clearer than the browser's
 function ask(title,text,yes='Oui',red){return new Promise(ok=>{const d=$('#ask');let r=false;$('#askc').innerHTML=`<h2>${esc(title)}</h2>${text?`<p style="white-space:pre-line">${esc(text)}</p>`:''}<div class="do"><button class="btn o" data-n>Retour</button><button class="btn${red?' ':''}" data-y>${esc(yes)}</button></div>`;
 $('#askc [data-n]').onclick=()=>d.close();$('#askc [data-y]').onclick=()=>{r=true;d.close()};d.onclose=()=>ok(r);d.showModal()})}
@@ -231,7 +233,7 @@ $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)goTo(b.dataset.t
 function home(){const T=ST.today,B=ST.bookings,nw=B.filter(isTodo),h=+new Date().toLocaleString('en-GB',{timeZone:'Africa/Casablanca',hour:'2-digit',hour12:false});
 const go=B.filter(b=>['confirmée','payée'].includes(b.status)&&b.from<=T).sort((a,b)=>(a.from+a.h1).localeCompare(b.from+b.h1)),bk=B.filter(b=>b.status=='en location'&&b.to<=T).sort((a,b)=>(a.to+a.h2).localeCompare(b.to+b.h2)),t1=add(T,1),tm=[...B.filter(b=>['confirmée','payée'].includes(b.status)&&b.from==t1),...B.filter(b=>b.status=='en location'&&b.to==t1)];
 $('#view').innerHTML=head(h<18&&h>=5?'Bonjour':'Bonsoir',fd(T,{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()),add1('nb','Nouvelle réservation','Ajouter'))
-+kpis(nw.length,go.length)+steps()
++alBox()+kpis(nw.length,go.length)+steps()
 +`<div class="cols"><section class="s"><h2>Nouvelles demandes</h2><div class="stack">${nw.length?nw.map(bkSafe).join(''):'<p class="empty">Aucune demande en attente. Tout est traité.</p>'}</div></section>
 <div><section class="s"><h2>Aujourd’hui</h2><div class="card ag">${go.length+bk.length?[...bk.map(b=>line(b,1)),...go.map(b=>line(b))].join(''):'<p class="mu">Aucun départ ni retour aujourd’hui.</p>'}</div></section>
 <section class="s"><h2>Demain</h2><div class="card ag">${tm.length?tm.map(b=>line(b,b.status=='en location',1)).join(''):'<p class="mu">Rien de prévu demain.</p>'}</div></section>${chart()}</div></div>`;
@@ -251,6 +253,19 @@ function steps(){const n=ST.fleet.filter(c=>c.visible&&c.units>0&&(c.ex||!c.day)
 const li=(k,done,t,s,btn)=>`<li class="${done?'dn':''}"><span class="no">${done?ico('ok'):k}</span><div><b>${t}</b>${done?'':`<p class="mu">${s}</p>`}</div>${done?'':btn}</li>`;
 return`<section class="s card go"><h2>Pour bien démarrer</h2><ol>${li(1,!n,'Vérifiez vos voitures et vos prix',n>1?`${n} voitures ont encore un prix d’exemple. Masquez celles que vous n’avez pas.`:'1 voiture a encore un prix d’exemple.','<button class="btn" data-step="cars">Voir mes voitures</button>')}
 ${li(2,on,'Affichez vos prix sur le site','Pour l’instant, le site montre des prix d’exemple.',`<button class="btn ${n?'o':''}" data-step="show">Afficher mes prix</button>`)}</ol></section>`}
+
+/* ---------- phone alerts ---------- */
+const AL=window.AmkAlertes&&AmkAlertes({sw:'/alerte.js',scope:'/admin',api:async(m,b)=>{const r=await fetch('/api/alert',{method:m,headers:{'Content-Type':'application/json','x-admin-key':KEY},body:b?JSON.stringify(b):undefined}).catch(()=>{throw new Error('Pas de connexion internet. Réessayez.')}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur, réessayez.');return j}});
+let ALS='';const DEV=/Mobi|Android/i.test(navigator.userAgent)?'téléphone':'ordinateur',alLater=()=>{try{return+localStorage.getItem('amk-al')>Date.now()}catch(e){return false}};
+const alCheck=()=>AL&&AL.state().then(s=>{const d=s!=ALS;ALS=s;if(d&&!busy())render()}).catch(()=>{});
+const AL_IOS='<ol class="how"><li>Touchez <b>Partager</b> (le carré avec une flèche), puis <b>Sur l’écran d’accueil</b>.</li><li>Ouvrez <b>Amarok Car</b> avec la nouvelle icône et connectez-vous.</li><li>Touchez <b>Activer les alertes</b>.</li></ol>',AL_ON='<button class="btn" data-al="on">Activer les alertes</button>';
+const alBox=()=>['off','ios'].includes(ALS)&&!alLater()?`<section class="s card stack"><h2 style="margin:0">Soyez prévenu à chaque réservation</h2><p class="mu">Ce ${DEV} vous alerte dès qu’un client réserve, même quand cette page est fermée.</p>${ALS=='ios'?AL_IOS:''}<div class="do">${ALS=='off'?AL_ON:''}<button class="btn o lk" data-al="later">Plus tard</button></div></section>`:'';
+const alSet=()=>`<section class="card stack"><h2>Alertes</h2>${{on:`<p><span class="pill p-ok">Activées</span> <span class="mu">Ce ${DEV} vous alerte à chaque nouvelle réservation${AL&&AL.n>1?'. Alertes actives sur '+AL.n+' appareils en tout':''}.</span></p><div class="do"><button class="btn o" data-al="off">Couper sur ce ${DEV}</button>${AL&&AL.n>1?'<button class="btn o" data-al="others">Couper sur les autres</button>':''}</div>`,
+off:`<p class="mu">Ce ${DEV} vous alerte dès qu’un client réserve, même quand cette page est fermée.</p>${AL_ON}`,ios:`<p class="mu">Sur iPhone, ajoutez d’abord cette page à l’écran d’accueil :</p>${AL_IOS}`,
+denied:'<p class="mu">Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur, puis rechargez la page.</p>',no:'<p class="mu">Ce navigateur ne permet pas les alertes. Ouvrez cette page avec Chrome sur Android, ou Safari sur iPhone.</p>'}[ALS]||'<p class="mu">Vérification…</p>'}</section>`;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-al]');if(!b)return;const k=b.dataset.al;if(k=='later'){try{localStorage.setItem('amk-al',Date.now()+3*864e5)}catch(x){}return render()}
+b.disabled=true;try{await AL[k]();ALS=await AL.state();render();toast({on:'Alertes activées. Un premier message arrive.',off:'Alertes coupées sur ce '+DEV,others:'Alertes coupées sur les autres appareils'}[k])}catch(x){b.disabled=false;toast(x.message,1);alCheck()}});
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data=='amk-new')fresh()});
 
 /* ---------- switches ---------- */
 // card payment brings the prices and the stock with it, because the card is charged with those prices
@@ -297,7 +312,7 @@ return`<article class="card bk" data-ref="${b.ref}"><div class="a"><div class="t
 <div class="dts"><div><small>Départ</small><b>${day(b.from)}</b> ${b.h1||''}</div><div><small>Retour</small><b>${day(b.to)}</b> ${b.h2||''}</div><div><small>${b.days?b.days+(b.days>1?' jours':' jour'):'Total'}</small><b>${b.total==null?'Prix à fixer':dh(b.total)}</b></div></div>
 ${telBox(b)}${b.note?`<p class="nt"><b>Message :</b> ${esc(b.note)}</p>`:''}${b.status=='paiement en cours'?'<p class="mu">Le client est sur la page de paiement. Le statut change tout seul.</p>':''}
 ${b.paidLate?'<div class="alert"><span><b>Payée par carte après l’annulation.</b> Remboursez ce client dans Manza, ou remettez sa réservation dans une voiture libre.</span><button class="btn o" data-seen>C’est réglé</button></div>':''}
-<div class="do">${callFirst(b)?`<a class="btn bk1" href="tel:${esc(b.tel)}">${ico('ph','i f')}Appeler</a>`:''}${(STEP[b.status]||[]).map(([s,l],i)=>`<button class="btn ${i||callFirst(b)?'o':''}" data-go="${s}">${l}</button>`).join('')}<button class="btn o lk" data-more>Détails</button>${callFirst(b)?contact(b).replace(/^<a class="ic".*?<\/a>/s,''):contact(b)}</div></article>`}
+<div class="do">${callFirst(b)?`<a class="btn bk1" href="tel:${esc(b.tel)}">${ico('ph','i f')}Appeler</a>`:''}${(STEP[b.status]||[]).map(([s,l],i)=>`<button class="btn ${i||callFirst(b)?'o':''}${STEP[b.status].length<2?' w1':''}" data-go="${s}">${l}</button>`).join('')}<button class="btn o lk" data-more>Détails</button>${callFirst(b)?contact(b).replace(/^<a class="ic".*?<\/a>/s,''):contact(b)}</div></article>`}
 function wire(){$('#view').querySelectorAll('[data-ref]').forEach(el=>{const ref=el.dataset.ref,B=ST.bookings.find(x=>x.ref==ref);
 el.querySelector('[data-more]').onclick=()=>details(ref);
 el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>move(B,b.dataset.go));
@@ -442,6 +457,7 @@ ${sw('showFleet','Vos prix et votre stock sur le site',s.showFleet?'Le site mont
 ${need&&ex?`<p class="nt"><b>Vérifiez vos prix avant :</b> ${ex>1?ex+' voitures ont':'1 voiture a'} encore un prix d’exemple${ST.rates&&(ST.rates.exT||ST.rates.exO)?', comme les remises et les options':''}. C’est ce que vos clients paieront.</p><button class="btn o" id="mv">Voir mes prix</button>`:''}
 ${need?`<label class="f">Clé secrète Manza<input id="mk" placeholder="sk_live_…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>${KE?`<p class="nt er" role="alert">${esc(KE)}</p>`:''}<button class="btn" id="mc">Connecter</button>
 <details class="m"><summary>Où trouver ma clé ? ${ico('dwn')}</summary><div class="in"><ol class="how"><li>Ouvrez votre espace Manza sur ordinateur.</li><li>Allez dans Développeurs, puis Clés API. Créez une clé avec les permissions Comptes (lecture) et Sessions de paiement (lecture et écriture).</li><li>Copiez la clé secrète. Elle commence par <b>sk_live_</b>.</li></ol></div></details>`:''}</section>
+${alSet()}
 <section class="card stack"><h2>Email du gérant</h2><p class="mu">Pour récupérer votre mot de passe si vous l’oubliez.</p><label class="f">Email<input id="am" type="email" autocomplete="email"></label><p class="nt" id="amn" hidden></p><button class="btn o" id="ams">Enregistrer l’email</button></section>
 <section class="card stack"><h2>Mot de passe</h2><label class="f">Nouveau mot de passe <small>8 caractères minimum</small><input id="ap" type="password" autocomplete="new-password"></label><label class="f">Encore une fois<input id="ap2" type="password" autocomplete="new-password"></label><button class="btn o" id="aps">Changer le mot de passe</button></section>
 <section class="card stack"><h2>Vos données</h2><p class="mu">Un fichier Excel avec vos réservations, vos clients et vos voitures. Il contient les coordonnées de vos clients : gardez-le pour vous.</p><button class="btn o" id="dx">${ico('dl2')}Télécharger mes données</button></section>

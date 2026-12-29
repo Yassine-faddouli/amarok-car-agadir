@@ -13,6 +13,7 @@ async function answer(res, d, more, ref) {
   return send(res, list, o);
 }
 const bad = (error, code = 400, more = {}) => { throw new Stop(code, { error, ...more }); };
+const taken = c => c.units > 1 ? `Vos ${c.units} ${c.name} sont déjà prises ou bloquées sur ces dates.` : c.units ? `Votre ${c.name} est déjà prise ou bloquée sur ces dates.` : `Vous avez indiqué 0 ${c.name} dans « Voitures ».`;
 const sellable = c => c.visible && c.units > 0 && c.day;
 const carOf = (d, id) => d.fleet.find(c => c.id === id) || bad('Voiture introuvable.', 404);
 const bkOf = (d, ref) => d.bookings.find(b => b.ref === clean(ref, 20)) || bad('Réservation introuvable.', 404);
@@ -56,14 +57,14 @@ const OPS = {
       const x = b.edit, q = period(x), car = x.carId === k.carId ? d.fleet.find(c => c.id === k.carId) : carOf(d, x.carId), name = clean(x.name, 80);
       if (!name) bad('Nom du client requis.');
       const moved = x.carId !== k.carId || ['from', 'to', 'h1', 'h2'].some(p => q[p] !== k[p]);
-      if (car && moved && !b.force && !['terminée', 'annulée'].includes(k.status) && freeUnits(d, car, q, k.ref) < 1) bad('Plus aucune ' + car.name + ' libre sur ces dates. Enregistrer quand même ?', 409, { conflict: true });
+      if (car && moved && !b.force && !['terminée', 'annulée'].includes(k.status) && freeUnits(d, car, q, k.ref, true) < 1) bad(taken(car) + ' Enregistrer quand même ?', 409, { conflict: true });
       if (tel(x.tel) !== k.tel) delete k.telOk; // another number: the code no longer proves anything
       Object.assign(k, q, { name, tel: tel(x.tel), wa: k.wa && k.wa !== k.tel ? k.wa : tel(x.tel) }, car ? { carId: car.id, carName: car.name } : {});
       if (moved) log(k, k.status, 'admin · dates ou voiture modifiées');
     }
     if (b.status && STATUSES.includes(b.status) && b.status !== k.status) {
       const car = d.fleet.find(c => c.id === k.carId);
-      if (HARD.includes(b.status) && !HARD.includes(k.status) && car && !b.force && freeUnits(d, car, k, k.ref) < 1) bad('Plus aucune ' + car.name + ' libre sur ces dates. Confirmer quand même ?', 409, { conflict: true });
+      if (HARD.includes(b.status) && !HARD.includes(k.status) && car && !b.force && freeUnits(d, car, k, k.ref, true) < 1) bad(taken(car) + ' Confirmer quand même ?', 409, { conflict: true });
       k.status = b.status; if (b.status !== 'annulée') { k.unpaid = false; k.paidLate = false; }
       log(k, b.status, 'admin');
     }
@@ -75,7 +76,7 @@ const OPS = {
   bookingNew(d, b) {
     const x = b.booking || {}, q = period(x), name = clean(x.name, 80); if (!x.carId) bad('Choisissez une voiture.'); const car = carOf(d, x.carId);
     if (!name) bad('Nom du client requis.');
-    if (!b.force && freeUnits(d, car, q) < 1) bad('Plus aucune ' + car.name + ' libre sur ces dates. Enregistrer quand même ?', 409, { conflict: true });
+    if (!b.force && freeUnits(d, car, q, '', true) < 1) bad(taken(car) + ' Enregistrer quand même ?', 409, { conflict: true });
     const n = { ref: newRef(d, x.tel), createdAt: new Date().toISOString(), channel: 'agence', live: true, lang: 'fr', status: HARD.includes(x.status) ? x.status : 'confirmée', carId: car.id, carName: car.name, ...q,
       city: clean(x.city, 40), name, tel: tel(x.tel), wa: tel(x.tel), mail: '', note: '', adminNote: clean(x.note, 600), total: amount(x.total) ?? price(car, q.days, tiersOf(d.settings)), deposit: car.deposit, history: [] };
     log(n, n.status, 'admin · réservation manuelle'); d.bookings.push(n); return { ref: n.ref };
