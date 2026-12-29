@@ -1,5 +1,5 @@
 import { randomBytes, createHash } from 'node:crypto';
-import { checkPass } from './auth.js';
+import { who } from './auth.js';
 import { OPTS, TIERS } from './fleet.js';
 import { newest, older, PAGE, tiersOf, optsOf, readJSON, db, mutate, forget, Stop, cleanCar, STATUSES, HARD, clean, isoOk, hmOk, REF, newRef, log, phone, putFile, delFile, freeUnits, rentalDays, price, settle, open, manzaOn, manzaKey, setManzaKey, testManzaKey, casaNow } from './store.js';
 
@@ -60,17 +60,17 @@ const OPS = {
       if (car && moved && !b.force && !['terminée', 'annulée'].includes(k.status) && freeUnits(d, car, q, k.ref, true) < 1) bad(taken(car) + ' Enregistrer quand même ?', 409, { conflict: true });
       if (tel(x.tel) !== k.tel) delete k.telOk; // another number: the code no longer proves anything
       Object.assign(k, q, { name, tel: tel(x.tel), wa: k.wa && k.wa !== k.tel ? k.wa : tel(x.tel) }, car ? { carId: car.id, carName: car.name } : {});
-      if (moved) log(k, k.status, 'admin · dates ou voiture modifiées');
+      if (moved) log(k, k.status, b.by + ' · dates ou voiture modifiées');
     }
     if (b.status && STATUSES.includes(b.status) && b.status !== k.status) {
       const car = d.fleet.find(c => c.id === k.carId);
       if (HARD.includes(b.status) && !HARD.includes(k.status) && car && !b.force && freeUnits(d, car, k, k.ref, true) < 1) bad(taken(car) + ' Confirmer quand même ?', 409, { conflict: true });
       k.status = b.status; if (b.status !== 'annulée') { k.unpaid = false; k.paidLate = false; }
-      log(k, b.status, 'admin');
+      log(k, b.status, b.by);
     }
     if (b.seen) k.paidLate = false; // "payée après annulation" dealt with
     if (b.adminNote !== undefined) k.adminNote = clean(b.adminNote, 600);
-    if (b.total !== undefined) k.total = amount(b.total);
+    if (b.total !== undefined) { const v = amount(b.total), s = n => n == null ? 'aucun' : n + ' DH'; if (v !== (k.total ?? null)) log(k, k.status, `${b.by} · montant ${s(k.total)} → ${s(v)}`); k.total = v; }
   },
   bookingDel(d, b) { const k = bkOf(d, b.ref); if (!['terminée', 'annulée'].includes(k.status)) bad('Annulez d’abord cette réservation.'); d.bookings = d.bookings.filter(x => x !== k); },
   bookingNew(d, b) {
@@ -79,32 +79,37 @@ const OPS = {
     if (!b.force && freeUnits(d, car, q, '', true) < 1) bad(taken(car) + ' Enregistrer quand même ?', 409, { conflict: true });
     const n = { ref: newRef(d, x.tel), createdAt: new Date().toISOString(), channel: 'agence', live: true, lang: 'fr', status: HARD.includes(x.status) ? x.status : 'confirmée', carId: car.id, carName: car.name, ...q,
       city: clean(x.city, 40), name, tel: tel(x.tel), wa: tel(x.tel), mail: '', note: '', adminNote: clean(x.note, 600), total: amount(x.total) ?? price(car, q.days, tiersOf(d.settings)), deposit: car.deposit, history: [] };
-    log(n, n.status, 'admin · réservation manuelle'); d.bookings.push(n); return { ref: n.ref };
+    log(n, n.status, b.by + ' · réservation manuelle'); d.bookings.push(n); return { ref: n.ref };
   },
   block(d, b) {
     const x = b.block || {}, car = carOf(d, x.carId), from = isoOk(x.from), to = isoOk(x.to || x.from);
     if (!from || !to || to < from) bad('Dates incorrectes.');
-    d.blocks.push({ id: randomBytes(4).toString('hex'), carId: car.id, from, to, units: Math.min(Math.max(parseInt(x.units) || 1, 1), Math.max(car.units, 1)), note: clean(x.note, 120), at: new Date().toISOString() });
+    d.blocks.push({ id: randomBytes(4).toString('hex'), carId: car.id, from, to, units: Math.min(Math.max(parseInt(x.units) || 1, 1), Math.max(car.units, 1)), note: clean(x.note, 120), at: new Date().toISOString(), ...(b.by === 'admin' ? {} : { by: b.by }) });
   },
   blockDel(d, b) { d.blocks = d.blocks.filter(x => x.id !== b.id); }
 };
 
+// what someone of the team may do. Everything else (prices, cars, photos, site settings, Manza, deleting a booking) belongs to the owner
+const TEAM = new Set(['booking', 'bookingNew', 'block', 'blockDel']);
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   try {
-    if (!(await checkPass(req.headers['x-admin-key']))) return res.status(401).json({ error: 'auth' });
+    const me = await who(req.headers['x-admin-key']); if (!me) return res.status(401).json({ error: 'auth' });
+    const mine = me.owner ? { me: { owner: true } } : { me: { owner: false, name: me.name }, manzaInfo: null };
 
     if (req.method === 'GET' && req.query.old) { const from = Math.min(Math.max(parseInt(req.query.old) || 0, 0), 1e6), list = await older(from); return send(res, list, { next: list.length < PAGE ? null : from + PAGE }); }
-    if (req.method === 'GET') return await answer(res, await settle(await db(), open));
+    if (req.method === 'GET') return await answer(res, await settle(await db(), open), mine);
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
-    const b = req.body || {};
+    const b = req.body || {}; b.by = me.owner ? 'admin' : me.name; // written in the booking's history
+    if (!me.owner && (b.manzaKey !== undefined || !TEAM.has(b.op))) bad('Cette action est réservée au propriétaire.', 403);
 
     if (b.manzaKey !== undefined) {
       const ow = await readJSON('owner'), owner = !!ow && !!req.headers['x-owner-key'] && createHash('sha256').update('amk-owner:' + req.headers['x-owner-key']).digest('hex') === ow.h; // Aura's key, kept as a fingerprint
       const cur = await manzaKey(true), test = cur && cur.startsWith('sk_test'); // a test key can be replaced by the real one
       if (cur && !owner && !test) bad('Le paiement est déjà connecté et verrouillé. Pour toute modification, contactez Aura Acquisition.', 409);
       const key = clean(b.manzaKey, 400).replace(/[\s"'«»“”]/g, '');
-      if (!key) { await setManzaKey(null); return await answer(res, (await mutate(d => { d.settings.payOnline = false; })).d); }
+      if (!key) { await setManzaKey(null); return await answer(res, (await mutate(d => { d.settings.payOnline = false; })).d, mine); }
       if (/^pk_/.test(key)) bad('Ceci est la clé publique (pk_). Copiez la clé secrète : elle commence par sk_live_.');
       if (!/^sk_[A-Za-z0-9_-]{12,}$/.test(key)) bad('Cette clé ne ressemble pas à une clé Manza. Copiez-la en entier : elle commence par sk_live_.');
       const t = await testManzaKey(key, req.origin);
@@ -118,8 +123,8 @@ export default async function handler(req, res) {
       }
       await setManzaKey(key);
       // a real key puts card payment on the site by itself, with the prices and the stock it needs. A test key never does.
-      if (key.startsWith('sk_test')) return await answer(res, await db());
-      return await answer(res, (await mutate(d => { if (d.fleet.some(sellable)) d.settings.showFleet = d.settings.payOnline = true; })).d);
+      if (key.startsWith('sk_test')) return await answer(res, await db(), mine);
+      return await answer(res, (await mutate(d => { if (d.fleet.some(sellable)) d.settings.showFleet = d.settings.payOnline = true; })).d, mine);
     }
 
     const op = OPS[b.op]; if (!op || !Object.hasOwn(OPS, b.op)) return res.status(400).json({ error: 'op' });
@@ -137,7 +142,7 @@ export default async function handler(req, res) {
     }
     const { d, out } = await mutate(x => op(x, b), one);
     if (out && out.file) await delFile(out.file);
-    return await answer(res, d, { done: out ? { id: out.id, ref: out.ref } : null }, one.refs[0]);
+    return await answer(res, d, { ...mine, done: out ? { id: out.id, ref: out.ref } : null }, one.refs[0]);
   } catch (e) {
     if (e instanceof Stop) return res.status(e.code).json(e.body);
     console.error(e); forget(); return res.status(500).json({ error: 'Le serveur n’a pas répondu. Rien n’a été perdu : réessayez.' });

@@ -11,6 +11,8 @@ CREATE INDEX IF NOT EXISTS bookings_created ON bookings (created);
 CREATE TABLE IF NOT EXISTS files (p TEXT NOT NULL, n INTEGER NOT NULL, type TEXT NOT NULL, b TEXT NOT NULL, PRIMARY KEY (p, n));
 -- limits per visitor
 CREATE TABLE IF NOT EXISTS rl (k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEGER NOT NULL);
--- phone alerts: the owner's phones, and what was already announced
-CREATE TABLE IF NOT EXISTS push (ep TEXT PRIMARY KEY, p256 TEXT NOT NULL, auth TEXT NOT NULL, at INTEGER NOT NULL);
+-- phone alerts: the phones (who = person of the team, empty for the owner), and what was already announced
+CREATE TABLE IF NOT EXISTS push (ep TEXT PRIMARY KEY, p256 TEXT NOT NULL, auth TEXT NOT NULL, at INTEGER NOT NULL, who TEXT);
 CREATE TABLE IF NOT EXISTS told (id TEXT PRIMARY KEY, at INTEGER NOT NULL);
+-- the team: people the owner added, each with a personal code (only a fingerprint is kept)
+CREATE TABLE IF NOT EXISTS team (id TEXT PRIMARY KEY, name TEXT NOT NULL, h TEXT NOT NULL, at INTEGER NOT NULL, last INTEGER);

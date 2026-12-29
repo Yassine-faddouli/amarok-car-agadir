@@ -114,6 +114,7 @@ main{padding:20px 16px calc(104px + env(safe-area-inset-bottom))}
 @media(max-width:350px){.cr{grid-template-columns:66px minmax(0,1fr) auto;gap:10px}.cr .th{width:66px;height:46px}.cr h3{overflow-wrap:anywhere}}
 @media(max-width:480px){.bk .do .btn.w1{flex-basis:100%}.bk .do .btn.lk{flex:1 1 auto}.kpis{gap:10px}.kpi{padding:13px 14px}.kpi b{font-size:23px}.kpi small{font-size:13.5px;padding-right:32px}.kpi .mu{font-size:13px}.ki{width:32px;height:32px;right:10px;top:10px}.tools{flex-direction:column}.tools .sr{max-width:none}.tools select{width:100%}.do.two .btn{flex:1 1 100%!important}.seg.four{display:grid;grid-template-columns:1fr 1fr}.seg.four button{padding:0 8px}.mo{order:-1;width:100%;margin:0}h1{font-size:24px}.hd{flex-wrap:nowrap}.hd .btn{padding:0 14px;min-height:44px}.lo{display:none}.sh{display:inline}.card{padding:16px}.go li{flex-wrap:wrap}.go li .btn{width:100%}.bk .a .th{width:78px;height:54px}.dts{grid-template-columns:1fr 1fr}.dts>div:last-child{grid-column:1/-1;text-align:start;border-top:1px solid var(--ln);padding-top:9px;display:flex;justify-content:space-between;align-items:baseline}.do .btn:not(.lk){flex:1 1 40%}.g2.k1{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.cod{font:700 27px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em;text-align:center;padding:18px 8px;border-radius:14px;background:var(--bg);white-space:nowrap;user-select:all;-webkit-user-select:all}@media(max-width:359px){.cod{font-size:22px}}#tml .row{flex-wrap:wrap;gap:10px 16px}#tml .row>div:first-child{flex:1 1 180px}#tml .do{flex:0 1 auto;flex-wrap:nowrap}#tml .btn{white-space:nowrap}#tml:empty{display:none}#tmf{display:flex;gap:10px;align-items:flex-end}#tmf .f{flex:1;min-width:0}#tmf .btn{flex:none;min-height:48px}
 </style>
 </head>
 <body>
@@ -143,11 +144,11 @@ main{padding:20px 16px calc(104px + env(safe-area-inset-bottom))}
 <div class="side" aria-hidden="true"><p>Vos réservations, vos voitures et vos prix, au même endroit.</p><img src="/img/hero-car.webp" alt=""></div><div class="fm">
 <form id="lf"><a href="/"><img src="/img/logo-box.svg?v=2" alt="Amarok Car"></a>
 <h1>Espace gérant</h1>
-<label class="f" style="text-align:start">Mot de passe<input id="lk" type="password" autocomplete="current-password" required></label>
+<label class="f" style="text-align:start">Mot de passe ou code personnel<input id="lk" type="password" autocomplete="current-password" required></label>
 <p class="err" id="le" role="alert"></p><button class="btn" type="submit">Se connecter</button>
 <a href="#" class="fgl" id="fg">Mot de passe oublié ?</a></form>
-<form id="ff" hidden><img src="/img/logo-box.svg?v=2" alt="Amarok Car"><h1>Mot de passe oublié</h1><p class="mu">Entrez l’email du gérant. Vous recevrez un lien pour choisir un nouveau mot de passe.</p>
-<label class="f" style="text-align:start">Email du gérant<input id="fe" type="email" autocomplete="email" required></label>
+<form id="ff" hidden><img src="/img/logo-box.svg?v=2" alt="Amarok Car"><h1>Mot de passe oublié</h1><p class="mu">Entrez l’email du propriétaire. Un lien arrive pour choisir un nouveau mot de passe. Vous avez un code personnel ? Demandez-en un nouveau au propriétaire.</p>
+<label class="f" style="text-align:start">Email du propriétaire<input id="fe" type="email" autocomplete="email" required></label>
 <p class="err" id="fe-m" role="alert"></p><button class="btn" type="submit">Envoyer le lien</button><a href="#" class="fgl" id="fb">Retour à la connexion</a></form>
 <form id="rs" hidden><img src="/img/logo-box.svg?v=2" alt="Amarok Car"><h1>Nouveau mot de passe</h1>
 <label class="f" style="text-align:start">Nouveau mot de passe <small>8 caractères minimum</small><input id="rp" type="password" autocomplete="new-password" minlength="8" required></label>
@@ -164,7 +165,7 @@ main{padding:20px 16px calc(104px + env(safe-area-inset-bottom))}
 <dialog id="ask"><div class="md" id="askc"></div></dialog>
 <div id="toast" popover="manual" role="status"></div>
 
-<script src="/assets/alertes.js?v=3328c097"></script>
+<script src="/assets/alertes.js?v=3328c097"></script><script src="/assets/equipe.js?v=e955bdfa"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -203,7 +204,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 function logout(m){KEY='';ST=null;FULL=false;RUN++;TAB='home';$('#lk').value='';try{localStorage.removeItem('amk-admin')}catch(e){}$('#dl').close();$('#app').hidden=true;$('#login').hidden=false;$('#le').textContent=m||''}
 const tidy=v=>v.normalize('NFC').trim();
 $('#lf').onsubmit=async e=>{e.preventDefault();const b=$('#lf button'),m=$('#le'),pw=tidy($('#lk').value);if(!pw||b.disabled)return;b.disabled=true;m.textContent='';b.textContent='Connexion…';
-try{const a=await acc();if(!a.ready)throw new Error('Le mot de passe n’est pas encore créé. Contactez Aura Acquisition.');keepPass(await acc({op:'login',proof:await proof(pw,a.salt)}));await load()}catch(x){m.textContent=x.message}finally{b.disabled=false;b.textContent='Se connecter'}};
+try{const a=await acc();if(!a.ready)throw new Error('Le mot de passe n’est pas encore créé. Contactez Aura Acquisition.');const c=AmkEquipe.norm(pw);keepPass(await acc({op:'login',proof:await proof(pw,a.salt),...(c?{code:await AmkEquipe.proof(c,a.code)}:{})}));$('#lk').value='';await load()}catch(x){m.textContent=x.message}finally{b.disabled=false;b.textContent='Se connecter'}};
 // this phone keeps a signed pass, never the password
 const keepPass=j=>{KEY=j.pass;try{localStorage.setItem('amk-admin',KEY)}catch(e){}};
 // the password never leaves this page: only a proof made from it is sent (scrypt, N 16384, r 8, p 1)
@@ -223,8 +224,10 @@ const add1=(id,l,s,i='plus')=>`<button class="btn" id="${id}" aria-label="${l}">
 const head=(t,s,btn='')=>`<div class="hd"><div><h1>${t}</h1>${s?`<p class="mu">${s}</p>`:''}</div>${btn}</div>`;
 
 const PAGES=[['home','Accueil'],['list','Réservations'],['car','Voitures'],['cal','Calendrier'],['set','Réglages']];
+// the team sees the bookings and the calendar. Prices, cars, amounts per month and settings belong to the owner (and the server refuses them to anyone else)
+const own=()=>!ST.me||ST.me.owner;
 function render(){const T=todo();document.title=(T?`(${T}) `:'')+'Espace gérant · Amarok Car';
-$('#nav').innerHTML=`<div class="lg"><img src="/img/logo-box.svg?v=2" alt="Amarok Car"></div>${PAGES.map(([k,l])=>`<button data-t="${k}"${TAB==k?' aria-current="page"':''}>${ico(k)}<span>${l}</span>${k=='list'&&T?`<span class="n" aria-label="${T} à traiter">${T}</span>`:''}</button>`).join('')}<a class="site" href="/" target="_blank" rel="noopener">${ico('ext')}Voir le site</a>`;
+$('#nav').innerHTML=`<div class="lg"><img src="/img/logo-box.svg?v=2" alt="Amarok Car"></div>${PAGES.filter(p=>own()||p[0]!='car').map(([k,l])=>`<button data-t="${k}"${TAB==k?' aria-current="page"':''}>${ico(k)}<span>${l}</span>${k=='list'&&T?`<span class="n" aria-label="${T} à traiter">${T}</span>`:''}</button>`).join('')}<a class="site" href="/" target="_blank" rel="noopener">${ico('ext')}Voir le site</a>`;
 ({home,list,car:cars,cal,set})[TAB]()}
 const goTo=t=>{TAB=t;KE='';render();scrollTo(0,0)};
 $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)goTo(b.dataset.t)};
@@ -232,17 +235,17 @@ $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)goTo(b.dataset.t
 /* ---------- home: what to do now ---------- */
 function home(){const T=ST.today,B=ST.bookings,nw=B.filter(isTodo),h=+new Date().toLocaleString('en-GB',{timeZone:'Africa/Casablanca',hour:'2-digit',hour12:false});
 const go=B.filter(b=>['confirmée','payée'].includes(b.status)&&b.from<=T).sort((a,b)=>(a.from+a.h1).localeCompare(b.from+b.h1)),bk=B.filter(b=>b.status=='en location'&&b.to<=T).sort((a,b)=>(a.to+a.h2).localeCompare(b.to+b.h2)),t1=add(T,1),tm=[...B.filter(b=>['confirmée','payée'].includes(b.status)&&b.from==t1),...B.filter(b=>b.status=='en location'&&b.to==t1)];
-$('#view').innerHTML=head(h<18&&h>=5?'Bonjour':'Bonsoir',fd(T,{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()),add1('nb','Nouvelle réservation','Ajouter'))
-+alBox()+kpis(nw.length,go.length)+steps()
+$('#view').innerHTML=head((h<18&&h>=5?'Bonjour':'Bonsoir')+(own()?'':' '+esc(ST.me.name)),fd(T,{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()),add1('nb','Nouvelle réservation','Ajouter'))
++alBox()+kpis(nw.length,go.length,tm.length)+(own()?steps():'')
 +`<div class="cols"><section class="s"><h2>Nouvelles demandes</h2><div class="stack">${nw.length?nw.map(bkSafe).join(''):'<p class="empty">Aucune demande en attente. Tout est traité.</p>'}</div></section>
 <div><section class="s"><h2>Aujourd’hui</h2><div class="card ag">${go.length+bk.length?[...bk.map(b=>line(b,1)),...go.map(b=>line(b))].join(''):'<p class="mu">Aucun départ ni retour aujourd’hui.</p>'}</div></section>
-<section class="s"><h2>Demain</h2><div class="card ag">${tm.length?tm.map(b=>line(b,b.status=='en location',1)).join(''):'<p class="mu">Rien de prévu demain.</p>'}</div></section>${chart()}</div></div>`;
+<section class="s"><h2>Demain</h2><div class="card ag">${tm.length?tm.map(b=>line(b,b.status=='en location',1)).join(''):'<p class="mu">Rien de prévu demain.</p>'}</div></section>${own()?chart():''}</div></div>`;
 $('#nb').onclick=()=>newBooking();wire();
 const v=$('#view');v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{F.q='';if(b.dataset.kf)F.st=b.dataset.kf;goTo(b.dataset.k)});v.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{if(b.dataset.step=='show')return flip('showFleet');FL={v:'cars',q:'',f:ST.fleet.some(c=>c.visible&&c.ex)?'ex':'all'};goTo('car')})}
 // the four numbers he looks at first
 const SOLD=['confirmée','payée','en location','terminée'],month=(m=0)=>{const d=D(ST.today.slice(0,8)+'01');d.setMonth(d.getMonth()+m);return iso(d).slice(0,7)},sum=m=>ST.bookings.filter(b=>SOLD.includes(b.status)&&(b.from||'').startsWith(m)).reduce((t,b)=>t+(b.total||0),0);
-function kpis(n,g){const out=ST.bookings.filter(b=>b.status=='en location').length,cars=ST.fleet.filter(c=>c.visible).reduce((t,c)=>t+c.units,0),t=(i,l,v,s,go,f='',c='')=>`<button class="kpi ${c}" data-k="${go}" data-kf="${f}"><span class="ki">${ico(i)}</span><small>${l}</small><b>${v}</b><span class="mu">${s}</span></button>`;
-return`<div class="kpis">${t('bell','Demandes',n,n?'à traiter':'tout est traité','list','todo',n?'hot':'')}${t('out','Départs à faire',g,'aujourd’hui','list','next')}${t('key','En location',out,`sur ${cars} voitures`,'list','out')}${t('cash','Ce mois-ci',dh(sum(month())),'montant des locations','list','next')}</div>`}
+function kpis(n,g,tm){const out=ST.bookings.filter(b=>b.status=='en location').length,cars=ST.fleet.filter(c=>c.visible).reduce((t,c)=>t+c.units,0),t=(i,l,v,s,go,f='',c='')=>`<button class="kpi ${c}" data-k="${go}" data-kf="${f}"><span class="ki">${ico(i)}</span><small>${l}</small><b>${v}</b><span class="mu">${s}</span></button>`;
+return`<div class="kpis">${t('bell','Demandes',n,n?'à traiter':'tout est traité','list','todo',n?'hot':'')}${t('out','Départs à faire',g,'aujourd’hui','list','next')}${t('key','En location',out,`sur ${cars} voitures`,'list','out')}${own()?t('cash','Ce mois-ci',dh(sum(month())),'montant des locations','list','next'):t('cal','Demain',tm,'départs et retours','cal')}</div>`}
 // amount of the rentals, by month of departure
 function chart(){const M=[-3,-2,-1,0,1,2].map(m=>[month(m),sum(month(m))]),mx=Math.max(...M.map(x=>x[1]));if(!mx)return'';const n=m=>D(m+'-01').toLocaleDateString('fr-FR',{month:'short'}),k=v=>v>=10000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:1})+' k':v.toLocaleString('fr-FR');
 return`<section class="s"><h2>Montant des locations</h2><div class="card"><div class="ch" role="img" aria-label="${M.map(([m,v])=>n(m)+' '+dh(v)).join(', ')}">${M.map(([m,v],i)=>`<div class="${i==3?'now':''}"><span>${v?k(v):''}</span><i style="height:${v?Math.max(4,Math.round(v/mx*110)):2}px"></i><small>${n(m)}</small></div>`).join('')}</div><p class="mu">En DH, par mois de départ. Les demandes non confirmées ne comptent pas.</p></div></section>`}
@@ -324,16 +327,16 @@ if(ok&&(no||to=='confirmée'))tell(B.ref);return ok}
 // the client only knows once he gets a message
 function tell(ref){const b=ST.bookings.find(x=>x.ref==ref);if(!b)return;const no=b.status=='annulée';if(!waNum(b))return toast(no?'Réservation annulée':'Réservation confirmée');
 modal(no?'Réservation annulée':'Réservation confirmée',`<p>Prévenez ${esc(b.name)} maintenant. Le message est déjà écrit, il reste à l’envoyer.</p><div class="ft"><button class="btn o" data-x>Plus tard</button><a class="btn wa" href="${esc(waLink(b))}" target="_blank" rel="noopener" data-w>${ico('wa','i f')}Ouvrir WhatsApp</a></div>`,null,m=>m.querySelector('[data-w]').addEventListener('click',()=>setTimeout(()=>$('#dl').close(),300)))}
-function details(ref){const b=ST.bookings.find(x=>x.ref==ref);if(!b)return;const kv=[['Téléphone',b.tel],['Email',b.mail],['Prise en charge',b.city&&pl(b.city)],['Retour à',b.ret&&b.ret!=b.city&&pl(b.ret)],['Adresse',b.addr],['Vol',b.flight],['Longue durée',b.long&&b.long+' mois'],['Options',(b.opts||[]).map(o=>OPT[o]||o).join(', ')],['Conducteur',[b.age&&b.age+' ans',b.born&&'né(e) le '+fd(b.born,{day:'numeric',month:'long',year:'numeric'}),b.nat].filter(Boolean).join(', ')],['Caution',b.deposit&&dh(b.deposit)],['Paiement',b.card],['Reçue',{carte:'Site, par carte',agence:'Ajoutée par vous'}[b.channel]||'Site, WhatsApp'],['Numéro vérifié',b.telOk===undefined?'':b.telOk?'Oui, par code WhatsApp':'Non'],['Référence',b.ref]].filter(x=>x[1]);
+function details(ref){const b=ST.bookings.find(x=>x.ref==ref);if(!b)return;const kv=[['Téléphone',b.tel],['Email',b.mail],['Prise en charge',b.city&&pl(b.city)],['Retour à',b.ret&&b.ret!=b.city&&pl(b.ret)],['Adresse',b.addr],['Vol',b.flight],['Longue durée',b.long&&b.long+' mois'],['Options',(b.opts||[]).map(o=>OPT[o]||o).join(', ')],['Conducteur',[b.age&&b.age+' ans',b.born&&'né(e) le '+fd(b.born,{day:'numeric',month:'long',year:'numeric'}),b.nat].filter(Boolean).join(', ')],['Caution',b.deposit&&dh(b.deposit)],['Paiement',b.card],['Reçue',{carte:'Site, par carte',agence:'Ajoutée par l’équipe'}[b.channel]||'Site, WhatsApp'],['Numéro vérifié',b.telOk===undefined?'':b.telOk?'Oui, par code WhatsApp':'Non'],['Référence',b.ref]].filter(x=>x[1]);
 const old=['terminée','annulée'].includes(b.status),far=FAR.includes(b.city)||FAR.includes(b.ret);
 modal(esc(b.name),`<div class="do" style="align-items:center">${pill(b)}<span class="mu" style="flex:1">${esc(b.carName)} · ${fd(b.from)} ${b.h1||''} → ${fd(b.to)} ${b.h2||''}</span>${contact(b)}</div>
 ${b.note?`<p class="nt"><b>Message du client :</b> ${esc(b.note)}</p>`:''}${far?'<p class="nt">Livraison hors Agadir : ajoutez le prix de la livraison au montant.</p>':''}
 <dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd${k=='Téléphone'?' dir="ltr" style="text-align:start"':''}>${esc(v)}</dd>`).join('')}</dl>
 <label class="f">Montant total (DH)${b.live===false&&b.total?'<small>C’est le montant affiché au client</small>':''}<input name="total" type="number" inputmode="numeric" min="0" value="${b.total??''}"></label>
-<label class="f">Note pour vous <small>Le client ne la voit pas</small><textarea name="adminNote">${esc(b.adminNote||'')}</textarea></label>
-<div class="do two"><button class="btn o" data-edit>Changer dates ou voiture</button>${old?'<button class="btn o dg" data-del>Supprimer</button>':'<button class="btn o dg" data-can>Annuler la réservation</button>'}</div>
+<label class="f">Note interne <small>Le client ne la voit pas</small><textarea name="adminNote">${esc(b.adminNote||'')}</textarea></label>
+<div class="do two"><button class="btn o" data-edit>Changer dates ou voiture</button>${old?own()?'<button class="btn o dg" data-del>Supprimer</button>':'':'<button class="btn o dg" data-can>Annuler la réservation</button>'}</div>
 <details class="m"><summary>Corriger le statut ${ico('dwn')}</summary><div class="in"><label class="f"><small>À utiliser seulement en cas d’erreur</small><select name="status" aria-label="Statut">${ST.statuses.map(s=>`<option value="${s}"${s==b.status?' selected':''}>${LABEL[s]}</option>`).join('')}</select></label></div></details>
-${(b.history||[]).length?`<details class="m"><summary>Historique ${ico('dwn')}</summary><div class="in mu"><p>${b.history.map(h=>`${new Date(h.at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} : ${LABEL[h.status]||esc(h.status)} (${esc(h.by)})`).join('<br>')}</p></div></details>`:''}
+${(b.history||[]).length?`<details class="m"><summary>Historique ${ico('dwn')}</summary><div class="in mu"><p>${b.history.map(h=>`${new Date(h.at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} : ${LABEL[h.status]||esc(h.status)} (${esc(h.by).replace(/^admin/,'propriétaire')})`).join('<br>')}</p></div></details>`:''}
 <div class="ft"><button class="btn o" data-x>Fermer</button><button class="btn" data-ok>Enregistrer</button></div>`,async m=>{const g=n=>m.querySelector(`[name=${n}]`).value,s=g('status'),o={op:'booking',ref,total:g('total'),adminNote:g('adminNote')};
 if(s!=b.status){if(s=='annulée'&&!await ask('Annuler cette réservation ?','La voiture redevient libre.'+(b.paidAt?'\n\nCe client a payé par carte. Faites le remboursement dans Manza.':''),'Oui, annuler'))return false;o.status=s}
 return post(o,'Enregistré')},m=>{m.querySelector('[data-edit]').onclick=()=>editBooking(b);
@@ -411,8 +414,8 @@ const busy=c=>days.some(d=>used[c.id+'|'+d]||blk[c.id+'|'+d]),v=ST.fleet.filter(
 $('#view').innerHTML=head('Calendrier','Touchez une case pour voir ou bloquer.',add1('bb','Bloquer des dates','Bloquer',''))+`<div class="do" style="margin-bottom:14px;align-items:center"><button class="ic" data-sh="-1" aria-label="Dates d’avant">${ico('lft')}</button><button class="btn o lk" data-sh="0">Aujourd’hui</button><button class="ic" data-sh="1" aria-label="Dates d’après">${ico('rgt')}</button><h2 class="mo">${cap(D(days[0]).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))}</h2></div>
 <div class="calw"><table class="cal"><thead><tr><th class="c">Voiture</th>${days.map(d=>`<th class="${d==ST.today?'td':''}">${D(d).getDate()==1?D(d).toLocaleDateString('fr-FR',{month:'short'}):D(d).toLocaleDateString('fr-FR',{weekday:'short'}).slice(0,3)}<b>${D(d).getDate()}</b></th>`).join('')}</tr></thead>
 <tbody>${v.map(c=>`<tr><th class="c">${esc(c.name)}</th>${days.map(d=>{const u=used[c.id+'|'+d]||0,b=blk[c.id+'|'+d]||0,f=Math.max(0,c.units-u-b),cl=b&&!u&&f==0?'c-b':f==0?'c-z':u||b?'c-p':'c-f',t={'c-b':'bloquée','c-z':'louée','c-p':f+' libre sur '+c.units,'c-f':'libre'}[cl];return`<td><button class="${cl}" data-c="${c.id}" data-d="${d}" aria-label="${esc(c.name)}, ${fd(d)} : ${t}">${c.units>1&&f?f:''}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
-<div class="leg"><span><i class="c-f"></i>Libre</span><span><i class="c-z"></i>Louée</span><span><i class="c-b"></i>Bloquée par vous</span>${v.some(c=>c.units>1)?'<span><i class="c-p"></i>Il en reste (le chiffre)</span>':''}</div>
-<section class="s"><h2>Dates bloquées</h2><div class="stack">${ST.blocks.length?ST.blocks.slice().sort((a,b)=>a.from.localeCompare(b.from)).map(x=>{const c=carOf(x.carId);return`<div class="card row"><div><b>${esc(c?c.name:x.carId)}</b><p class="mu">${fd(x.from)}${x.to!=x.from?' → '+fd(x.to):''}${x.units>1?' · '+x.units+' voitures':''}${x.note?' · '+esc(x.note):''}</p></div><button class="btn o" data-bd="${x.id}">Débloquer</button></div>`}).join(''):'<p class="empty">Aucune date bloquée. Utile pour une vidange ou une réparation.</p>'}</div></section>`;
+<div class="leg"><span><i class="c-f"></i>Libre</span><span><i class="c-z"></i>Louée</span><span><i class="c-b"></i>Bloquée</span>${v.some(c=>c.units>1)?'<span><i class="c-p"></i>Il en reste (le chiffre)</span>':''}</div>
+<section class="s"><h2>Dates bloquées</h2><div class="stack">${ST.blocks.length?ST.blocks.slice().sort((a,b)=>a.from.localeCompare(b.from)).map(x=>{const c=carOf(x.carId);return`<div class="card row"><div><b>${esc(c?c.name:x.carId)}</b><p class="mu">${fd(x.from)}${x.to!=x.from?' → '+fd(x.to):''}${x.units>1?' · '+x.units+' voitures':''}${x.note?' · '+esc(x.note):''}${x.by?' · par '+esc(x.by):''}</p></div><button class="btn o" data-bd="${x.id}">Débloquer</button></div>`}).join(''):'<p class="empty">Aucune date bloquée. Utile pour une vidange ou une réparation.</p>'}</div></section>`;
 $('#view').querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const s=+b.dataset.sh;CAL.from=s?add(CAL.from,s*7):ST.today;cal()});
 $('#bb').onclick=()=>block({});
 $('#view').querySelectorAll('[data-bd]').forEach(b=>b.onclick=async()=>await ask('Débloquer ces dates ?','La voiture sera de nouveau proposée aux clients.','Oui, débloquer')&&post({op:'blockDel',id:b.dataset.bd},'Dates débloquées'));
@@ -428,7 +431,7 @@ function block(p){modal('Bloquer des dates',`<p class="mu">Entretien, réparatio
 /* ---------- his data as an Excel file, made on his own device ---------- */
 async function exportAll(){if(!FULL){toast('Préparation du fichier…');if(!OLDER)OLDER=older(ST.bookings,0,++RUN);await OLDER;if(!FULL)return toast('Pas de connexion internet. Réessayez.',1)}const day=d=>/^\d{4}-\d\d-\d\d/.test(d||'')?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'',B=[...ST.bookings].sort((a,b)=>(b.from||'').localeCompare(a.from||'')),cl=new Map();
 for(const b of B){const k=(waNum(b)||b.tel||plain(b.name)),c=cl.get(k)||{n:b.name,t:b.tel,m:'',q:0,s:0,l:''},real=b.status!='annulée';c.m=c.m||b.mail||'';if(real){c.q++;c.s+=b.total||0;if((b.from||'')>c.l)c.l=b.from}cl.set(k,c)}
-const f=xlsx([['Réservations',[['Numéro','Statut','Client','Téléphone','Email','Voiture','Départ','Heure','Retour','Heure','Jours','Montant (DH)','Caution (DH)','Prise en charge','Retour à','Adresse','Vol','Options','Message du client','Votre note','Origine','Reçue le'],...B.map(b=>[b.ref,lab(b),b.name,b.tel,b.mail,b.carName,day(b.from),b.h1,day(b.to),b.h2,b.days,b.total,b.deposit,b.city&&pl(b.city),b.ret&&pl(b.ret),b.addr,b.flight,(b.opts||[]).map(o=>OPT[o]||o).join(', '),b.note,b.adminNote,{carte:'Site, par carte',agence:'Ajoutée par vous'}[b.channel]||'Site, WhatsApp',day(b.createdAt)])]],
+const f=xlsx([['Réservations',[['Numéro','Statut','Client','Téléphone','Email','Voiture','Départ','Heure','Retour','Heure','Jours','Montant (DH)','Caution (DH)','Prise en charge','Retour à','Adresse','Vol','Options','Message du client','Votre note','Origine','Reçue le'],...B.map(b=>[b.ref,lab(b),b.name,b.tel,b.mail,b.carName,day(b.from),b.h1,day(b.to),b.h2,b.days,b.total,b.deposit,b.city&&pl(b.city),b.ret&&pl(b.ret),b.addr,b.flight,(b.opts||[]).map(o=>OPT[o]||o).join(', '),b.note,b.adminNote,{carte:'Site, par carte',agence:'Ajoutée par l’équipe'}[b.channel]||'Site, WhatsApp',day(b.createdAt)])]],
 ['Clients',[['Client','Téléphone','Email','Locations','Total (DH)','Dernier départ'],...[...cl.values()].map(c=>[c.n,c.t,c.m,c.q,c.s,day(c.l)])]],
 ['Voitures',[['Modèle','Catégorie','Boîte','Carburant','Places','Portes','Nombre','Prix par jour (DH)','Prix par semaine (DH)','Prix par mois (DH)','Caution (DH)','Sur le site'],...ST.fleet.map(c=>[c.name,CATS[c.cat],c.gear&&GEAR[c.gear],c.fuel&&FUEL[c.fuel],c.seats,c.doors,c.units,c.day,c.week,c.month,c.deposit,c.visible?'Oui':'Non'])]]]);
 const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download='Amarok-Car-'+ST.today+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);toast('Fichier prêt dans vos téléchargements')}
@@ -446,10 +449,25 @@ const h=(sig,a)=>{const b=new DataView(new ArrayBuffer(4+a.reduce((t,[,s])=>t+s,
 for(const[k,v]of Object.entries(F)){const N=new TextEncoder().encode(k),D=new TextEncoder().encode(v),m=[[20,2],[2048,2],[0,2],[0,2],[33,2],[crc(D),4],[D.length,4],[D.length,4],[N.length,2],[0,2]],l=h(0x04034b50,m);out.push(l,N,D);dir.push(h(0x02014b50,[[20,2],...m,[0,2],[0,2],[0,2],[0,4],[at,4]]),N);at+=l.length+N.length+D.length;n++}
 const z=dir.reduce((t,b)=>t+b.length,0);return new Blob([...out,...dir,h(0x06054b50,[[0,2],[0,2],[n,2],[n,2],[z,4],[at,4],[0,2]])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 
+/* ---------- the team ---------- */
+let CREW=null;
+function crewDraw(){const l=$('#tml');if(!l||!CREW)return;l.innerHTML=CREW.team.map(p=>`<div class="row" data-id="${p.id}"><div><b>${esc(p.name)}</b><p class="mu">${AmkEquipe.when(p.last)}</p></div><div class="do"><button class="btn o sm" data-nc type="button" aria-label="Nouveau code pour ${esc(p.name)}">Nouveau code</button><button class="btn o sm dg" data-rm type="button" aria-label="Retirer ${esc(p.name)}">Retirer</button></div></div>`).join('')}
+async function crew(){const team=b=>acc(b,KEY).then(j=>{CREW=j;crewDraw();return j});crewDraw();team({op:'team'}).catch(()=>{});
+// the code is made here and shown once: only its proof is sent
+const make=async(name,o)=>{const c=AmkEquipe.code(),salt=(CREW||await team({op:'team'})).code;await team({...o,proof:await AmkEquipe.proof(c,salt)});showCode(name,c)};
+$('#tmf').onsubmit=async e=>{e.preventDefault();const i=$('#tmn'),b=$('#tmf button'),name=i.value.trim();if(!name){toast('Écrivez le prénom de la personne.',1);return i.focus()}if(b.disabled)return;b.disabled=true;try{await make(name,{op:'teamAdd',name});i.value='';i.blur()}catch(x){toast(x.message,1)}b.disabled=false};
+$('#tml').onclick=async e=>{const b=e.target.closest('button'),r=b&&b.closest('[data-id]'),p=r&&CREW.team.find(x=>x.id==r.dataset.id);if(!p)return;const nc='nc'in b.dataset;
+if(!await(nc?ask('Nouveau code pour '+p.name+' ?','L’ancien code ne marchera plus. Il faudra se reconnecter et réactiver les alertes.','Oui, créer'):ask('Retirer '+p.name+' ?','Son code s’arrête tout de suite, et son téléphone ne reçoit plus les alertes. Les réservations ne changent pas.','Oui, retirer',1)))return;
+b.disabled=true;try{nc?await make(p.name,{op:'teamCode',id:p.id}):(await team({op:'teamDel',id:p.id}),toast(p.name+' n’a plus accès.'))}catch(x){toast(x.message,1);team({op:'team'}).catch(()=>{})}b.disabled=false}}
+function showCode(name,c){const u=AmkEquipe.wa(name,c,'d’Amarok Car');modal('Code de '+esc(name),`<p class="cod" translate="no">${c}</p><p class="mu">Envoyez-le à ${esc(name)}. Il suffit de toucher le lien reçu, ou d’écrire ce code à la place du mot de passe.</p><p class="nt">Ce code ne sera plus affiché. S’il est perdu, touchez « Nouveau code ».</p><div class="do two"><a class="btn wa" href="${esc(u)}" target="_blank" rel="noopener">Envoyer sur WhatsApp</a><button class="btn o" type="button" data-cp>Copier le message</button></div>`,null,m=>{$('#dl').addEventListener('close',()=>{$('#dlc').innerHTML=''},{once:true});m.querySelector('[data-cp]').onclick=async()=>{try{await navigator.clipboard.writeText(new URL(u).searchParams.get('text'));toast('Message copié')}catch(x){toast('Copie impossible. Notez le code.',1)}}})}
+
 /* ---------- settings ---------- */
 const acc=(body,key)=>fetch('/api/account',{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(key?{'x-admin-key':key}:{})},body:body?JSON.stringify(body):undefined}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur, réessayez.');return j});
 let KE='';
-function set(){const s=ST.settings,i=ST.manzaInfo,need=!ST.manza||(i&&!i.live&&!i.env),ex=ST.fleet.filter(c=>c.visible&&c.units>0&&c.ex).length;
+function set(){if(!own()){$('#view').innerHTML=head('Réglages')+`<div class="sets"><section class="card stack"><h2>Votre accès</h2><p>Vous êtes connecté avec le code de <b>${esc(ST.me.name)}</b>.</p><p class="mu">Code perdu ou nouveau téléphone ? Demandez un nouveau code au propriétaire.</p></section>
+${alSet()}
+<button class="btn o dg" id="lo">Se déconnecter</button></div>`;$('#lo').onclick=()=>logout();return}
+const s=ST.settings,i=ST.manzaInfo,need=!ST.manza||(i&&!i.live&&!i.env),ex=ST.fleet.filter(c=>c.visible&&c.units>0&&c.ex).length;
 const sw=(k,t,d,dis)=>`<div class="row"><div><h3>${t}</h3><p class="mu">${d}</p></div><button class="tg" role="switch" aria-checked="${!!s[k]}" data-sw="${k}" aria-label="${t}"${dis?' disabled':''}></button></div>`;
 $('#view').innerHTML=head('Réglages')+`<div class="sets"><section class="card"><h2 style="margin-bottom:16px">Sur votre site</h2>
 ${sw('showFleet','Vos prix et votre stock sur le site',s.showFleet?'Le site montre vos prix et vos voitures libres.':'Le site montre des prix d’exemple.')}${sw('payOnline','Paiement par carte',s.payOnline?'Vos clients peuvent payer en ligne ou à la remise.':ST.manza?'Vos clients paient à la remise de la voiture.':'Connectez d’abord votre compte Manza.',!ST.manza)}</section>
@@ -458,23 +476,25 @@ ${need&&ex?`<p class="nt"><b>Vérifiez vos prix avant :</b> ${ex>1?ex+' voitures
 ${need?`<label class="f">Clé secrète Manza<input id="mk" placeholder="sk_live_…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>${KE?`<p class="nt er" role="alert">${esc(KE)}</p>`:''}<button class="btn" id="mc">Connecter</button>
 <details class="m"><summary>Où trouver ma clé ? ${ico('dwn')}</summary><div class="in"><ol class="how"><li>Ouvrez votre espace Manza sur ordinateur.</li><li>Allez dans Développeurs, puis Clés API. Créez une clé avec les permissions Comptes (lecture) et Sessions de paiement (lecture et écriture).</li><li>Copiez la clé secrète. Elle commence par <b>sk_live_</b>.</li></ol></div></details>`:''}</section>
 ${alSet()}
-<section class="card stack"><h2>Email du gérant</h2><p class="mu">Pour récupérer votre mot de passe si vous l’oubliez.</p><label class="f">Email<input id="am" type="email" autocomplete="email"></label><p class="nt" id="amn" hidden></p><button class="btn o" id="ams">Enregistrer l’email</button></section>
+<section class="card stack"><h2>Votre équipe</h2><p class="mu">Ajoutez les personnes qui gèrent les réservations. Chacune reçoit son propre code et voit seulement les réservations, le calendrier et ses alertes. Elle ne peut pas changer les prix, le paiement ni les réglages.</p><div id="tml"></div><form id="tmf"><label class="f">Prénom<input id="tmn" maxlength="30" autocomplete="off" placeholder="Ex. Karim"></label><button class="btn" type="submit">Ajouter</button></form></section>
+<section class="card stack"><h2>Email du propriétaire</h2><p class="mu">Pour récupérer votre mot de passe si vous l’oubliez.</p><label class="f">Email<input id="am" type="email" autocomplete="email"></label><p class="nt" id="amn" hidden></p><button class="btn o" id="ams">Enregistrer l’email</button></section>
 <section class="card stack"><h2>Mot de passe</h2><label class="f">Nouveau mot de passe <small>8 caractères minimum</small><input id="ap" type="password" autocomplete="new-password"></label><label class="f">Encore une fois<input id="ap2" type="password" autocomplete="new-password"></label><button class="btn o" id="aps">Changer le mot de passe</button></section>
 <section class="card stack"><h2>Vos données</h2><p class="mu">Un fichier Excel avec vos réservations, vos clients et vos voitures. Il contient les coordonnées de vos clients : gardez-le pour vous.</p><button class="btn o" id="dx">${ico('dl2')}Télécharger mes données</button></section>
 <button class="btn o dg" id="lo">Se déconnecter</button></div>`;
 $('#view').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>flip(b.dataset.sw));$('#lo').onclick=()=>logout();$('#dx').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{ST=await api('GET');AT=Date.now();exportAll()}catch(x){if(x.message!='auth')toast(x.message,1)}b.disabled=false};
 const mc=$('#mc');if(mc){const go=()=>{const k=$('#mk').value.trim();if(!k)return toast('Collez la clé Manza.',1);mc.disabled=true;mc.textContent='Vérification…';Q=Q.then(async()=>{try{ST=await api('POST',{manzaKey:k});AT=Date.now();KE='';render();scrollTo({top:0,behavior:'smooth'});toast(ST.settings.payOnline?'Paiement par carte activé sur le site.':'Clé acceptée.')}catch(e){if(e.message!='auth'){KE=e.message;render();const x=$('.nt.er');x&&x.scrollIntoView({block:'center'})}}})};const mv=$('#mv');if(mv)mv.onclick=()=>{FL={v:'cars',q:'',f:'ex'};goTo('car')};mc.onclick=go;$('#mk').onkeydown=e=>{if(e.key=='Enter')go()}}
+crew();
 const n=m=>{const e=$('#amn');if(e){e.hidden=!m;e.textContent=m||''}},OFF='L’envoi des emails n’est pas encore activé. Gardez bien votre mot de passe.';
 acc(null,KEY).then(j=>{if($('#am')){$('#am').value=j.email;n(j.email&&!j.mailer?OFF:'')}}).catch(()=>{});
 $('#ams').onclick=async()=>{try{const j=await acc({op:'email',email:$('#am').value.trim()},KEY);$('#am').value=j.email;toast('Email enregistré');acc(null,KEY).then(k=>n(k.mailer?'':OFF)).catch(()=>{})}catch(e){toast(e.message,1)}};
 $('#aps').onclick=async()=>{const p=tidy($('#ap').value);if(p.length<8)return toast('8 caractères minimum.',1);if(p!==tidy($('#ap2').value))return toast('Les deux mots de passe ne sont pas identiques.',1);
 if(!await ask('Changer le mot de passe ?','L’ancien ne fonctionnera plus.','Oui, changer'))return;
 try{const salt=newSalt();keepPass(await acc({op:'password',salt,proof:await proof(p,salt)},KEY));$('#ap').value=$('#ap2').value='';toast('Mot de passe changé')}catch(e){toast(e.message,1)}}}
-const RT=new URLSearchParams(location.search).get('reset');
+const RT=new URLSearchParams(location.search).get('reset'),LINK=AmkEquipe.link();
 const showF=id=>['lf','ff','rs'].forEach(x=>$('#'+x).hidden=x!==id);
 $('#fg').onclick=e=>{e.preventDefault();showF('ff');$('#fe').focus()};$('#fb').onclick=e=>{e.preventDefault();showF('lf')};
 $('#ff').onsubmit=async e=>{e.preventDefault();const m=$('#fe-m');m.className='err';m.textContent='Envoi…';
-try{await acc({op:'forgot',email:$('#fe').value.trim()});m.className='err ok';m.textContent='Si cet email est celui du gérant, un lien vient d’être envoyé. Regardez aussi dans les spams.'}catch(x){m.textContent=x.message}};
+try{await acc({op:'forgot',email:$('#fe').value.trim()});m.className='err ok';m.textContent='Si cet email est celui du propriétaire, un lien vient d’être envoyé. Regardez aussi dans les spams.'}catch(x){m.textContent=x.message}};
 $('#rs').onsubmit=async e=>{e.preventDefault();const p=tidy($('#rp').value),m=$('#rs-m');m.textContent='';
 if(p.length<8)return m.textContent='8 caractères minimum.';if(p!==tidy($('#rp2').value))return m.textContent='Les deux mots de passe ne sont pas identiques.';
 try{const salt=newSalt();keepPass(await acc({op:'reset',token:RT,salt,proof:await proof(p,salt)}));history.replaceState(null,'','/admin');showF('lf');load()}catch(x){m.textContent=x.message}};
@@ -485,9 +505,9 @@ function modal(title,html,onOk,init){const d=$('#dl');$('#dlc').innerHTML=`<div 
 m.querySelectorAll('[data-x]').forEach(b=>b.onclick=e=>{e.preventDefault();d.close()});
 const ok=m.querySelector('[data-ok]');if(ok&&onOk)ok.onclick=async e=>{e.preventDefault();ok.disabled=true;try{if(await onOk(m))d.close()}finally{ok.disabled=false}};
 if(init)init(m)}
-$('#dl').onclick=e=>{if(e.target==$('#dl')&&!$('#dlc input'))$('#dl').close()};
+$('#dl').onclick=e=>{if(e.target==$('#dl')&&!$('#dlc input,#dlc .cod'))$('#dl').close()};
 
-if(RT){$('#login').hidden=false;showF('rs')}else if(KEY)load();else $('#login').hidden=false;
+if(RT){$('#login').hidden=false;showF('rs')}else(async()=>{if(KEY)await load();else $('#login').hidden=false;if(!LINK)return;if(!KEY){$('#lk').value=LINK;$('#lf').requestSubmit()}else if(ST&&own())toast('Vous êtes connecté comme propriétaire. Déconnectez-vous pour essayer ce code.')})();
 })();
 </script>
 </body>

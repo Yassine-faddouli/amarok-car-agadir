@@ -4,6 +4,7 @@
 import { env } from 'cloudflare:workers';
 import { timingSafeEqual, randomBytes, createHash, createHmac } from 'node:crypto';
 import { readJSON, write } from './store.js';
+import { team } from './team.js';
 
 const eq = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && timingSafeEqual(a, b); };
 const sha = t => createHash('sha256').update(String(t)).digest('hex');
@@ -19,6 +20,9 @@ export async function checkPass(k) {
   const m = /^s\.(\d{13})\.([0-9a-f]{64})$/.exec(String(k || '')); if (!m || +m[1] < Date.now()) return false;
   const a = await account(); return !!a.hash && eq(sign(a, m[1]), m[2]);
 }
+// who is signed in: { owner: true }, { id, name } for someone of the team, or null
+export const staff = team({ db: () => env.DB });
+export const who = async k => await checkPass(k) ? { owner: true } : staff.who(k);
 export const proofOk = (salt, proof) => /^[0-9a-f]{32}$/.test(salt || '') && /^[0-9a-f]{64}$/.test(proof || '');
 export async function login(proof) { const a = await account(); return a.hash && /^[0-9a-f]{64}$/.test(proof || '') && eq(lock(proof), a.hash) ? pass(a) : ''; }
 export async function setPassword(salt, proof) {
