@@ -5,7 +5,7 @@ AMK.S.fr = {
 copied: 'Lien copié', open24: 'Ouvert maintenant · 24h/24', share: 'Partager',
 sw_place: 'Lieu de prise en charge', sw_same: 'Retour dans la même agence', sw_ret: 'Lieu de retour',
 sw_dep: 'Date de départ', sw_back: 'Date de retour', sw_time1: 'Heure de départ', sw_time2: 'Heure de retour',
-sw_age: 'Mon âge', sw_res: 'Je réside en', sw_go: 'Rechercher', sw_manage: 'Gérer votre réservation',
+sw_age: 'Mon âge', sw_res: 'Pays de résidence', sw_go: 'Rechercher', sw_manage: 'Gérer votre réservation',
 err_dates: 'La date de retour doit être après la date de départ.',
 c_MA: 'Maroc', c_FR: 'France', c_ES: 'Espagne', c_BE: 'Belgique', c_GB: 'Royaume-Uni', c_DE: 'Allemagne', c_IT: 'Italie', c_NL: 'Pays-Bas', c_XX: 'Autre pays',
 cat_eco: 'Économique', cat_city: 'Citadine', cat_suv: 'SUV', cat_family: 'Familiale', cat_van: 'Utilitaire', cat_premium: 'Premium',
@@ -30,7 +30,7 @@ inc_title: 'Votre réservation comprend',
 b1: 'Kilométrage illimité', b2: 'Assurance responsabilité civile', b3: 'Voiture propre, contrôlée avant chaque remise', b4: 'Accueil à l’aéroport, panneau à votre nom', b4b: 'Livraison au lieu choisi', b5: d => `Annulation gratuite jusqu’au ${d}`,
 driver: 'Conducteur principal', fn: 'Prénom', ln: 'Nom', tel: 'Téléphone / WhatsApp', cc: 'Indicatif',
 tel_hint: 'Nous vous envoyons la confirmation sur WhatsApp.', req: 'Champ obligatoire', req_tel: 'Numéro incomplet',
-flight: 'Numéro de vol (facultatif)', more: 'Extra', more_s: '(facultatif)', bdate: 'Date de naissance', nat: 'Nationalité', msg: 'Message',
+flight: 'Numéro de vol (facultatif)', more: 'Plus d’informations', more_s: '(facultatif)', bdate: 'Date de naissance', nat: 'Nationalité', msg: 'Message',
 opts: 'Configurez vos options', once: 'Une fois pour toute la location', per_day: (d, t) => `${d} / jour · ${t} au total`,
 opts_note: 'Les options se règlent à la remise du véhicule, avec la location.',
 pay_title: 'Paiement', pay_agency: 'Payer à la remise du véhicule', pay_agency_s: 'Espèces ou carte bancaire, au moment où vous récupérez la voiture. Rien à payer en ligne.',
@@ -51,7 +51,7 @@ AMK.S.en = {
 copied: 'Link copied', open24: 'Open now · 24/7', share: 'Share',
 sw_place: 'Pickup location', sw_same: 'Return to the same location', sw_ret: 'Return location',
 sw_dep: 'Pickup date', sw_back: 'Return date', sw_time1: 'Pickup time', sw_time2: 'Return time',
-sw_age: 'My age', sw_res: 'I live in', sw_go: 'Search', sw_manage: 'Manage your booking',
+sw_age: 'My age', sw_res: 'Country of residence', sw_go: 'Search', sw_manage: 'Manage your booking',
 err_dates: 'The return date must be after the pickup date.',
 c_MA: 'Morocco', c_FR: 'France', c_ES: 'Spain', c_BE: 'Belgium', c_GB: 'United Kingdom', c_DE: 'Germany', c_IT: 'Italy', c_NL: 'Netherlands', c_XX: 'Other country',
 cat_eco: 'Economy', cat_city: 'City car', cat_suv: 'SUV', cat_family: 'Family', cat_van: 'Van', cat_premium: 'Premium',
@@ -76,7 +76,7 @@ inc_title: 'Your booking includes',
 b1: 'Unlimited mileage', b2: 'Third-party liability insurance', b3: 'Clean car, checked before every handover', b4: 'Airport meet & greet, sign with your name', b4b: 'Delivery to your chosen place', b5: d => `Free cancellation until ${d}`,
 driver: 'Main driver', fn: 'First name', ln: 'Last name', tel: 'Phone / WhatsApp', cc: 'Country code',
 tel_hint: 'We send your confirmation on WhatsApp.', req: 'Required field', req_tel: 'Incomplete number',
-flight: 'Flight number (optional)', more: 'Extra', more_s: '(optional)', bdate: 'Date of birth', nat: 'Nationality', msg: 'Message',
+flight: 'Flight number (optional)', more: 'More details', more_s: '(optional)', bdate: 'Date of birth', nat: 'Nationality', msg: 'Message',
 opts: 'Choose your extras', once: 'Once for the whole rental', per_day: (d, t) => `${d} / day · ${t} total`,
 opts_note: 'Extras are paid at pickup, together with the rental.',
 pay_title: 'Payment', pay_agency: 'Pay at pickup', pay_agency_s: 'Cash or card, when you collect the car. Nothing to pay online.',
@@ -122,7 +122,7 @@ inc_title: 'Tu reserva incluye',
 b1: 'Kilometraje ilimitado', b2: 'Seguro de responsabilidad civil', b3: 'Coche limpio, revisado antes de cada entrega', b4: 'Recepción en el aeropuerto, cartel con tu nombre', b4b: 'Entrega en el lugar elegido', b5: d => `Cancelación gratuita hasta el ${d}`,
 driver: 'Conductor principal', fn: 'Nombre', ln: 'Apellidos', tel: 'Teléfono / WhatsApp', cc: 'Prefijo',
 tel_hint: 'Te enviamos la confirmación por WhatsApp.', req: 'Campo obligatorio', req_tel: 'Número incompleto',
-flight: 'Número de vuelo (opcional)', more: 'Extra', more_s: '(opcional)', bdate: 'Fecha de nacimiento', nat: 'Nacionalidad', msg: 'Mensaje',
+flight: 'Número de vuelo (opcional)', more: 'Más datos', more_s: '(opcional)', bdate: 'Fecha de nacimiento', nat: 'Nacionalidad', msg: 'Mensaje',
 opts: 'Configura tus extras', once: 'Una vez para todo el alquiler', per_day: (d, t) => `${d} / día · ${t} en total`,
 opts_note: 'Los extras se pagan en la entrega del vehículo, junto con el alquiler.',
 pay_title: 'Pago', pay_agency: 'Pagar en la entrega del vehículo', pay_agency_s: 'En efectivo o con tarjeta, al recoger el coche. Nada que pagar online.',
@@ -162,7 +162,7 @@ filter_cat: 'الفئة', f_auto: 'سيارات أوتوماتيكية', f_big: 
 sort_up: 'السعر تصاعديًا', sort_down: 'السعر تنازليًا', sort_small: 'الأصغر أولًا', sort_big: 'الأكبر أولًا',
 top1: 'الأكثر كراءً', top3: 'ضمن أفضل 3', at_terminal: 'التسليم في المطار', at_place: 'التسليم في عين المكان',
 pay_at: 'الدفع عند التسليم', inc_driver: 'سائق إضافي مجانًا', inc_nopay: 'لا شيء للدفع اليوم', inc_cancel: 'إلغاء مجاني حتى 24 ساعة قبل الموعد',
-indic: 'سعر تقريبي، تؤكده الوكالة على واتساب.', est_in: n => `سعر تقريبي لمدة ${days(n)}`,
+indic: 'سعر تقريبي، تؤكده الوكالة على واتساب.', est_in: n => `سعر تقريبي لمدة ${n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : days(n)}`,
 all_in: n => `السعر الشامل لمدة ${days(n)}`,
 rent_info: 'كراؤك', price_detail: 'تفاصيل السعر', rate_n: n => `الكراء · ${days(n)}`,
 o_driver: 'سائق ثانٍ', o_baby: 'مقعد رضيع', o_child: 'مقعد أطفال', o_booster: 'مقعد رافع', o_assist: 'مساعدة 24/24', o_cover: 'إعفاء من مبلغ التحمل', o_wifi: 'Wifi 4G غير محدود', o_fuel: 'خزان وقود ممتلئ',
@@ -172,7 +172,7 @@ inc_title: 'حجزك يشمل',
 b1: 'كيلومترات غير محدودة', b2: 'تأمين المسؤولية المدنية', b3: 'سيارة نظيفة، مفحوصة قبل كل تسليم', b4: 'استقبال في المطار بلوحة تحمل اسمك', b4b: 'التوصيل إلى المكان الذي تختاره', b5: d => `إلغاء مجاني حتى ${d}`,
 driver: 'السائق الرئيسي', fn: 'الاسم الشخصي', ln: 'الاسم العائلي', tel: 'الهاتف / WhatsApp', cc: 'الرمز الدولي',
 tel_hint: 'نرسل لك التأكيد على WhatsApp.', req: 'حقل إلزامي', req_tel: 'رقم غير مكتمل',
-flight: 'رقم الرحلة (اختياري)', more: 'إضافي', more_s: '(اختياري)', bdate: 'تاريخ الازدياد', nat: 'الجنسية', msg: 'رسالة',
+flight: 'رقم الرحلة (اختياري)', more: 'معلومات إضافية', more_s: '(اختياري)', bdate: 'تاريخ الازدياد', nat: 'الجنسية', msg: 'رسالة',
 opts: 'اختر خياراتك', once: 'مرة واحدة لكامل مدة الكراء', per_day: (d, t) => `${d} / يوم · ${t} في المجموع`,
 opts_note: 'تُدفع الخيارات عند تسليم السيارة، مع الكراء.',
 pay_title: 'الدفع', pay_agency: 'الدفع عند تسليم السيارة', pay_agency_s: 'نقدًا أو بالبطاقة البنكية، عند استلامك للسيارة. لا شيء للدفع عبر الإنترنت.',
@@ -226,8 +226,13 @@ Object.assign(AMK.S.ar,{"confirm_note": "يصل طلبك إلى واتساب ا�
 Object.assign(AMK.S.fr,{err_price:'Le prix vient de changer. Vérifiez le nouveau total, puis confirmez.',tier_n:n=>`jours · −${n} %`,tier_0:'jours · prix de base',ov_t_t:'Nos prix',ov_v_p:'Toutes nos voitures avec leur prix par jour. Choisissez-en une et réservez en deux minutes.'});
 Object.assign(AMK.S.en,{err_price:'The price has just changed. Check the new total, then confirm.',tier_n:n=>`days · −${n}%`,tier_0:'days · base price',ov_t_t:'Our prices',ov_v_p:'All our cars, with daily prices. Pick one and book in two minutes.'});
 Object.assign(AMK.S.es,{err_price:'El precio acaba de cambiar. Revisa el nuevo total y confirma.',tier_n:n=>`días · −${n} %`,tier_0:'días · precio base',ov_t_t:'Nuestros precios',ov_v_p:'Todos nuestros coches, con precio por día. Elige uno y reserva en dos minutos.'});
-Object.assign(AMK.S.ar,{err_price:'تغيّر السعر للتو. تحقق من المجموع الجديد ثم أكّد.',tier_n:n=>`أيام · خصم ${n}%`,tier_0:'أيام · السعر الأساسي',ov_t_t:'أسعارنا',ov_v_p:'كل سياراتنا مع السعر اليومي. اختر واحدة واحجز في دقيقتين.'});
+Object.assign(AMK.S.ar,{err_price:'تغيّر السعر للتو. تحقق من المجموع الجديد ثم أكّد.',tier_n:(n,d)=>`${d>10?'يومًا':'أيام'} · خصم ${n}%`,tier_0:'أيام · السعر الأساسي',ov_t_t:'أسعارنا',ov_v_p:'كل سياراتنا مع السعر اليومي. اختر واحدة واحجز في دقيقتين.'});
 Object.assign(AMK.S.fr,{all_in: n => `Prix total pour ${n} jour${n > 1 ? "s" : ""}, hors options`, drv_free: 'Deuxième pilote offert', drv_free2: 'Le deuxième pilote est offert : l’option est déjà cochée.'});
 Object.assign(AMK.S.en,{all_in: n => `Total price for ${n} day${n === 1 ? "" : "s"}, extras not included`, drv_free: 'Second driver free', drv_free2: 'The second driver is free: the option is already ticked.'});
-Object.assign(AMK.S.es,{all_in: n => `Precio total por ${n} día${n === 1 ? "" : "s"}, sin opciones`, drv_free: 'Segundo conductor gratis', drv_free2: 'El segundo conductor es gratis: la opción ya está marcada.'});
+Object.assign(AMK.S.es,{all_in: n => `Precio total por ${n} día${n === 1 ? "" : "s"}, sin extras`, drv_free: 'Segundo conductor gratis', drv_free2: 'El segundo conductor es gratis: la opción ya está marcada.'});
 Object.assign(AMK.S.ar,{all_in: n => `${AMK.S.ar.est_in(n).replace("سعر تقريبي", "السعر الإجمالي")}، دون الخيارات الإضافية`, drv_free: 'سائق ثانٍ مجانًا', drv_free2: 'السائق الثاني مجاني، والخيار محدد مسبقًا.'});
+// the connection dropped while sending
+Object.assign(AMK.S.fr,{lost_t:"Encore une étape : WhatsApp",lost_p:"La connexion a coupé, votre demande n’est pas encore chez nous. Touchez le bouton ci-dessous pour nous l’envoyer."});
+Object.assign(AMK.S.en,{lost_t:"One more step: WhatsApp",lost_p:"The connection dropped, so we don’t have your request yet. Tap the button below to send it to us."});
+Object.assign(AMK.S.es,{lost_t:"Falta un paso: WhatsApp",lost_p:"Se ha cortado la conexión y aún no tenemos tu solicitud. Pulsa el botón de abajo para enviárnosla."});
+Object.assign(AMK.S.ar,{lost_t:"بقيت خطوة واحدة: واتساب",lost_p:"انقطع الاتصال ولم يصلنا طلبك بعد. اضغط على الزر أدناه لإرساله إلينا."});

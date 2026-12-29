@@ -70,6 +70,7 @@ const fmtUp = s => fmt(s, { day: 'numeric', month: 'short' }).toUpperCase().repl
 const TIMES = []; for (let h = 0; h < 24; h++) for (const m of ['00', '30']) TIMES.push(`${String(h).padStart(2, '0')}:${m}`);
 
 /* ---------- search state ---------- */
+const RES = ['MA', 'FR', 'ES', 'BE', 'GB', 'DE', 'IT', 'NL', 'XX'];
 const DEF = () => { const d1 = addD(today(), 2); return { pick: 'air', drop: 'air', same: true, d1, t1: '10:30', d2: addD(d1, 5), t2: '10:30', age: '26', res: 'MA' }; };
 function getQ() {
   const q = Object.assign(DEF(), SS('amk-q') || {});
@@ -83,6 +84,7 @@ function getQ() {
   if (q.d1 < today()) { q.d1 = addD(today(), 2); }
   if (q.d2 <= q.d1) q.d2 = addD(q.d1, 3);
   if (q.same) q.drop = q.pick;
+  if (!RES.includes(q.res)) q.res = 'MA'; if (!['21', '26'].includes(q.age)) q.age = '26'; // a link can carry anything: only known values reach the page
   return q;
 }
 let Q = getQ();
@@ -127,6 +129,7 @@ function applyLang() {
   if (LIVE && LIVE.pay) ['h_sub', 'ts3', 'ts3s', 'a1', 'cd4a', 'hw3p', 'cta_p'].forEach(k => $$(`[data-i="${k}"]`).forEach(e => e.textContent = t('ov_' + k)));
   const tt = $('title'); if (tt) { if (!FR.__title) FR.__title = tt.textContent; tt.textContent = L === 'fr' ? FR.__title : (D['title_' + PG] || FR.__title); }
   $$('[data-lang-label]').forEach(e => e.textContent = LANGS[L][1]);
+  { const m = $('.mbar'); if (m) m.setAttribute('aria-label', { fr: 'Contact', en: 'Contact', es: 'Contacto', ar: 'اتصل بنا' }[L]); }
   $$('[data-cur-label]').forEach(e => e.textContent = CUR === 'EUR' ? '€ EUR' : 'DH');
   $$('[data-set-lang]').forEach(b => b.setAttribute('aria-current', b.dataset.setLang === L));
   $$('[data-set-cur]').forEach(b => b.setAttribute('aria-current', b.dataset.setCur === CUR));
@@ -161,7 +164,6 @@ function open24() { $$('[data-open]').forEach(e => e.textContent = t('open24'));
 /* ---------- search widget ---------- */
 const placeOpts = sel => A.PLACES.map(p => `<option value="${p[0]}"${p[0] === sel ? ' selected' : ''}>${esc(placeName(p[0]))}</option>`).join('');
 const timeOpts = sel => TIMES.map(x => `<option${x === sel ? ' selected' : ''}>${x}</option>`).join('');
-const RES = ['MA', 'FR', 'ES', 'BE', 'GB', 'DE', 'IT', 'NL', 'XX'];
 function swHTML(id) {
   return `<form class="sw${Q.same ? '' : ' two'}" data-sw novalidate>
   <div class="sw-grid">
@@ -259,7 +261,7 @@ function tripBar() {
   return `<div class="trip"><div class="w">${leg('dep', Q.pick, Q.d1, Q.t1)}${leg('ret', Q.same ? Q.pick : Q.drop, Q.d2, Q.t2)}</div></div>`;
 }
 function modalSearch() {
-  let m = $('#mod'); if (!m) { m = document.createElement('div'); m.id = 'mod'; m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); B.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-x]')) closeModal(); }); }
+  let m = $('#mod'); if (!m) { m = document.createElement('div'); m.id = 'mod'; m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', t('edit_search')); B.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-x]')) closeModal(); }); }
   m.innerHTML = `<div class="in"><button class="x-btn" type="button" data-x aria-label="${t('close')}">${ic('x')}</button><div data-msearch></div></div>`;
   $('[data-msearch]', m).innerHTML = swHTML('ms'); bindSearch($('[data-sw]', m));
   modalSearch.back = document.activeElement; m.classList.add('on'); B.style.overflow = 'hidden'; hold(m); $('.x-btn', m) && $('.x-btn', m).focus();
@@ -322,7 +324,7 @@ function reserver() {
   const totalS = CUR === 'EUR' ? iso2(`${nf(eur(base) + A.OPTS.filter(o => BK.opts[o.id]).reduce((x, o) => x + eur(optPrice(o)), 0))} €`) : money(total);
   const save = () => { SS('amk-bk-' + c.id, BK); SS('amk-me', ME.reduce((o, k) => (o[k] = BK[k], o), {})); };
   const sum = `<aside class="sum"><span class="k">${t('rent_info')}</span><div class="img"><img${raw(c)} src="${img(c)}" alt="${esc(c.name)}" width="640" height="400"></div>
-    <h2>${esc(c.name)} <small>${t('similar')}</small></h2><p class="meta"><b>${t('cat_' + c.cat)}</b>${c.gear ? ' · ' + gearT(c) : ''} · ${c.seats} ${t('places')} · ${bagsT(c.bags)}</p>
+    <h2>${esc(c.name)} <small>${t('similar')}</small></h2><p class="meta"><b>${t('cat_' + c.cat)}</b>${c.gear ? ' · ' + gearT(c) : ''} · ${L === 'ar' && c.seats === 2 ? 'مقعدان' : c.seats + ' ' + t('places')} · ${bagsT(c.bags)}</p>
     <div class="lg"><b>${t('dep')}${COL().trimEnd()}</b> ${esc(placeName(Q.pick))}<br>${fmt(Q.d1, { day: 'numeric', month: 'short', year: 'numeric' })} · ${Q.t1}</div>
     <div class="lg"><b>${t('ret')}${COL().trimEnd()}</b> ${esc(placeName(Q.same ? Q.pick : Q.drop))}<br>${fmt(Q.d2, { day: 'numeric', month: 'short', year: 'numeric' })} · ${Q.t2}</div>
     <span class="k">${t('price_detail')}</span>
@@ -340,7 +342,7 @@ function reserver() {
       <div class="ff" data-ff="tel"><label for="b-tel">${t('tel')}</label><div class="telf"><select dir="ltr" data-b="cc" aria-label="${t('cc')}">${['+212', '+33', '+34', '+32', '+44', '+49', '+39', '+31', '+1'].map(x => `<option${x === BK.cc ? ' selected' : ''}>${x}</option>`).join('')}</select><input id="b-tel" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(BK.tel)}" data-b="tel"></div>${OT && OT.on ? OT.hint() : `<p class="hint" data-th>${t('tel_hint')}</p>`}<p class="er">${t('req_tel')}</p></div>
       ${isAir(Q.pick) ? fld('fl', 'flight') : ''}${hotel() ? fld('adr', 'adr', 'text', 'autocomplete="street-address" maxlength="160"') : ''}</div>
       <button class="more-btn" type="button" data-more>${BK.more ? '−' : '+'} ${t('more')}<small>${t('more_s')}</small></button>
-      ${BK.more ? `<div class="g2" style="margin-top:12px">${fld('bd', 'bdate', 'date')}${fld('nat', 'nat')}<div class="ff" style="grid-column:1/-1"><label for="b-note">${t('msg')}</label><textarea id="b-note" data-b="note">${esc(BK.note)}</textarea></div></div>` : ''}
+      ${BK.more ? `<div class="g2" style="margin-top:12px">${fld('bd', 'bdate', 'date')}${fld('nat', 'nat')}<div class="ff" style="grid-column:1/-1"><label for="b-note">${t('msg')}</label><textarea id="b-note" maxlength="500" data-b="note">${esc(BK.note)}</textarea></div></div>` : ''}
     </section>
     <section><h2 style="font-size:24px;font-weight:900;margin:10px 0 14px">${t('opts')}</h2><div class="opts">${A.OPTS.map(o => `<label class="opt${BK.opts[o.id] ? ' on' : ''}"><span class="chk"><input type="checkbox" data-o="${o.id}"${BK.opts[o.id] ? ' checked' : ''}></span>${ic(o.ic, 'ic')}<span><b>${t('o_' + o.id)}</b><small>${o.once ? t('once') : LIVE && !o.free ? tf('per_day', money(o.day), money(o.day * n)) : ''}</small></span><span class="pr">${!LIVE ? t('quote') : o.free ? `<span class="free">${t('free_up')}</span>` : iso2('+' + money(optPrice(o)))}</span></label>`).join('')}</div>
     <p class="hint" style="margin-top:10px;color:var(--mute);font-size:14px">${t(canCard() ? 'opts_note2' : 'opts_note')}</p></section></div>`;
@@ -348,7 +350,7 @@ function reserver() {
     <div class="final" style="margin-top:18px"><span>${t('total')}</span><span class="amt">${totalS}</span></div>
     <p style="color:var(--mute);font-size:14.5px;margin-top:14px">${BK.pay !== 'card' && OT && OT.on ? OT.t('cn') : t(BK.pay === 'card' ? 'card_note' : 'confirm_note')}</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><button class="btn btn-line" type="button" data-back>${ic('chev-r', 's flip-back')} ${t('back')}</button></div></section>`;
-  else main = `${doneBox(BK.vf, BK.ref, WA(msg(c, n, totalS)))}
+  else main = `${doneBox(BK.vf, BK.ref, WA(msg(c, n, totalS)), BK.lost)}
     <p style="margin-top:18px"><a class="lnk" href="/" data-reset>${t('new_bk')}</a></p></div>`;
   root.innerHTML = steps(BK.step === 4 ? 4 : BK.step) + tripBar() + (BK.step === 4 ? `<div class="w">${main}</div>` : `<div class="w"><div class="bk">${sum}${main}</div></div>
     <div class="cbar"><div class="w"><div class="tot"><small>${t('total')}</small><b>${totalS}</b></div><button class="btn btn-red" type="button" data-next${out ? ' disabled' : ''}>${out ? t('sold_out') : BK.step === 2 ? t('continue') : BK.pay === 'card' ? t('pay_now') : t('confirm')}</button><span class="msg">${t(BK.pay === 'card' ? 'cbar_msg3' : BK.step === 2 ? (canCard() ? 'cbar_msg4' : 'cbar_msg') : 'cbar_msg2')}</span></div></div>`);
@@ -386,7 +388,9 @@ function msg(c, n, total) {
 }
 const last4 = tel => (String(tel || '').replace(/\D/g, '').match(/\d{4}$/) || [''])[0]; // the reference carries the end of the client's number: AMK-5678-K7PQ
 const newRef = tel => { const e = last4(tel); return 'AMK-' + (e && e + '-') + [...crypto.getRandomValues(new Uint8Array(e ? 4 : 6))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join(''); };
-const payload = (c, total, channel) => JSON.stringify({ action: 'create', ref: BK.ref, channel, car: c.id, carName: c.name, from: Q.d1, to: Q.d2, h1: Q.t1, h2: Q.t2, city: Q.pick, ret: Q.same ? Q.pick : Q.drop, opts: A.OPTS.filter(x => BK.opts[x.id]).map(x => x.id), shown: total, live: !!LIVE, age: Q.age, addr: hotel() ? BK.adr : '', nat: BK.nat, bd: BK.bd, drv: !!BK.opts.driver, seat: BK.opts.baby ? 'bebe' : BK.opts.child || BK.opts.booster ? 'enfant' : '', fl: isAir(Q.pick) ? BK.fl : '', fn: BK.fn, ln: BK.ln, cc: '', tel: telShow(BK.cc, BK.tel), vt: BK.vt || '', note: [BK.note, Q.res && Q.res !== 'MA' && 'Réside en : ' + (A.S.fr['c_' + Q.res] || Q.res)].filter(Boolean).join(' · '), lang: L });
+const payload = (c, total, channel) => JSON.stringify({ action: 'create', ref: BK.ref, channel, car: c.id, carName: c.name, from: Q.d1, to: Q.d2, h1: Q.t1, h2: Q.t2, city: Q.pick, ret: Q.same ? Q.pick : Q.drop, opts: A.OPTS.filter(x => BK.opts[x.id]).map(x => x.id), shown: total, live: !!LIVE, age: Q.age, addr: hotel() ? BK.adr : '', nat: BK.nat, bd: BK.bd, drv: !!BK.opts.driver, seat: BK.opts.baby ? 'bebe' : BK.opts.child || BK.opts.booster ? 'enfant' : '', fl: isAir(Q.pick) ? BK.fl : '', fn: BK.fn, ln: BK.ln, cc: '', tel: telShow(BK.cc, BK.tel), vt: BK.vt || '', note: [Q.res && Q.res !== 'MA' && 'Réside en : ' + (A.S.fr['c_' + Q.res] || Q.res), BK.note].filter(Boolean).join(' · '), lang: L });
+// a short cut of the connection: tried once more by itself
+const post2 = async body => { let r = await post(body).catch(() => null); if (!r || r.status >= 500) { await new Promise(z => setTimeout(z, 1500)); r = await post(body).catch(() => null); } return r; };
 const post = body => fetch('/api/booking', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body });
 function toWA(c, n, total) { const a = document.createElement('a'); a.href = WA(msg(c, n, total)); a.target = '_blank'; a.rel = 'noopener'; B.appendChild(a); a.click(); a.remove(); }
 // WhatsApp code before the request leaves. Off (no key) = nothing changes. Returns false when the client must stay on the page.
@@ -397,26 +401,27 @@ async function proveTel(cc, tel, o) {
 }
 if (OT) OT.ready.then(on => { if (on) $$('[data-th]').forEach(e => { e.outerHTML = OT.hint(); }); });
 const phoneE = (cc, tel) => telShow(cc, tel).replace(/[^\d+]/g, '');
-const doneBox = (vf, ref, wa) => `<div class="done"><div class="ok">${ic('check', 'l')}</div><h2>${t('done_t')}</h2>${vf === undefined ? '' : `<p style="margin:0 0 14px">${OT.badge(vf)}</p>`}<span class="ref">${ref}</span><p>${vf === undefined ? t('done_p') : OT.t(vf ? 'dv' : 'dn')}</p>
+const doneBox = (vf, ref, wa, lost) => `<div class="done"><div class="ok${lost ? ' no' : ''}">${ic(lost ? 'wa' : 'check', 'l')}</div><h2>${t(lost ? 'lost_t' : 'done_t')}</h2>${vf === undefined ? '' : `<p style="margin:0 0 14px">${OT.badge(vf)}</p>`}<span class="ref">${ref}</span><p>${lost ? t('lost_p') : vf === undefined ? t('done_p') : OT.t(vf ? 'dv' : 'dn')}</p>
     <div class="row">${vf === 0 ? '' : `<a class="btn btn-wa"${vf ? ' style="background:#17703D;box-shadow:none"' : ''} href="${wa}" target="_blank" rel="noopener">${ic('wa', 'waf')} ${vf ? OT.t('wa') : t('open_wa')}</a>`}<a class="btn btn-line" href="tel:${A.PHONE}">${ic('phone')} ${t('call')}</a></div>`;
 async function confirmBk(c, n, total, btn, save, shown) {
   if (OT && OT.on && BK.pay !== 'card') {
     const r = await proveTel(BK.cc, BK.tel, BK); if (!r) return; save();
     if (r === 'edit') { BK.step = 2; save(); reserver(); const f = $('[data-ff=tel]'); f.scrollIntoView({ block: 'center' }); setTimeout(() => $('input', f).focus({ preventScroll: true }), 80); return; }
   } else { delete BK.vt; delete BK.vf; }
+  BK.lost = 0;
   const done = () => { BK.step = 4; save(); reserver(); scrollTo({ top: 0, behavior: 'smooth' }); };
   const fail = k => { const e = $('[data-berr]'); btn.disabled = false; btn.textContent = t(BK.pay === 'card' ? 'pay_now' : 'confirm'); if (e) { e.innerHTML = esc(t(k)) + (['err_net', 'err_many'].includes(k) ? ` <a class="lnk" href="${WA(msg(c, n, shown))}" target="_blank" rel="noopener">${t('open_wa')}</a>` : k === 'err_full' ? ` <a class="lnk" href="${P}recherche?${qs()}">${t('see_others')}</a>` : ''); e.hidden = false; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
   BK.dh = total; { const e = last4(phoneE(BK.cc, BK.tel)), m = /^AMK-(\d{4})-/.exec(BK.ref || ''); if (!BK.ref || m && m[1] !== e) BK.ref = newRef(e); } save(); saveQ();
   if (!LIVE) { // request mode: WhatsApp first, a copy goes to the back office
     if (BK.vf !== undefined) { // saved first: the client taps the WhatsApp button on the next screen
-      btn.disabled = true; btn.textContent = t('wait'); const r = await post(payload(c, total, 'whatsapp')).catch(() => null);
-      if (!r || !r.ok) delete BK.vf; done(); return; // not saved: the WhatsApp button must be there
+      btn.disabled = true; btn.textContent = t('wait'); const r = await post2(payload(c, total, 'whatsapp'));
+      BK.lost = !r || !r.ok ? 1 : 0; if (BK.lost) delete BK.vf; done(); return; // not saved: the next screen says that WhatsApp is the only way
     }
     if (/^https?:/.test(location.protocol)) try { post(payload(c, total, 'whatsapp')).catch(() => { }); } catch (e) { }
     toWA(c, n, shown); done(); return;
   }
   const card = BK.pay === 'card'; btn.disabled = true; btn.textContent = t('wait');
-  let r, j = {}; try { r = await post(payload(c, total, card ? 'carte' : 'whatsapp')); j = await r.json().catch(() => ({})); } catch (e) { return card ? fail('err_net') : (delete BK.vf, toWA(c, n, shown), done()); }
+  let r, j = {}; try { r = await post(payload(c, total, card ? 'carte' : 'whatsapp')); j = await r.json().catch(() => ({})); } catch (e) { return card ? fail('err_net') : (delete BK.vf, BK.lost = 1, toWA(c, n, shown), done()); }
   if (r.ok && j.url) { BK.ref = j.ref; save(); location.href = j.url; return; }
   if (r.ok) { BK.ref = j.ref || BK.ref; save(); if (BK.vf === undefined) toWA(c, n, shown); done(); return; }
   if (j.error === 'full') { try { sessionStorage.removeItem('amk-live'); } catch (e) { } BK.ref = ''; save(); return fail('err_full'); }
@@ -424,14 +429,14 @@ async function confirmBk(c, n, total, btn, save, shown) {
   if (j.error === 'tel') { BK.step = 2; save(); reserver(); const f = $('[data-ff=tel]'); f.classList.add('bad'); f.scrollIntoView({ block: 'center' }); return; }
   if (j.error === 'nopay') { BK.pay = 'agency'; if (LIVE) LIVE.pay = false; try { sessionStorage.removeItem('amk-live'); } catch (e) { } save(); reserver(); toast(t('err_pay')); return confirmBk(c, n, total, $('[data-next]'), save, shown); }
   if (j.error === 'price' && j.car) { Object.assign(car(c.id) || {}, j.car); setRates(j); try { sessionStorage.removeItem('amk-live'); } catch (e) { } reserver(); btn = $('[data-next]'); return fail('err_price'); }
-  if (!card && !['full', 'dates', 'many'].includes(j.error)) { delete BK.vf; toWA(c, n, shown); done(); return; }
+  if (!card && !['full', 'dates', 'many'].includes(j.error)) { delete BK.vf; BK.lost = 1; toWA(c, n, shown); done(); return; }
   fail(j.error === 'dates' ? 'err_dates2' : j.error === 'many' ? 'err_many' : 'err_net');
 }
 
 /* ---------- back from the card payment ---------- */
 const stat = s => t({ 'paiement en cours': 'st_wait', 'en attente': 'st_todo', 'confirmée': 'st_ok', 'payée': 'st_paid', 'en location': 'st_out', 'terminée': 'st_done', 'annulée': 'st_x' }[s] || 'st_todo');
 const status = (ref, sid, more) => fetch('/api/booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'status', ref, session_id: sid || undefined, ...more }) }).then(r => r.ok ? r.json() : null).catch(() => null);
-const recap = b => `<dl class="recap"><div><dt>${t('wa_ref')}</dt><dd dir="ltr">${esc(b.ref)}</dd></div><div><dt>${t('wa_car')}</dt><dd>${esc(b.carName)}</dd></div><div><dt>${t('dep')}</dt><dd>${fmt(b.from)} · ${esc(b.h1)}</dd></div><div><dt>${t('ret')}</dt><dd>${fmt(b.to)} · ${esc(b.h2)}</dd></div>${b.total ? `<div><dt>${t('total')}</dt><dd>${money(b.total)}</dd></div>` : ''}<div><dt>${t('st')}</dt><dd><span class="stt${b.status === 'annulée' ? ' x' : ['payée', 'confirmée', 'en location'].includes(b.status) ? ' good' : ''}">${b.unpaid ? t('st_unpaid') : stat(b.status)}</span></dd></div></dl>`;
+const recap = b => `<dl class="recap"><div><dt>${t('wa_ref')}</dt><dd dir="ltr">${esc(b.ref)}</dd></div><div><dt>${t('wa_car')}</dt><dd>${esc(L === 'en' || L === 'es' ? b.carName.replace(/ BVA\b/, ' Auto') : b.carName)}</dd></div><div><dt>${t('dep')}</dt><dd>${fmt(b.from)} · ${esc(b.h1)}</dd></div><div><dt>${t('ret')}</dt><dd>${fmt(b.to)} · ${esc(b.h2)}</dd></div>${b.total ? `<div><dt>${t('total')}</dt><dd>${money(b.total)}</dd></div>` : ''}<div><dt>${t('st')}</dt><dd><span class="stt${b.status === 'annulée' ? ' x' : ['payée', 'confirmée', 'en location'].includes(b.status) ? ' good' : ''}">${b.unpaid ? t('st_unpaid') : stat(b.status)}</span></dd></div></dl>`;
 let MB = null, MT = 0;
 async function merci() {
   const root = $('#merci-root'); if (!root) return;
@@ -449,7 +454,7 @@ async function merci() {
 function tarifs() {
   const tb = $('#price-table'); if (!tb) return;
   const ti = $('.tiers'); if (ti) { ti.hidden = A.CARS.some(c => c.week || c.month); // his own week/month prices replace the general discounts
-    if (LIVE) $$('.tier [data-i]', ti).forEach((e, i) => { const p = Math.round(100 - (A.TIERS[i] || [0, 1])[1] * 100); e.textContent = p ? tf('tier_n', p) : t('tier_0'); }); }
+    if (LIVE) $$('.tier [data-i]', ti).forEach((e, i) => { const p = Math.round(100 - (A.TIERS[i] || [0, 1])[1] * 100); e.textContent = p ? tf('tier_n', p, A.TIERS[i][0]) : t('tier_0'); }); }
   tb.innerHTML = A.CARS.slice().sort((a, b) => a.day - b.day).map(c => `<tr><td>${esc(c.name)}</td><td>${t('cat_' + c.cat)}</td><td>${gearT(c) || '—'}</td><td class="r">${money(perDay(c, 1))}</td><td class="r">${money(perDay(c, 15))}</td><td class="r">${money(c.deposit || A.DEPOSIT[c.cat])}</td></tr>`).join('');
 }
 
@@ -458,7 +463,8 @@ const LT = { car: 'sandero', dur: 3, fn: '', ln: '', cc: '+212', tel: '', start:
 function longue() {
   const root = $('#lt-root'); if (!root) return;
   Object.assign(LT, SS('amk-lt') || {}); if (!LT.start || LT.start < today()) LT.start = addD(today(), 7);
-  const monthly = (c, d) => { const disc = (A.LT.durs.find(x => x[0] === d) || [0, 0])[1]; return Math.round(priceOf(c, 30) * (1 - disc) / 10) * 10; };
+  const rentS = () => CUR === 'EUR' ? iso2(nf(eur(m) * LT.dur) + ' €') : money(rent), // the total is the monthly price shown, times the months
+    monthly = (c, d) => { const disc = (A.LT.durs.find(x => x[0] === d) || [0, 0])[1]; return Math.round(priceOf(c, 30) * (1 - disc) / 10) * 10; };
   const c = car(LT.car) || A.CARS[0], m = monthly(c, LT.dur), rent = m * LT.dur, base1 = monthly(c, 1), dep = c.deposit || A.DEPOSIT[c.cat];
   const max = base1;
   const fld = (k, lab, type = 'text', ex = '') => `<div class="ff" data-ff="${k}"><label for="lt-${k}">${t(lab)}</label><input id="lt-${k}" type="${type}" value="${esc(LT[k])}" data-l="${k}" ${ex}><p class="er">${t('req')}</p></div>`;
@@ -470,14 +476,14 @@ function longue() {
     <div class="chart"><span class="k">${t('lt_chart')}</span><div class="bars">${A.LT.durs.map(([d, x]) => { const v = monthly(c, d); return `<div class="bar${d === LT.dur ? ' on' : ''}"><b>${money(v)}</b><i style="height:${Math.round(v / max * 120)}px"></i><span>${tf('n_months', d)}</span></div>`; }).join('')}</div></div>
     <h2 class="sth" style="margin-top:34px"><span class="n">3</span>${t('lt_s3')}</h2>
     <section class="panel"><div class="g2">${fld('fn', 'fn')}${fld('ln', 'ln')}<div class="ff" data-ff="tel"><label for="lt-tel">${t('tel')}</label><div class="telf"><select dir="ltr" data-l="cc" aria-label="${t('cc')}">${['+212', '+33', '+34', '+32', '+44', '+49', '+39', '+31', '+1'].map(x => `<option${x === LT.cc ? ' selected' : ''}>${x}</option>`).join('')}</select><input id="lt-tel" type="tel" inputmode="tel" value="${esc(LT.tel)}" data-l="tel"></div>${OT && OT.on ? OT.hint() : `<p class="hint" data-th>${t('tel_hint')}</p>`}<p class="er">${t('req_tel')}</p></div>${fld('start', 'lt_start', 'date', `min="${today()}"`)}
-    <div class="ff" style="grid-column:1/-1"><label for="lt-note">${t('lt_note')}</label><textarea id="lt-note" data-l="note">${esc(LT.note)}</textarea></div></div>
+    <div class="ff" style="grid-column:1/-1"><label for="lt-note">${t('lt_note')}</label><textarea id="lt-note" maxlength="500" data-l="note">${esc(LT.note)}</textarea></div></div>
     <button class="btn btn-red" type="button" data-lt-send style="margin-top:20px;width:100%">${t('lt_send')}</button><p class="hint" style="margin-top:10px;color:var(--mute);font-size:14px;text-align:center">${t('lt_send_s')}</p></section>
   </div>
   <aside class="ltsum"><span class="k">${t('lt_your')}</span><h3>${esc(c.name)}</h3><p style="color:var(--mute)">${tf('n_months', LT.dur)} · ${iso2(nf(A.LT.kmYear))}${L === 'ar' ? ' كم' : ' km'}/${t('year')}</p>
     <div class="big"><span>${t('lt_monthly')}</span><span><b>${money(m)}</b>/${t('month')}</span></div>
     ${LT.dur > 1 ? `<div class="save">${ic('check', 's')}${tf('lt_save', Math.round((1 - m / base1) * 100))}</div>` : ''}<hr>
-    <div class="prow"><span>${tf('lt_rents', LT.dur)}</span><b>${money(rent)}</b></div><div class="prow"><span>${t('deposit')}</span><b>${money(dep)}</b></div><hr>
-    <div class="tot"><span>${t('lt_total')}</span><span>${money(rent)}</span></div><small>${tf('lt_km', iso2(nf(A.LT.kmYear)))}</small></aside></div></div>`;
+    <div class="prow"><span>${tf('lt_rents', LT.dur)}</span><b>${rentS()}</b></div><div class="prow"><span>${t('deposit')}</span><b>${money(dep)}</b></div><hr>
+    <div class="tot"><span>${t('lt_total')}</span><span>${rentS()}</span></div><small>${tf('lt_km', iso2(nf(A.LT.kmYear)))}</small></aside></div></div>`;
   const sv = () => SS('amk-lt', LT);
   $$('[data-car]', root).forEach(b => b.onclick = () => { LT.car = b.dataset.car; sv(); const y = scrollY; longue(); scrollTo(0, y); });
   $$('[data-dur]', root).forEach(b => b.onclick = () => { LT.dur = +b.dataset.dur; sv(); const y = scrollY; longue(); scrollTo(0, y); });
@@ -489,12 +495,12 @@ function longue() {
     if (bad.length) { $(`[data-ff=${bad[0]}]`, root).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const btn = e.currentTarget, lab = btn.innerHTML, V = {};
     if (OT && OT.on) { const r = await proveTel(LT.cc, LT.tel, V); if (r === 'edit') { const f = $('[data-ff=tel]', root); f.scrollIntoView({ block: 'center' }); setTimeout(() => $('input', f).focus({ preventScroll: true }), 80); } if (r !== true) return; }
-    const ref = newRef(phoneE(LT.cc, LT.tel)), txt = [t('lt_wa'), `${t('wa_ref')}${COL()}${ref}`, `${t('wa_car')}${COL()}${c.name}`, `${t('lt_s2')}${COL()}${tf('n_months', LT.dur)}`, `${t('lt_start')}${COL()}${fmt(LT.start)}`, `${t('lt_monthly')}${COL()}${money(m)}/${t('month')}`, `${t('lt_total')}${COL()}${money(rent)}`, `${t('wa_name')}${COL()}${LT.fn} ${LT.ln}`, `${t('tel')}${COL()}${telShow(LT.cc, LT.tel)}`, LT.note ? `${t('msg')}${COL()}${LT.note}` : ''].filter(Boolean).join('\n');
-    const end = new Date(LT.start + 'T12:00:00'); end.setMonth(end.getMonth() + LT.dur); // a copy goes to the back office
+    const ref = newRef(phoneE(LT.cc, LT.tel)), txt = [t('lt_wa'), `${t('wa_ref')}${COL()}${ref}`, `${t('wa_car')}${COL()}${c.name}`, `${t('lt_s2')}${COL()}${tf('n_months', LT.dur)}`, `${t('lt_start')}${COL()}${fmt(LT.start)}`, `${t('lt_monthly')}${COL()}${money(m)}/${t('month')}`, `${t('lt_total')}${COL()}${rentS()}`, `${t('wa_name')}${COL()}${LT.fn} ${LT.ln}`, `${t('tel')}${COL()}${telShow(LT.cc, LT.tel)}`, LT.note ? `${t('msg')}${COL()}${LT.note}` : ''].filter(Boolean).join('\n');
+    const end = new Date(LT.start + 'T12:00:00'); const day0 = end.getDate(); end.setMonth(end.getMonth() + LT.dur); if (end.getDate() !== day0) end.setDate(0); // a copy goes to the back office
     const body = JSON.stringify({ action: 'create', ref, vt: V.vt || '', long: LT.dur, car: c.id, carName: c.name, from: LT.start, to: iso(end), h1: '10:00', h2: '10:00', shown: rent, fn: LT.fn, ln: LT.ln, cc: '', tel: telShow(LT.cc, LT.tel), note: LT.note, lang: L });
-    if (V.vf !== undefined) { btn.disabled = true; btn.textContent = t('wait'); const r = await post(body).catch(() => null); btn.disabled = false; btn.innerHTML = lab; if (!r || !r.ok) delete V.vf; }
+    if (V.vf !== undefined) { btn.disabled = true; btn.textContent = t('wait'); const r = await post2(body); btn.disabled = false; btn.innerHTML = lab; if (!r || !r.ok) { delete V.vf; V.lost = 1; } }
     else { if (/^https?:/.test(location.protocol)) post(body).catch(() => { }); const w = document.createElement('a'); w.href = WA(txt); w.target = '_blank'; w.rel = 'noopener'; B.appendChild(w); w.click(); w.remove(); }
-    root.innerHTML = `<div class="w">${doneBox(V.vf, ref, WA(txt))}</div></div>`; root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    root.innerHTML = `<div class="w">${doneBox(V.vf, ref, WA(txt), V.lost)}</div></div>`; root.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 }
 

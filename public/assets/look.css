@@ -370,3 +370,13 @@ body[data-page=reserver] .bk:has([name=pay]) .sum{order:2}
 @media(min-width:641px) and (max-width:780px){body:not([data-page=credits]) .tbl :is(th,td):is(:nth-child(2),:nth-child(3)){display:none}}
 /* the phone field alone on its row takes the whole width */
 .g2>.ff:last-child:nth-child(odd){grid-column:1/-1}
+/* links to a paragraph stop under the red bar */
+main section[id]{scroll-margin-top:88px}
+/* the whole address on one line on phones */
+@media(min-width:360px) and (max-width:429px){.bx .big.mailto{font-size:20px}}
+/* the bottom of the page does not jump while the list is being drawn */
+#search-root,#book-root,#merci-root{min-height:100vh}
+/* fingers: footer links on tablets */
+@media(min-width:641px) and (max-width:1024px){.foot li a{display:inline-block;padding:9px 0}.fc a{padding:10px 0;margin:0}}
+#fleet-q::-webkit-search-cancel-button{filter:grayscale(1) brightness(.3)}
+@media(max-width:359px){.bars{gap:8px}.bar b{font-size:11px}.ltsum .tot span:last-child{white-space:nowrap}}

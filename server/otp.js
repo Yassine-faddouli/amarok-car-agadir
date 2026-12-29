@@ -10,14 +10,15 @@ async function call(c, path, body) {
   const j = await r.json().catch(() => ({})); return { ok: r.ok, code: r.status, j, type: j.error?.type || '', after: parseInt(r.headers.get('retry-after')) || 0 };
 }
 const link = u => /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(u || '') ? u : '';
-// c: { key, base, ip, limit(name, max, seconds) -> true when too many, phone(v) -> +212… or null }
+// c: { key, base, ip, from (full address), limit(name, max, seconds) -> true when too many, phone(v) -> +212… or null }
 export async function otpApi(c, b) {
   if (!c.key) return [200, { on: false }];
   if (b.op === 'state') return [200, { on: true }];
   const off = r => { console.error('otp', r.code || '', r.type || r.message || ''); return [200, { off: true }]; };
   const send = async tel => {
     if (await c.limit('tel:' + tel, 5, 3600) || await c.limit('ip:' + c.ip, 12, 3600)) return [429, { error: 'many' }];
-    const r = await call(c, 'send', { recipient: tel, locale: ['fr', 'en', 'es', 'ar', 'de'].includes(b.lang) ? b.lang : 'fr', ...(/[.:]/.test(c.ip) ? { client_ip: c.ip } : {}) });
+    if (await c.limit('day:' + c.ip, 30, 86400) || await c.limit('all', 300, 86400)) return off({ type: 'DayLimit' }); // nobody can empty the credit: the booking goes on, marked as not verified
+    const r = await call(c, 'send', { recipient: tel, locale: ['fr', 'en', 'es', 'ar', 'de'].includes(b.lang) ? b.lang : 'fr', ...(/[.:]/.test(c.from || '') ? { client_ip: c.from } : {}) });
     if (r.type === 'InvalidRecipientError') return [400, { error: 'tel' }];
     if (!r.ok || !r.j.otp_id || r.j.completion === 'inbound') return off(r);
     return [200, { sid: await seal(c.key, { k: 'id', t: tel, i: r.j.otp_id }, 15), wa: r.j.channel === 'whatsapp', url: link(r.j.action_url) }];

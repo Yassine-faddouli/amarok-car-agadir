@@ -185,7 +185,9 @@ export const cleanOpts = a => (Array.isArray(a) ? OPTS.filter(o => a.includes(o.
 export const optsTotal = (ids, n, s = {}) => optsOf(s).filter(o => ids.includes(o.id)).reduce((t, o) => t + (o.once ? o.v : o.v * n), 0);
 
 /* ---------- limits per visitor (kept in the database, the same everywhere) ---------- */
-export const ip = req => String(req.headers['x-real-ip'] || '').trim() || 'x';
+// one home or phone has a whole block of IPv6 addresses: its first half counts as one visitor
+export const net = a => { if (!a.includes(':')) return a; const [h, t] = a.split('::'), l = h ? h.split(':') : [], r = t ? t.split(':') : []; return [...l, ...(t === undefined ? [] : Array(Math.max(0, 8 - l.length - r.length)).fill('0')), ...r].slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':'); };
+export const ip = req => net(String(req.headers['x-real-ip'] || '').trim()) || 'x';
 const now = () => Math.floor(Date.now() / 1000);
 // one more try: true when there were already max of them in the last sec seconds
 export async function limited(key, max, sec) {

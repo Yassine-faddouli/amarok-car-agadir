@@ -13,7 +13,7 @@ async function answer(res, d, more, ref) {
   return send(res, list, o);
 }
 const bad = (error, code = 400, more = {}) => { throw new Stop(code, { error, ...more }); };
-const taken = c => c.units > 1 ? `Vos ${c.units} ${c.name} sont déjà prises ou bloquées sur ces dates.` : c.units ? `Votre ${c.name} est déjà prise ou bloquée sur ces dates.` : `Vous avez indiqué 0 ${c.name} dans « Voitures ».`;
+const taken = c => c.units > 1 ? `Vos ${c.units} ${c.name} sont déjà prises ou bloquées sur ces dates.` : c.units ? `Votre ${c.name} est déjà prise ou bloquée sur ces dates.` : `Aucune ${c.name} n’est en service pour le moment.`;
 const sellable = c => c.visible && c.units > 0 && c.day;
 const carOf = (d, id) => d.fleet.find(c => c.id === id) || bad('Voiture introuvable.', 404);
 const bkOf = (d, ref) => d.bookings.find(b => b.ref === clean(ref, 20)) || bad('Réservation introuvable.', 404);
@@ -84,7 +84,9 @@ const OPS = {
   block(d, b) {
     const x = b.block || {}, car = carOf(d, x.carId), from = isoOk(x.from), to = isoOk(x.to || x.from);
     if (!from || !to || to < from) bad('Dates incorrectes.');
-    d.blocks.push({ id: randomBytes(4).toString('hex'), carId: car.id, from, to, units: Math.min(Math.max(parseInt(x.units) || 1, 1), Math.max(car.units, 1)), note: clean(x.note, 120), at: new Date().toISOString(), ...(b.by === 'admin' ? {} : { by: b.by }) });
+    const n = Math.min(Math.max(parseInt(x.units) || 1, 1), Math.max(car.units, 1)); // over a rented car: he is asked first
+    if (!b.force && car.units && freeUnits(d, car, { from, to, h1: '00:00', h2: '23:59' }, '', true) < n) bad(`${car.name} est déjà louée ou bloquée sur une partie de ces dates. Bloquer quand même ?`, 409, { conflict: true });
+    d.blocks.push({ id: randomBytes(4).toString('hex'), carId: car.id, from, to, units: n, note: clean(x.note, 120), at: new Date().toISOString(), ...(b.by === 'admin' ? {} : { by: b.by }) });
   },
   blockDel(d, b) { d.blocks = d.blocks.filter(x => x.id !== b.id); }
 };

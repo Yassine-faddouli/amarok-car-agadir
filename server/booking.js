@@ -43,6 +43,10 @@ async function create(req, res, b) {
     // with the owner's price, and it holds the car only if one is really free
     const old = !!s.showFleet && !long && b.live === false && !!car && car.visible && !!car.day, own = live || old;
     if (card && !(live && s.payOnline)) throw new Stop(400, { error: 'nopay' });
+    // the very same request sent again by the page (the answer was lost on the way): it is already saved
+    const twin = !card && want && d.bookings.find(x => x.ref === want && x.tel === tel && x.status === 'en attente' && Date.now() - Date.parse(x.createdAt) < 6e5 && x.carId === (car ? car.id : '') && x.from === from && x.to === to && x.h1 === h1 && x.h2 === h2
+      && x.name === (fn + ' ' + ln).trim() && x.note === clean(b.note, 600) && x.city === place(b.city) && x.ret === place(b.ret) && x.addr === clean(b.addr, 160) && x.flight === clean(b.fl, 30) && x.opts.join() === opts.join() && (x.long || 0) === long);
+    if (twin) return twin;
     // same client, same car, same dates sent twice: the new request replaces the old one
     for (const x of d.bookings) if (x.status === 'en attente' && x.tel === tel && x.from <= to && x.to >= from && !!x.long === !!long && x.carId === (car ? car.id : '')) { x.status = 'annulée'; log(x, 'annulée', 'remplacée par une nouvelle demande du client'); }
     const wait = d.bookings.filter(x => ['en attente', 'paiement en cours'].includes(x.status) && Date.now() - Date.parse(x.createdAt) < 864e5);
