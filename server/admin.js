@@ -13,6 +13,7 @@ async function answer(res, d, more, ref) {
   return send(res, list, o);
 }
 const bad = (error, code = 400, more = {}) => { throw new Stop(code, { error, ...more }); };
+const sellable = c => c.visible && c.units > 0 && c.day;
 const carOf = (d, id) => d.fleet.find(c => c.id === id) || bad('Voiture introuvable.', 404);
 const bkOf = (d, ref) => d.bookings.find(b => b.ref === clean(ref, 20)) || bad('Réservation introuvable.', 404);
 // dates + times from a form
@@ -36,7 +37,7 @@ const OPS = {
     if (x.opts) { n.opts = {}; for (const o of OPTS) { const v = x.opts[o.id]; if (v === null || v === '' || v === undefined) n.opts[o.id] = null; else { const k = Math.round(Number(v)); if (!(k >= 0 && k <= 20000)) bad('Prix d’option incorrect.'); n.opts[o.id] = k; } } }
     if (x.tiers) { const p = x.tiers.slice(0, TIERS.length - 1).map(Number); if (p.length !== TIERS.length - 1 || p.some(v => !(v >= 0 && v <= 80))) bad('Remise incorrecte : un pourcentage entre 0 et 80.'); if (p.some((v, i) => i && v < p[i - 1])) bad('Une location plus longue ne peut pas avoir une remise plus petite.'); n.tiers = TIERS.map(([d], i) => [d, i ? Math.round(100 - p[i - 1]) / 100 : 1]); }
     if (n.payOnline && !n.showFleet) bad('Activez d’abord vos prix et votre stock : le paiement en a besoin.');
-    if (n.showFleet && !d.fleet.some(c => c.visible && c.units > 0 && c.day)) bad('Ajoutez au moins une voiture visible, avec un prix et 1 unité ou plus, avant d’activer.');
+    if (n.showFleet && !d.fleet.some(sellable)) bad('Ajoutez au moins une voiture visible, avec un prix et 1 unité ou plus, avant d’activer.');
   },
   car(d, b) {
     const c = b.car || {}, i = d.fleet.findIndex(x => x.id === c.id);
@@ -105,11 +106,19 @@ export default async function handler(req, res) {
       if (!key) { await setManzaKey(null); return await answer(res, (await mutate(d => { d.settings.payOnline = false; })).d); }
       if (/^pk_/.test(key)) bad('Ceci est la clé publique (pk_). Copiez la clé secrète : elle commence par sk_live_.');
       if (!/^sk_[A-Za-z0-9_-]{12,}$/.test(key)) bad('Cette clé ne ressemble pas à une clé Manza. Copiez-la en entier : elle commence par sk_live_.');
-      const t = await testManzaKey(key);
-      if (!t.ok) bad(t.status === 401 || t.status === 403 ? 'Manza refuse cette clé : vérifiez qu’elle est copiée en entier et qu’elle a la permission Comptes (lecture).' : 'Manza ne répond pas (' + t.status + '). Réessayez.');
-      if (!t.accounts) bad('Cette clé fonctionne, mais aucun compte Manza n’y est rattaché. Ouvrez d’abord votre compte dans Manza.');
-      if (!t.pay) bad('Cette clé ne peut pas encaisser. Dans Manza, créez une clé avec les permissions Comptes (lecture) et Sessions de paiement.');
-      await setManzaKey(key); return await answer(res, await db());
+      const t = await testManzaKey(key, req.origin);
+      if (!t.ok) {
+        const no = t.status === 401 || t.status === 403;
+        bad((!no && ['net', 'accounts', 'read'].includes(t.step) ? 'Manza ne répond pas' + (t.status ? ' (' + t.status + ')' : '') + '. Réessayez dans un instant.' : {
+          accounts: t.status === 401 ? 'Manza ne reconnaît pas cette clé : copiez-la en entier.' : 'Il manque la permission Comptes (lecture). Créez une nouvelle clé avec cette permission.',
+          none: 'Aucun compte en dirhams (MAD) avec cette clé. Vérifiez que votre compte Manza est bien ouvert.',
+          write: no ? 'Il manque la permission Sessions de paiement (écriture). Créez une nouvelle clé avec cette permission.' : 'Manza refuse de créer une page de paiement (' + t.status + '). Demandez à Manza si le paiement par carte est activé sur votre compte.',
+          read: 'Il manque la permission Sessions de paiement (lecture). Créez une nouvelle clé avec cette permission.' }[t.step]) + ' Rien n’a été enregistré.');
+      }
+      await setManzaKey(key);
+      // a real key puts card payment on the site by itself, with the prices and the stock it needs. A test key never does.
+      if (key.startsWith('sk_test')) return await answer(res, await db());
+      return await answer(res, (await mutate(d => { if (d.fleet.some(sellable)) d.settings.showFleet = d.settings.payOnline = true; })).d);
     }
 
     const op = OPS[b.op]; if (!op || !Object.hasOwn(OPS, b.op)) return res.status(400).json({ error: 'op' });

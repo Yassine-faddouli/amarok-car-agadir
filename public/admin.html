@@ -63,7 +63,7 @@ section.s{margin-bottom:28px}section.s>h2{margin-bottom:12px;display:flex;align-
 .pill{font-size:13px;font-weight:650;padding:3px 10px;border-radius:99px;white-space:nowrap;background:#eeebe8;color:#4d4640}
 .p-am{background:var(--amb);color:var(--am)}.p-ok{background:var(--okb);color:var(--ok)}.p-bl{background:var(--blb);color:var(--bl)}.p-rd{background:var(--rb);color:var(--red2)}
 .alert{background:var(--rb);border-radius:12px;padding:12px 14px;font-size:14.5px;display:grid;gap:10px}
-.nt{background:var(--amb);border-radius:12px;padding:11px 14px;font-size:14.5px}
+.nt{background:var(--amb);border-radius:12px;padding:11px 14px;font-size:14.5px}.nt.er{background:var(--rb);color:var(--red2)}
 /* tabs inside a page */
 .seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px}.seg::-webkit-scrollbar{display:none}
 .seg button{min-height:44px;padding:0 15px;border-radius:99px;border:1px solid var(--ln2);background:#fff;font-weight:600;font-size:15px;color:var(--mu);white-space:nowrap}.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -224,7 +224,7 @@ const PAGES=[['home','Accueil'],['list','Réservations'],['car','Voitures'],['ca
 function render(){const T=todo();document.title=(T?`(${T}) `:'')+'Espace gérant · Amarok Car';
 $('#nav').innerHTML=`<div class="lg"><img src="/img/logo-box.svg?v=2" alt="Amarok Car"></div>${PAGES.map(([k,l])=>`<button data-t="${k}"${TAB==k?' aria-current="page"':''}>${ico(k)}<span>${l}</span>${k=='list'&&T?`<span class="n" aria-label="${T} à traiter">${T}</span>`:''}</button>`).join('')}<a class="site" href="/" target="_blank" rel="noopener">${ico('ext')}Voir le site</a>`;
 ({home,list,car:cars,cal,set})[TAB]()}
-const goTo=t=>{TAB=t;render();scrollTo(0,0)};
+const goTo=t=>{TAB=t;KE='';render();scrollTo(0,0)};
 $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)goTo(b.dataset.t)};
 
 /* ---------- home: what to do now ---------- */
@@ -261,7 +261,7 @@ if(ST.rates&&(ST.rates.exT||ST.rates.exO))m.push('Les remises et le prix des opt
 if(k=='payOnline'&&ST.manzaInfo&&!ST.manzaInfo.live)m.push('Clé de test : aucun vrai paiement n’arrivera.')}
 else if(k=='showFleet')m.push('Le site montrera de nouveau des prix d’exemple.'+(s.payOnline?' Le paiement par carte sera coupé aussi.':''));else m.push('Vos clients ne pourront plus payer en ligne.');
 if(!await ask(v?(k=='showFleet'?'Afficher vos prix sur le site ?':'Activer le paiement par carte ?'):(k=='showFleet'?'Masquer vos prix ?':'Couper le paiement par carte ?'),m.join('\n\n'),v?'Oui, activer':'Oui, désactiver'))return;
-return post({op:'settings',settings:set},v?'Activé. Visible sur le site dans 20 minutes au plus.':'Désactivé')}
+return post({op:'settings',settings:set},v?'Activé. C’est visible sur le site.':'Désactivé')}
 
 /* ---------- reservations ---------- */
 const GROUPS={next:['confirmée','payée'],out:['en location'],old:['terminée','annulée']};
@@ -433,19 +433,21 @@ const z=dir.reduce((t,b)=>t+b.length,0);return new Blob([...out,...dir,h(0x06054
 
 /* ---------- settings ---------- */
 const acc=(body,key)=>fetch('/api/account',{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(key?{'x-admin-key':key}:{})},body:body?JSON.stringify(body):undefined}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur, réessayez.');return j});
-function set(){const s=ST.settings,i=ST.manzaInfo,need=!ST.manza||(i&&!i.live&&!i.env);
+let KE='';
+function set(){const s=ST.settings,i=ST.manzaInfo,need=!ST.manza||(i&&!i.live&&!i.env),ex=ST.fleet.filter(c=>c.visible&&c.units>0&&c.ex).length;
 const sw=(k,t,d,dis)=>`<div class="row"><div><h3>${t}</h3><p class="mu">${d}</p></div><button class="tg" role="switch" aria-checked="${!!s[k]}" data-sw="${k}" aria-label="${t}"${dis?' disabled':''}></button></div>`;
 $('#view').innerHTML=head('Réglages')+`<div class="sets"><section class="card"><h2 style="margin-bottom:16px">Sur votre site</h2>
 ${sw('showFleet','Vos prix et votre stock sur le site',s.showFleet?'Le site montre vos prix et vos voitures libres.':'Le site montre des prix d’exemple.')}${sw('payOnline','Paiement par carte',s.payOnline?'Vos clients peuvent payer en ligne ou à la remise.':ST.manza?'Vos clients paient à la remise de la voiture.':'Connectez d’abord votre compte Manza.',!ST.manza)}</section>
-<section class="card stack"><h2>Compte Manza</h2>${ST.manza?`<p><span class="pill ${i&&!i.live?'p-am':'p-ok'}">${i&&!i.live?'Clé de test':'Connecté'}</span> <span class="mu">${i?'Clé se terminant par '+esc(i.end)+'. ':''}${i&&!i.live?'Aucun vrai paiement n’arrive.':'Les paiements arrivent sur votre compte Manza.'}</span></p>`:'<p class="mu">Pour recevoir les paiements par carte de vos clients.</p>'}
-${need?`<label class="f">Clé secrète Manza<input id="mk" placeholder="sk_live_…" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn" id="mc">Connecter</button>
-<details class="m"><summary>Où trouver ma clé ? ${ico('dwn')}</summary><div class="in"><ol class="how"><li>Ouvrez votre espace Manza sur ordinateur.</li><li>Allez dans Développeurs, puis Clés API. Créez une clé avec les permissions Comptes (lecture) et Sessions de paiement.</li><li>Copiez la clé secrète. Elle commence par <b>sk_live_</b>.</li></ol></div></details>`:''}</section>
+<section class="card stack"><h2>Compte Manza</h2>${ST.manza?`<p><span class="pill ${i&&!i.live?'p-am':'p-ok'}">${i&&!i.live?'Clé de test':'Connecté'}</span> <span class="mu">${i?'Clé se terminant par '+esc(i.end)+'. ':''}${i&&!i.live?'Aucun vrai paiement n’arrive. Collez la vraie clé pour activer le paiement par carte.':'Les paiements arrivent sur votre compte Manza.'}</span></p>`:'<p class="mu">Collez votre clé Manza. Dès qu’elle est acceptée, le paiement par carte apparaît tout seul sur le site, avec vos prix et votre stock.</p>'}
+${need&&ex?`<p class="nt"><b>Vérifiez vos prix avant :</b> ${ex>1?ex+' voitures ont':'1 voiture a'} encore un prix d’exemple${ST.rates&&(ST.rates.exT||ST.rates.exO)?', comme les remises et les options':''}. C’est ce que vos clients paieront.</p><button class="btn o" id="mv">Voir mes prix</button>`:''}
+${need?`<label class="f">Clé secrète Manza<input id="mk" placeholder="sk_live_…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>${KE?`<p class="nt er" role="alert">${esc(KE)}</p>`:''}<button class="btn" id="mc">Connecter</button>
+<details class="m"><summary>Où trouver ma clé ? ${ico('dwn')}</summary><div class="in"><ol class="how"><li>Ouvrez votre espace Manza sur ordinateur.</li><li>Allez dans Développeurs, puis Clés API. Créez une clé avec les permissions Comptes (lecture) et Sessions de paiement (lecture et écriture).</li><li>Copiez la clé secrète. Elle commence par <b>sk_live_</b>.</li></ol></div></details>`:''}</section>
 <section class="card stack"><h2>Email du gérant</h2><p class="mu">Pour récupérer votre mot de passe si vous l’oubliez.</p><label class="f">Email<input id="am" type="email" autocomplete="email"></label><p class="nt" id="amn" hidden></p><button class="btn o" id="ams">Enregistrer l’email</button></section>
 <section class="card stack"><h2>Mot de passe</h2><label class="f">Nouveau mot de passe <small>8 caractères minimum</small><input id="ap" type="password" autocomplete="new-password"></label><label class="f">Encore une fois<input id="ap2" type="password" autocomplete="new-password"></label><button class="btn o" id="aps">Changer le mot de passe</button></section>
 <section class="card stack"><h2>Vos données</h2><p class="mu">Un fichier Excel avec vos réservations, vos clients et vos voitures. Il contient les coordonnées de vos clients : gardez-le pour vous.</p><button class="btn o" id="dx">${ico('dl2')}Télécharger mes données</button></section>
 <button class="btn o dg" id="lo">Se déconnecter</button></div>`;
 $('#view').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>flip(b.dataset.sw));$('#lo').onclick=()=>logout();$('#dx').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{ST=await api('GET');AT=Date.now();exportAll()}catch(x){if(x.message!='auth')toast(x.message,1)}b.disabled=false};
-const mc=$('#mc');if(mc){const go=()=>{const k=$('#mk').value.trim();if(!k)return toast('Collez la clé Manza.',1);mc.disabled=true;mc.textContent='Vérification…';post({manzaKey:k},'Manza connecté')};mc.onclick=go;$('#mk').onkeydown=e=>{if(e.key=='Enter')go()}}
+const mc=$('#mc');if(mc){const go=()=>{const k=$('#mk').value.trim();if(!k)return toast('Collez la clé Manza.',1);mc.disabled=true;mc.textContent='Vérification…';Q=Q.then(async()=>{try{ST=await api('POST',{manzaKey:k});AT=Date.now();KE='';render();scrollTo({top:0,behavior:'smooth'});toast(ST.settings.payOnline?'Paiement par carte activé sur le site.':'Clé acceptée.')}catch(e){if(e.message!='auth'){KE=e.message;render();const x=$('.nt.er');x&&x.scrollIntoView({block:'center'})}}})};const mv=$('#mv');if(mv)mv.onclick=()=>{FL={v:'cars',q:'',f:'ex'};goTo('car')};mc.onclick=go;$('#mk').onkeydown=e=>{if(e.key=='Enter')go()}}
 const n=m=>{const e=$('#amn');if(e){e.hidden=!m;e.textContent=m||''}},OFF='L’envoi des emails n’est pas encore activé. Gardez bien votre mot de passe.';
 acc(null,KEY).then(j=>{if($('#am')){$('#am').value=j.email;n(j.email&&!j.mailer?OFF:'')}}).catch(()=>{});
 $('#ams').onclick=async()=>{try{const j=await acc({op:'email',email:$('#am').value.trim()},KEY);$('#am').value=j.email;toast('Email enregistré');acc(null,KEY).then(k=>n(k.mailer?'':OFF)).catch(()=>{})}catch(e){toast(e.message,1)}};

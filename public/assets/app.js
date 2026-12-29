@@ -47,7 +47,7 @@ function applyLive(j) {
 // The answer is kept a moment in the tab, so moving from page to page does not ask the server each time.
 async function loadLive() {
   const u = liveURL(), k = SS('amk-live'), off = k && k.j && !k.j.on, had = k && (k.u === u || off);
-  if (had) { applyLive(k.j); READY = true; if (Date.now() - (k.at || 0) < (off ? 180000 : 45000)) return; }
+  if (had) { applyLive(k.j); READY = true; if (Date.now() - (k.at || 0) < (off ? 15000 : 45000)) return; }
   if (!/^https?:/.test(location.protocol)) { READY = true; return; }
   const early = window.__pub; window.__pub = null; // asked in the page head, before the scripts arrive
   let first = u === '/api/public' && early;

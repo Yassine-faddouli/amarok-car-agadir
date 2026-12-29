@@ -192,15 +192,19 @@ export async function manzaKey(fresh) {
 }
 export async function setManzaKey(key) { await write('manza', { key: key || null, at: new Date().toISOString() }); KEY = key || null; KEY_AT = Date.now(); ACC = null; }
 export const manzaOn = async () => !!(await manzaKey());
-export async function testManzaKey(key) {
+const inMAD = j => (Array.isArray(j) ? j : j.data || j.accounts || j.items || []).find(a => (a.currency_code || a.currency || '').toUpperCase() === 'MAD'); // prices are charged in dirhams
+// Tries the key for real before it is kept: finds the dirham account, opens a card page nobody will pay, reads it back. The site switches payment on right after.
+export async function testManzaKey(key, origin) {
+  const go = (method, p, body) => fetch(MZ() + '/api/' + p, { method, headers: { Authorization: 'Bearer ' + key, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(9000) });
   try {
-    const r = await fetch(MZ() + '/api/accounts', { headers: { Authorization: 'Bearer ' + key, Accept: 'application/json' } });
-    if (!r.ok) return { ok: false, status: r.status };
-    const j = await r.json().catch(() => ({})); const arr = Array.isArray(j) ? j : (j.data || j.accounts || j.items || []);
-    // reading a session that does not exist: 404 = allowed, 401/403 = the key may not take payments
-    const c = await fetch(MZ() + '/api/checkout_sessions/cs_verification', { headers: { Authorization: 'Bearer ' + key, Accept: 'application/json' } });
-    return { ok: true, accounts: arr.length, pay: c.status !== 401 && c.status !== 403 };
-  } catch { return { ok: false, status: 0 }; }
+    const r = await go('GET', 'accounts'); if (!r.ok) return { step: 'accounts', status: r.status };
+    const a = inMAD(await r.json().catch(() => ({}))); if (!a) return { step: 'none', status: 200 };
+    const w = await go('POST', 'checkout_sessions', { account_id: a.id, amount: '10.00', success_url: origin + '/merci?ref=TEST&session_id={CHECKOUT_SESSION_ID}', cancel_url: origin + '/', description: 'Test de connexion du site – ne pas payer', metadata: { ref: 'TEST' } });
+    if (!w.ok) { console.error('manza test', w.status, (await w.text()).slice(0, 300)); return { step: 'write', status: w.status }; }
+    const s = await w.json().catch(() => ({})); if (!s.id || !s.url) return { step: 'write', status: 200 };
+    const g = await go('GET', 'checkout_sessions/' + encodeURIComponent(s.id));
+    return g.ok ? { ok: true } : { step: 'read', status: g.status };
+  } catch (e) { console.error(e); return { step: 'net', status: 0 }; }
 }
 async function mz(method, p, body) {
   const key = await manzaKey();
@@ -214,8 +218,7 @@ let ACC = null, ACC_KEY = null;
 async function accountId() {
   const key = await manzaKey(); if (ACC && ACC_KEY === key) return ACC;
   const j = await mz('GET', 'api/accounts');
-  const arr = Array.isArray(j) ? j : (j.data || j.accounts || j.items || []);
-  const a = arr.find(x => (x.currency_code || x.currency || '').toUpperCase() === 'MAD') || arr[0];
+  const a = inMAD(j);
   if (!a) throw new Error('manza: no account');
   ACC = a.id; ACC_KEY = key; return ACC;
 }
