@@ -210,23 +210,25 @@ export async function manzaKey(fresh) {
 }
 export async function setManzaKey(key) { await write('manza', { key: key || null, at: new Date().toISOString() }); KEY = key || null; KEY_AT = Date.now(); ACC = null; }
 export const manzaOn = async () => !!(await manzaKey());
-const inMAD = j => (Array.isArray(j) ? j : j.data || j.accounts || j.items || []).find(a => (a.currency_code || a.currency || '').toUpperCase() === 'MAD'); // prices are charged in dirhams
+const isOpen = a => !a.status || a.status === 'open';
+const inMAD = j => { const l = (Array.isArray(j) ? j : j.data || j.accounts || j.items || []).filter(a => (a.currency_code || a.currency || '').toUpperCase() === 'MAD'); return l.find(isOpen) || l[0]; }; // prices are charged in dirhams, on an account that is open
+const why = async r => { const t = await r.text().catch(() => ''); console.error('manza test', r.status, t.slice(0, 300)); try { return JSON.parse(t).error.type || ''; } catch { return ''; } }; // Manza names the reason of a refusal
 // Tries the key for real before it is kept: finds the dirham account, opens a card page nobody will pay, reads it back. The site switches payment on right after.
 export async function testManzaKey(key, origin) {
   const go = (method, p, body) => fetch(MZ() + '/api/' + p, { method, headers: { Authorization: 'Bearer ' + key, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(9000) });
   try {
-    const r = await go('GET', 'accounts'); if (!r.ok) return { step: 'accounts', status: r.status };
-    const a = inMAD(await r.json().catch(() => ({}))); if (!a) return { step: 'none', status: 200 };
+    const r = await go('GET', 'accounts'); if (!r.ok) return { step: 'accounts', status: r.status, type: await why(r) };
+    const a = inMAD(await r.json().catch(() => ({}))); if (!a || !isOpen(a)) return { step: a ? 'closed' : 'none', status: 200 };
     const w = await go('POST', 'checkout_sessions', { account_id: a.id, amount: '10.00', success_url: origin + '/merci?ref=TEST&session_id={CHECKOUT_SESSION_ID}', cancel_url: origin + '/', description: 'Test de connexion du site – ne pas payer', metadata: { ref: 'TEST' } });
-    if (!w.ok) { console.error('manza test', w.status, (await w.text()).slice(0, 300)); return { step: 'write', status: w.status }; }
+    if (!w.ok) return { step: 'write', status: w.status, type: await why(w) };
     const s = await w.json().catch(() => ({})); if (!s.id || !s.url) return { step: 'write', status: 200 };
     const g = await go('GET', 'checkout_sessions/' + encodeURIComponent(s.id));
-    return g.ok ? { ok: true } : { step: 'read', status: g.status };
+    return g.ok ? { ok: true } : { step: 'read', status: g.status, type: await why(g) };
   } catch (e) { console.error(e); return { step: 'net', status: 0 }; }
 }
 async function mz(method, p, body) {
   const key = await manzaKey();
-  const r = await fetch(MZ() + '/' + p, { method, headers: { Authorization: 'Bearer ' + key, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const r = await fetch(MZ() + '/' + p, { method, headers: { Authorization: 'Bearer ' + key, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(9000) }); // Manza too slow: the client keeps his booking and pays at pickup
   const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch {}
   if (!r.ok) { const e = new Error('manza ' + r.status + ' ' + t.slice(0, 300)); e.status = r.status; throw e; }
   return j;
@@ -240,14 +242,17 @@ async function accountId() {
   if (!a) throw new Error('manza: no account');
   ACC = a.id; ACC_KEY = key; return ACC;
 }
+// the account was closed or replaced in Manza since we looked: look again once
+async function onAccount(go) { try { return await go(await accountId()); } catch (e) { if (e.status !== 422) throw e; ACC = null; return await go(await accountId()); } }
 export async function createCheckout(b, origin) {
-  const s = await mz('POST', 'api/checkout_sessions', {
-    account_id: await accountId(), amount: Number(b.total).toFixed(2),
+  const s = await onAccount(account_id => mz('POST', 'api/checkout_sessions', {
+    account_id, amount: Number(b.total).toFixed(2),
     success_url: `${origin}/merci?ref=${b.ref}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/merci?ref=${b.ref}&annule=1`,
     description: `Location ${b.carName} – ${b.days} j – ${b.from} au ${b.to} – réf. ${b.ref}`.slice(0, 250),
     customer_name: b.name, metadata: { ref: b.ref, car: b.carId, from: b.from, to: b.to }
-  });
+  }));
+  if (!s.id || !s.url) throw new Error('manza: no card page');
   return { id: s.id, url: s.url };
 }
 export async function checkoutPaid(id) {
@@ -282,7 +287,8 @@ const old = (b, s) => Date.now() - Date.parse(b.createdAt) > (s.holdCardMin || 3
 export async function settle(d, pick, freeNow, by) {
   const s = d.settings, todo = d.bookings.filter(b => b.sessionId && !b.paidAt && pick(b)).slice(-20);
   if (!todo.length || !(await manzaOn())) return d;
-  const res = (await Promise.all(todo.map(async b => { try { return { ref: b.ref, by, free: freeNow || old(b, s), ...(await checkoutPaid(b.sessionId)) }; } catch (e) { console.error(e); return null; } })))
+  // "processing": the bank is still answering, so the car stays kept
+  const res = (await Promise.all(todo.map(async b => { try { const c = await checkoutPaid(b.sessionId); return { ref: b.ref, by, free: (freeNow || old(b, s)) && c.status !== 'processing', ...c }; } catch (e) { console.error(e); return null; } })))
     .filter(r => r && (r.paid || (r.free && todo.find(b => b.ref === r.ref).status === 'paiement en cours')));
   if (!res.length) return d;
   const { d: n, out } = await mutate(x => { const had = new Set(x.bookings.filter(b => b.paidAt).map(b => b.ref)); res.forEach(r => applyPay(x, r)); return x.bookings.filter(b => b.paidAt && !had.has(b.ref)); }, { refs: res.map(r => r.ref) });

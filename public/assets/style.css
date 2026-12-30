@@ -456,7 +456,7 @@ body[data-page=reserver] .fab{bottom:104px}
 .modal.on{display:flex}
 .modal .in{width:min(1100px,100%);position:relative}
 .modal .x-btn{position:absolute;top:-56px;inset-inline-end:0;background:#fff}
-.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;z-index:90;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:12px 20px;border-radius:22px;width:max-content;max-width:min(520px,calc(100vw - 32px));text-align:center;line-height:1.45;box-sizing:border-box;z-index:90;opacity:0;pointer-events:none;transition:opacity .25s}
 .toast.on{opacity:1}
 
 picture{display:contents}

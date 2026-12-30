@@ -315,6 +315,7 @@ function reserver() {
   const sv = SS('amk-bk-' + c.id) || {}, out = free(c) < 1 && !sv.ref; // his own unpaid attempt holds the car: the server decides
   if (sv.step === 4 && !['reload', 'back_forward'].includes((performance.getEntriesByType('navigation')[0] || {}).type) && !BK) { sv.step = 2; sv.ref = ''; sv.opts = LIVE && A.OPTS.some(o => o.id === 'driver' && o.free) ? { driver: 1 } : {}; }
   if (!BK || BK.car !== c.id) BK = Object.assign({ car: c.id, opts: LIVE && A.OPTS.some(o => o.id === 'driver' && o.free) ? { driver: 1 } : {}, step: 2, more: false, fn: '', ln: '', cc: '+212', tel: '', fl: '', adr: '', bd: '', nat: '', note: '', pay: 'agency', ref: '' }, SS('amk-me') || {}, sv);
+  if (BK.ref && BK.step === 3 && SS('amk-paid') === BK.ref) { location.replace(`${P}merci?ref=${BK.ref}`); return; } // "Back" after paying: show the paid booking, never the pay button again
   const n = days(), base = priceOf(c, n);
   const optPrice = o => !LIVE || o.free ? 0 : o.once ? o.once : o.day * n;
   const extras = A.OPTS.filter(o => BK.opts[o.id]).reduce((s, o) => s + optPrice(o), 0);
@@ -348,9 +349,9 @@ function reserver() {
     <p class="hint" style="margin-top:10px;color:var(--mute);font-size:14px">${t(canCard() ? 'opts_note2' : 'opts_note')}</p></section></div>`;
   else if (BK.step === 3) main = `<section class="panel"><h2>${t('pay_title')}</h2><div class="payc">${canCard() ? `<label class="pay${BK.pay === 'card' ? ' on' : ''}"><input type="radio" name="pay" value="card"${BK.pay === 'card' ? ' checked' : ''}><span><b>${t('pay_card')}</b><small>${t('pay_card_s')}</small></span></label>` : ''}<label class="pay${BK.pay !== 'card' ? ' on' : ''}"><input type="radio" name="pay" value="agency"${BK.pay !== 'card' ? ' checked' : ''}><span><b>${t('pay_agency')}</b><small>${t(canCard() ? 'pay_agency_s2' : 'pay_agency_s')}</small></span></label></div><p class="err2" data-berr role="alert" hidden></p>
     <div class="final" style="margin-top:18px"><span>${t('total')}</span><span class="amt">${totalS}</span></div>
-    <p style="color:var(--mute);font-size:14.5px;margin-top:14px">${BK.pay !== 'card' && OT && OT.on ? OT.t('cn') : t(BK.pay === 'card' ? 'card_note' : 'confirm_note')}</p>
+    <p style="color:var(--mute);font-size:14.5px;margin-top:14px">${BK.pay !== 'card' && OT && OT.on ? OT.t('cn') : t(BK.pay === 'card' ? 'card_note' : 'confirm_note')}${BK.pay === 'card' && CUR === 'EUR' ? ` ${tf('card_dh', iso2(nf(total) + '\u00a0DH'))}` : ''}</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><button class="btn btn-line" type="button" data-back>${ic('chev-r', 's flip-back')} ${t('back')}</button></div></section>`;
-  else main = `${doneBox(BK.vf, BK.ref, WA(msg(c, n, totalS)), BK.lost)}
+  else main = `${doneBox(BK.vf, BK.ref, WA(msg(c, n, totalS)), BK.lost, BK.nocard)}
     <p style="margin-top:18px"><a class="lnk" href="/" data-reset>${t('new_bk')}</a></p></div>`;
   root.innerHTML = steps(BK.step === 4 ? 4 : BK.step) + tripBar() + (BK.step === 4 ? `<div class="w">${main}</div>` : `<div class="w"><div class="bk">${sum}${main}</div></div>
     <div class="cbar"><div class="w"><div class="tot"><small>${t('total')}</small><b>${totalS}</b></div><button class="btn btn-red" type="button" data-next${out ? ' disabled' : ''}>${out ? t('sold_out') : BK.step === 2 ? t('continue') : BK.pay === 'card' ? t('pay_now') : t('confirm')}</button><span class="msg">${t(BK.pay === 'card' ? 'cbar_msg3' : BK.step === 2 ? (canCard() ? 'cbar_msg4' : 'cbar_msg') : 'cbar_msg2')}</span></div></div>`);
@@ -401,14 +402,14 @@ async function proveTel(cc, tel, o) {
 }
 if (OT) OT.ready.then(on => { if (on) $$('[data-th]').forEach(e => { e.outerHTML = OT.hint(); }); });
 const phoneE = (cc, tel) => telShow(cc, tel).replace(/[^\d+]/g, '');
-const doneBox = (vf, ref, wa, lost) => `<div class="done"><div class="ok${lost ? ' no' : ''}">${ic(lost ? 'wa' : 'check', 'l')}</div><h2>${t(lost ? 'lost_t' : 'done_t')}</h2>${vf === undefined ? '' : `<p style="margin:0 0 14px">${OT.badge(vf)}</p>`}<span class="ref">${ref}</span><p>${lost ? t('lost_p') : vf === undefined ? t('done_p') : OT.t(vf ? 'dv' : 'dn')}</p>
+const doneBox = (vf, ref, wa, lost, nocard) => `<div class="done"><div class="ok${lost ? ' no' : ''}">${ic(lost ? 'wa' : 'check', 'l')}</div><h2>${t(lost ? 'lost_t' : 'done_t')}</h2>${vf === undefined ? '' : `<p style="margin:0 0 14px">${OT.badge(vf)}</p>`}<span class="ref">${ref}</span><p>${nocard ? t('err_pay') : lost ? t('lost_p') : vf === undefined ? t('done_p') : OT.t(vf ? 'dv' : 'dn')}</p>
     <div class="row">${vf === 0 ? '' : `<a class="btn btn-wa"${vf ? ' style="background:#17703D;box-shadow:none"' : ''} href="${wa}" target="_blank" rel="noopener">${ic('wa', 'waf')} ${vf ? OT.t('wa') : t('open_wa')}</a>`}<a class="btn btn-line" href="tel:${A.PHONE}">${ic('phone')} ${t('call')}</a></div>`;
 async function confirmBk(c, n, total, btn, save, shown) {
   if (OT && OT.on && BK.pay !== 'card') {
     const r = await proveTel(BK.cc, BK.tel, BK); if (!r) return; save();
     if (r === 'edit') { BK.step = 2; save(); reserver(); const f = $('[data-ff=tel]'); f.scrollIntoView({ block: 'center' }); setTimeout(() => $('input', f).focus({ preventScroll: true }), 80); return; }
   } else { delete BK.vt; delete BK.vf; }
-  BK.lost = 0;
+  BK.lost = 0; BK.nocard = 0;
   const done = () => { BK.step = 4; save(); reserver(); scrollTo({ top: 0, behavior: 'smooth' }); };
   const fail = k => { const e = $('[data-berr]'); btn.disabled = false; btn.textContent = t(BK.pay === 'card' ? 'pay_now' : 'confirm'); if (e) { e.innerHTML = esc(t(k)) + (['err_net', 'err_many'].includes(k) ? ` <a class="lnk" href="${WA(msg(c, n, shown))}" target="_blank" rel="noopener">${t('open_wa')}</a>` : k === 'err_full' ? ` <a class="lnk" href="${P}recherche?${qs()}">${t('see_others')}</a>` : ''); e.hidden = false; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
   BK.dh = total; { const e = last4(phoneE(BK.cc, BK.tel)), m = /^AMK-(\d{4})-/.exec(BK.ref || ''); if (!BK.ref || m && m[1] !== e) BK.ref = newRef(e); } save(); saveQ();
@@ -425,7 +426,7 @@ async function confirmBk(c, n, total, btn, save, shown) {
   if (r.ok && j.url) { BK.ref = j.ref; save(); location.href = j.url; return; }
   if (r.ok) { BK.ref = j.ref || BK.ref; save(); if (BK.vf === undefined) toWA(c, n, shown); done(); return; }
   if (j.error === 'full') { try { sessionStorage.removeItem('amk-live'); } catch (e) { } BK.ref = ''; save(); return fail('err_full'); }
-  if (j.error === 'pay') { BK.ref = j.ref || BK.ref; BK.pay = 'agency'; done(); toast(t('err_pay')); return; } // booking kept, to be paid at pickup
+  if (j.error === 'pay') { BK.ref = j.ref || BK.ref; BK.pay = 'agency'; BK.nocard = 1; done(); return; } // booking kept, to be paid at pickup: the next screen says so
   if (j.error === 'tel') { BK.step = 2; save(); reserver(); const f = $('[data-ff=tel]'); f.classList.add('bad'); f.scrollIntoView({ block: 'center' }); return; }
   if (j.error === 'nopay') { BK.pay = 'agency'; if (LIVE) LIVE.pay = false; try { sessionStorage.removeItem('amk-live'); } catch (e) { } save(); reserver(); toast(t('err_pay')); return confirmBk(c, n, total, $('[data-next]'), save, shown); }
   if (j.error === 'price' && j.car) { Object.assign(car(c.id) || {}, j.car); setRates(j); try { sessionStorage.removeItem('amk-live'); } catch (e) { } reserver(); btn = $('[data-next]'); return fail('err_price'); }
@@ -442,11 +443,13 @@ async function merci() {
   const root = $('#merci-root'); if (!root) return;
   const u = new URLSearchParams(location.search), ref = u.get('ref') || '', sid = u.get('session_id'), off = u.get('annule') === '1';
   if (!ref) { location.replace(`${P}compte`); return; }
+  // his booking is still in this tab: "start again" goes straight back to it, everything filled in
+  const mine = () => MB && A.CARS.find(c => c.name === MB.carName && (SS('amk-bk-' + c.id) || {}).ref === ref), again = () => { const c = mine(); return c ? `${P}reserver?car=${c.id}&${qs()}` : `${P}recherche`; };
   const draw = () => { const paid = MB && MB.status === 'payée', wait = !paid && !off && MT < 8 && !!ref;
     root.innerHTML = `<div class="w"><div class="done"><div class="ok${paid || wait ? '' : ' no'}">${ic(paid ? 'check' : wait ? 'clock' : off ? 'x' : 'clock', 'l')}</div><h2>${t(paid ? 'm_paid' : wait ? 'm_wait' : off ? 'm_off' : 'm_late')}</h2><p>${t(paid ? 'm_paid_p' : wait ? 'm_wait_p' : off ? 'm_off_p' : 'm_late_p')}</p>${MB ? recap(MB) : ''}
-      <div class="row">${off && MB ? `<a class="btn btn-red" href="${P}recherche">${t('m_retry')}</a>` : ''}<a class="btn btn-wa" href="${WA(`${t('acct_wa')}\n${t('wa_ref')}${COL()}${ref}`)}" target="_blank" rel="noopener">${ic('wa')} WhatsApp</a><a class="btn btn-line" href="tel:${A.PHONE}">${ic('phone')} ${t('call')}</a></div></div></div>`; };
+      <div class="row">${off && MB ? `<a class="btn btn-red" href="${again()}">${t('m_retry')}</a>` : ''}<a class="btn btn-wa" href="${WA(`${t('acct_wa')}\n${t('wa_ref')}${COL()}${ref}`)}" target="_blank" rel="noopener">${ic('wa')} WhatsApp</a><a class="btn btn-line" href="tel:${A.PHONE}">${ic('phone')} ${t('call')}</a></div></div></div>`; };
   draw(); if (merci.on || !ref) return; merci.on = true;
-  for (; MT < 8; MT++) { MB = await status(ref, sid, off ? { off: true } : {}) || MB; draw(); if (off || (MB && MB.status === 'payée')) return; await new Promise(r => setTimeout(r, 2500)); }
+  for (; MT < 8; MT++) { MB = await status(ref, sid, off ? { off: true } : {}) || MB; draw(); if (MB && MB.status === 'payée') { const c = mine(); SS('amk-paid', ref); if (c) try { sessionStorage.removeItem('amk-bk-' + c.id); } catch (e) { } } if (off || (MB && MB.status === 'payée')) return; await new Promise(r => setTimeout(r, 2500)); }
   draw();
 }
 

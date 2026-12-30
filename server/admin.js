@@ -117,11 +117,17 @@ export default async function handler(req, res) {
       const t = await testManzaKey(key, req.origin);
       if (!t.ok) {
         const no = t.status === 401 || t.status === 403;
-        bad((!no && ['net', 'accounts', 'read'].includes(t.step) ? 'Manza ne répond pas' + (t.status ? ' (' + t.status + ')' : '') + '. Réessayez dans un instant.' : {
+        bad(({
+          entity_inactive: 'Votre compte Manza n’est pas encore activé. Terminez son activation dans Manza, puis collez la clé à nouveau.',
+          entity_restricted: 'Manza a mis votre compte en pause. Écrivez à leur support, puis collez la clé à nouveau.',
+          ip_not_allowed: 'Cette clé est limitée à certaines adresses IP. Dans Manza, videz la liste d’adresses IP de la clé, puis collez-la à nouveau.',
+          forbidden_error: 'Manza n’a pas encore activé cet accès sur votre compte. Demandez-leur d’activer le paiement par carte sur votre site (« checkout sessions »), puis collez la clé à nouveau.'
+        }[t.type] || (t.status === 429 ? 'Trop d’essais en peu de temps. Attendez une minute, puis réessayez.' : !no && ['net', 'accounts', 'read'].includes(t.step) ? 'Manza ne répond pas' + (t.status ? ' (' + t.status + ')' : '') + '. Réessayez dans un instant.' : {
           accounts: t.status === 401 ? 'Manza ne reconnaît pas cette clé : copiez-la en entier.' : 'Il manque la permission Comptes (lecture). Créez une nouvelle clé avec cette permission.',
           none: 'Aucun compte en dirhams (MAD) avec cette clé. Vérifiez que votre compte Manza est bien ouvert.',
+          closed: 'Votre compte en dirhams n’est pas encore ouvert chez Manza. Attendez son ouverture, puis collez la clé à nouveau.',
           write: no ? 'Il manque la permission Sessions de paiement (écriture). Créez une nouvelle clé avec cette permission.' : 'Manza refuse de créer une page de paiement (' + t.status + '). Demandez à Manza si le paiement par carte est activé sur votre compte.',
-          read: 'Il manque la permission Sessions de paiement (lecture). Créez une nouvelle clé avec cette permission.' }[t.step]) + ' Rien n’a été enregistré.');
+          read: 'Il manque la permission Sessions de paiement (lecture). Créez une nouvelle clé avec cette permission.' }[t.step])) + ' Rien n’a été enregistré.');
       }
       await setManzaKey(key);
       // a real key puts card payment on the site by itself, with the prices and the stock it needs. A test key never does.
